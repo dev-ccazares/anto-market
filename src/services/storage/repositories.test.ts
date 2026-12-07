@@ -1,0 +1,180 @@
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { db, initializeDatabase } from './db'
+import {
+  addToOutbox,
+  authenticateClient,
+  getOrder,
+  getOutboxCount,
+  getSalesSummary,
+  listOrdersByClient,
+  loadCart,
+  markOutboxAttempt,
+  recordSale,
+  removeFromOutbox,
+  saveCart,
+  saveOrder,
+} from './repositories'
+import { SEED_PRODUCTS } from '../../data/products'
+import { buildOrder } from '../orders/orderLogic'
+import type { Order } from '../../types/orders'
+
+function makeOrder(overrides: Partial<Order> = {}): Order {
+  const result = buildOrder({
+    id: 'order-1',
+    storeId: 'A7K2M9',
+    clientId: 'client-1',
+    customerName: 'Anto',
+    table: 2,
+    items: [{ productId: 'pizza', quantity: 2 }],
+    products: SEED_PRODUCTS,
+    source: 'remote',
+    status: 'received',
+    now: 1_700_000_000_000,
+  })
+  if (!result.ok) throw new Error('test order could not be built')
+  return { ...result.order, ...overrides }
+}
+
+beforeAll(async () => {
+  await initializeDatabase()
+})
+
+beforeEach(async () => {
+  await Promise.all([
+    db.orders.clear(),
+    db.sales.clear(),
+    db.sessions.clear(),
+    db.clients.clear(),
+    db.carts.clear(),
+    db.outbox.clear(),
+  ])
+})
+
+describe('order persistence and idempotency', () => {
+  it('stores one row when the same Order ID is saved twice', async () => {
+    const order = makeOrder()
+    await saveOrder(order)
+    await saveOrder(order)
+
+    expect(await db.orders.count()).toBe(1)
+    expect(await getOrder(order.id)).toEqual(order)
+  })
+
+  it('keeps the first acknowledged order when a retry arrives later', async () => {
+    const first = makeOrder({ status: 'received', ackedAt: 1_700_000_000_100 })
+    await saveOrder(first)
+
+    const retry = makeOrder({ status: 'pending_confirmation', ackedAt: null })
+    const existing = await getOrder(retry.id)
+    expect(existing?.status).toBe('received')
+    expect(existing?.ackedAt).toBe(1_700_000_000_100)
+
+    // The host acknowledges the existing row instead of replacing it.
+    await saveOrder(existing ?? retry)
+    expect(await db.orders.count()).toBe(1)
+    expect((await getOrder(retry.id))?.status).toBe('received')
+  })
+
+  it('scopes customer orders to their store and client', async () => {
+    await saveOrder(makeOrder())
+    await saveOrder(makeOrder({ id: 'order-2', storeId: 'B8L3N4' }))
+    await saveOrder(makeOrder({ id: 'order-3', clientId: 'client-2' }))
+
+    const orders = await listOrdersByClient('A7K2M9', 'client-1')
+    expect(orders.map((order) => order.id)).toEqual(['order-1'])
+  })
+
+  it('records a sale once and summarises it', async () => {
+    const order = makeOrder({ status: 'delivered' })
+    await saveOrder(order)
+    await recordSale(order)
+    await recordSale({ ...order, id: 'order-2' })
+
+    const summary = await getSalesSummary('A7K2M9')
+    expect(summary).toEqual({ count: 2, total: 12 })
+  })
+})
+
+describe('outbox', () => {
+  it('tracks pending orders and removes them after acknowledgement', async () => {
+    await addToOutbox('A7K2M9', 'client-1', 'order-1')
+    await addToOutbox('A7K2M9', 'client-1', 'order-2')
+    await addToOutbox('B8L3N4', 'client-1', 'order-3')
+    expect(await getOutboxCount('A7K2M9', 'client-1')).toBe(2)
+
+    await markOutboxAttempt('order-1')
+    await removeFromOutbox('order-1')
+    expect(await getOutboxCount('A7K2M9', 'client-1')).toBe(1)
+    expect(await getOutboxCount('B8L3N4', 'client-1')).toBe(1)
+  })
+})
+
+describe('cart persistence', () => {
+  it('saves, loads and clears a cart per store and client', async () => {
+    await saveCart('A7K2M9', 'client-1', { pizza: 2, leche: 1 })
+    expect(await loadCart('A7K2M9', 'client-1')).toEqual({ pizza: 2, leche: 1 })
+    expect(await loadCart('B8L3N4', 'client-1')).toEqual({})
+
+    await saveCart('A7K2M9', 'client-1', {})
+    expect(await loadCart('A7K2M9', 'client-1')).toEqual({})
+  })
+
+  it('drops invalid quantities instead of persisting them', async () => {
+    await saveCart('A7K2M9', 'client-1', { pizza: 0, leche: -1, helado: 2 })
+    expect(await loadCart('A7K2M9', 'client-1')).toEqual({ helado: 2 })
+  })
+})
+
+describe('session authentication', () => {
+  const input = {
+    storeId: 'A7K2M9',
+    clientId: 'client-1',
+    token: 'secret-token',
+    sessionId: null,
+    name: 'Anto',
+    table: 2,
+  }
+
+  it('creates a session and resumes it with the same token', async () => {
+    const first = await authenticateClient(input)
+    expect(first.ok).toBe(true)
+    if (!first.ok) return
+    expect(first.resumed).toBe(false)
+    expect(first.session.id).not.toBe(input.clientId)
+    expect(first.session.online).toBe(true)
+
+    const resumed = await authenticateClient({
+      ...input,
+      sessionId: first.session.id,
+      name: 'Anto',
+      table: 3,
+    })
+    expect(resumed.ok).toBe(true)
+    if (!resumed.ok) return
+    expect(resumed.resumed).toBe(true)
+    expect(resumed.session.id).toBe(first.session.id)
+    expect(resumed.session.table).toBe(3)
+    expect(await db.sessions.count()).toBe(1)
+  })
+
+  it('rejects a mismatched token without creating a second session', async () => {
+    const first = await authenticateClient(input)
+    expect(first.ok).toBe(true)
+
+    const rejected = await authenticateClient({ ...input, token: 'other-token' })
+    expect(rejected.ok).toBe(false)
+    if (rejected.ok) return
+    expect(rejected.reason).toBe('invalid_session')
+    expect(await db.sessions.count()).toBe(1)
+  })
+
+  it('keeps separate sessions for the same client in different stores', async () => {
+    const first = await authenticateClient(input)
+    const second = await authenticateClient({ ...input, storeId: 'B8L3N4' })
+    expect(first.ok && second.ok).toBe(true)
+    if (!first.ok || !second.ok) return
+    expect(second.session.id).not.toBe(first.session.id)
+    expect(second.resumed).toBe(false)
+    expect(await db.sessions.count()).toBe(2)
+  })
+})

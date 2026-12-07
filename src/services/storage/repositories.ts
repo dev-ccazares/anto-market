@@ -1,0 +1,298 @@
+import { cloneSeedProducts } from '../../data/products'
+import type { Product } from '../../types/catalog'
+import type { KnownClient, SessionRecord } from '../../types/identity'
+import type { CartRecord, Order, OutboxRecord, Sale } from '../../types/orders'
+import { cartKey, generateUuid, sessionKey } from '../../utils/ids'
+import { db, type MenuCacheRecord } from './db'
+
+/* -------------------------------------------------------------------------- */
+/* Products                                                                   */
+/* -------------------------------------------------------------------------- */
+
+export async function listProducts(): Promise<Product[]> {
+  const products = await db.products.toArray()
+  return products.sort((a, b) => a.position - b.position)
+}
+
+export async function saveProduct(product: Product): Promise<void> {
+  await db.products.put(product)
+}
+
+export async function updateProductPrice(productId: string, price: number): Promise<Product | null> {
+  const product = await db.products.get(productId)
+  if (!product) return null
+  const next: Product = {
+    ...product,
+    price: Math.max(0, Math.min(999, Math.round(price))),
+  }
+  await db.products.put(next)
+  return next
+}
+
+export async function setProductAvailable(productId: string, available: boolean): Promise<Product | null> {
+  const product = await db.products.get(productId)
+  if (!product) return null
+  const next = { ...product, available }
+  await db.products.put(next)
+  return next
+}
+
+export async function resetProductMenu(): Promise<Product[]> {
+  const products = cloneSeedProducts()
+  await db.products.bulkPut(products)
+  return products
+}
+
+export async function saveMenuCache(storeId: string, products: Product[]): Promise<void> {
+  const record: MenuCacheRecord = {
+    storeId,
+    products,
+    updatedAt: Date.now(),
+  }
+  await db.menus.put(record)
+}
+
+export async function loadMenuCache(storeId: string): Promise<Product[] | null> {
+  const record = await db.menus.get(storeId)
+  return record?.products ?? null
+}
+
+/* -------------------------------------------------------------------------- */
+/* Orders and sales                                                           */
+/* -------------------------------------------------------------------------- */
+
+export async function saveOrder(order: Order): Promise<void> {
+  await db.orders.put(order)
+}
+
+export async function getOrder(orderId: string): Promise<Order | undefined> {
+  return db.orders.get(orderId)
+}
+
+export async function listOrdersByClient(storeId: string, clientId: string): Promise<Order[]> {
+  const orders = await db.orders.where('clientId').equals(clientId).toArray()
+  return orders
+    .filter((order) => order.storeId === storeId)
+    .sort((a, b) => b.createdAt - a.createdAt)
+}
+
+export async function listOrdersForStore(storeId: string, limit = 100): Promise<Order[]> {
+  const orders = await db.orders.where('storeId').equals(storeId).toArray()
+  return orders.sort((a, b) => b.createdAt - a.createdAt).slice(0, limit)
+}
+
+export async function listRemoteQueue(storeId: string): Promise<Order[]> {
+  const orders = await db.orders.where('storeId').equals(storeId).toArray()
+  return orders
+    .filter((order) => order.source === 'remote' && order.status === 'received')
+    .sort((a, b) => a.createdAt - b.createdAt)
+}
+
+export async function recordSale(order: Order): Promise<Sale> {
+  const sale: Sale = {
+    id: generateUuid(),
+    storeId: order.storeId,
+    orderId: order.id,
+    total: order.total,
+    items: order.pricedItems,
+    source: order.source,
+    clientId: order.clientId,
+    createdAt: Date.now(),
+  }
+  await db.sales.put(sale)
+  return sale
+}
+
+export async function listSales(storeId: string, limit = 100): Promise<Sale[]> {
+  const sales = await db.sales.where('storeId').equals(storeId).toArray()
+  return sales.sort((a, b) => b.createdAt - a.createdAt).slice(0, limit)
+}
+
+export async function getSalesSummary(storeId: string): Promise<{ count: number; total: number }> {
+  const sales = await db.sales.where('storeId').equals(storeId).toArray()
+  return sales.reduce(
+    (summary, sale) => ({ count: summary.count + 1, total: summary.total + sale.total }),
+    { count: 0, total: 0 },
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/* Clients and sessions                                                       */
+/* -------------------------------------------------------------------------- */
+
+export type AuthResult =
+  | { ok: true; session: SessionRecord; resumed: boolean }
+  | { ok: false; reason: 'invalid_session' | 'store_mismatch' | 'unknown' }
+
+export interface AuthenticateInput {
+  storeId: string
+  clientId: string
+  token: string
+  sessionId: string | null
+  name: string
+  table: number
+}
+
+export async function authenticateClient(input: AuthenticateInput): Promise<AuthResult> {
+  if (!input.storeId || !input.clientId || !input.token) {
+    return { ok: false, reason: 'unknown' }
+  }
+  const key = sessionKey(input.storeId, input.clientId)
+  const existing = await db.sessions.get(key)
+  if (existing && existing.token !== input.token) {
+    return { ok: false, reason: 'invalid_session' }
+  }
+
+  const now = Date.now()
+  const cleanName = input.name.trim().slice(0, 40) || 'Amiguito'
+  const cleanTable = Math.max(1, Math.min(99, Math.floor(input.table) || 1))
+  const session: SessionRecord = existing
+    ? {
+        ...existing,
+        name: cleanName,
+        table: cleanTable,
+        online: true,
+        lastSeen: now,
+      }
+    : {
+        key,
+        id: generateUuid(),
+        storeId: input.storeId,
+        clientId: input.clientId,
+        token: input.token,
+        name: cleanName,
+        table: cleanTable,
+        online: true,
+        createdAt: now,
+        lastSeen: now,
+      }
+
+  const known = await db.clients.get(key)
+  const client: KnownClient = known
+    ? { ...known, name: cleanName, table: cleanTable, lastSeen: now }
+    : {
+        key,
+        storeId: input.storeId,
+        clientId: input.clientId,
+        name: cleanName,
+        table: cleanTable,
+        createdAt: now,
+        lastSeen: now,
+      }
+
+  await db.transaction('rw', db.sessions, db.clients, async () => {
+    await db.sessions.put(session)
+    await db.clients.put(client)
+  })
+
+  return { ok: true, session, resumed: Boolean(existing) }
+}
+
+export async function touchSession(storeId: string, clientId: string): Promise<void> {
+  const key = sessionKey(storeId, clientId)
+  const now = Date.now()
+  await db.transaction('rw', db.sessions, db.clients, async () => {
+    await db.sessions.update(key, { online: true, lastSeen: now })
+    await db.clients.update(key, { lastSeen: now })
+  })
+}
+
+export async function markSessionOffline(storeId: string, clientId: string): Promise<void> {
+  await db.sessions.update(sessionKey(storeId, clientId), {
+    online: false,
+    lastSeen: Date.now(),
+  })
+}
+
+export async function markAllSessionsOffline(storeId: string): Promise<void> {
+  await db.sessions
+    .where('storeId')
+    .equals(storeId)
+    .modify({ online: false, lastSeen: Date.now() })
+}
+
+export async function listKnownClients(storeId: string): Promise<KnownClient[]> {
+  const clients = await db.clients.where('storeId').equals(storeId).toArray()
+  return clients.sort((a, b) => b.lastSeen - a.lastSeen)
+}
+
+export async function getSession(storeId: string, clientId: string): Promise<SessionRecord | undefined> {
+  return db.sessions.get(sessionKey(storeId, clientId))
+}
+
+/* -------------------------------------------------------------------------- */
+/* Carts                                                                      */
+/* -------------------------------------------------------------------------- */
+
+export async function saveCart(
+  storeId: string,
+  clientId: string,
+  items: Record<string, number>,
+): Promise<void> {
+  const clean = Object.fromEntries(
+    Object.entries(items).filter(([, quantity]) => Number.isInteger(quantity) && quantity > 0),
+  )
+  if (Object.keys(clean).length === 0) {
+    await db.carts.delete(cartKey(storeId, clientId))
+    return
+  }
+  const record: CartRecord = {
+    key: cartKey(storeId, clientId),
+    storeId,
+    clientId,
+    items: clean,
+    updatedAt: Date.now(),
+  }
+  await db.carts.put(record)
+}
+
+export async function loadCart(storeId: string, clientId: string): Promise<Record<string, number>> {
+  const record = await db.carts.get(cartKey(storeId, clientId))
+  return record?.items ?? {}
+}
+
+export async function clearCartRecord(storeId: string, clientId: string): Promise<void> {
+  await db.carts.delete(cartKey(storeId, clientId))
+}
+
+/* -------------------------------------------------------------------------- */
+/* Outbox (orders pending acknowledgement)                                    */
+/* -------------------------------------------------------------------------- */
+
+export async function addToOutbox(storeId: string, clientId: string, orderId: string): Promise<void> {
+  const record: OutboxRecord = {
+    orderId,
+    storeId,
+    clientId,
+    createdAt: Date.now(),
+    lastAttemptAt: Date.now(),
+    attempts: 1,
+  }
+  await db.outbox.put(record)
+}
+
+export async function markOutboxAttempt(orderId: string): Promise<void> {
+  const record = await db.outbox.get(orderId)
+  if (!record) return
+  await db.outbox.put({
+    ...record,
+    lastAttemptAt: Date.now(),
+    attempts: record.attempts + 1,
+  })
+}
+
+export async function removeFromOutbox(orderId: string): Promise<void> {
+  await db.outbox.delete(orderId)
+}
+
+export async function listOutbox(storeId: string, clientId: string): Promise<OutboxRecord[]> {
+  const records = await db.outbox.where('storeId').equals(storeId).toArray()
+  return records
+    .filter((record) => record.clientId === clientId)
+    .sort((a, b) => a.createdAt - b.createdAt)
+}
+
+export async function getOutboxCount(storeId: string, clientId: string): Promise<number> {
+  const records = await listOutbox(storeId, clientId)
+  return records.length
+}
