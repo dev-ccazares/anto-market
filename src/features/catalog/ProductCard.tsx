@@ -1,0 +1,57 @@
+import type { Product } from '../../types/catalog'
+import { ProductArt } from '../../components/ProductArt'
+import { formatMoney } from '../../utils/format'
+import { cn } from '../../utils/cn'
+
+const tones = [
+  'bg-[#fff0f6] shadow-[0_4px_0_#f3d3e2]',
+  'bg-[#fff7d6] shadow-[0_4px_0_#e7d49b]',
+  'bg-[#e6f8ee] shadow-[0_4px_0_#b5dfca]',
+] as const
+
+interface ProductCardProps {
+  product: Product
+  quantity?: number
+  onAdd?: () => void
+  disabled?: boolean
+  compact?: boolean
+}
+
+export function ProductCard({ product, quantity = 0, onAdd, disabled, compact = false }: ProductCardProps) {
+  const tone = tones[product.position % tones.length] ?? tones[0]
+  const isDisabled = disabled || !product.available
+
+  return (
+    <button
+      type="button"
+      onClick={onAdd}
+      disabled={isDisabled}
+      aria-label={`Agregar ${product.name}, ${formatMoney(product.price)}`}
+      className={cn(
+        'relative flex flex-col items-center justify-center gap-1.5 rounded-3xl border-2 border-white p-3 text-center transition-[transform,box-shadow] duration-150 active:translate-y-1 active:shadow-none',
+        tone,
+        compact ? 'min-h-32' : 'min-h-40 sm:min-h-44',
+        isDisabled && 'opacity-45 grayscale-[0.35]',
+        !isDisabled && 'hover:-translate-y-0.5',
+      )}
+    >
+      {quantity > 0 && (
+        <span className="absolute -right-1.5 -top-1.5 grid min-w-10 place-items-center rounded-full border-2 border-white bg-berry px-2 py-0.5 text-lg font-black text-white shadow">
+          ×{quantity}
+        </span>
+      )}
+      {!product.available && (
+        <span className="absolute left-1/2 top-2 -translate-x-1/2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-black text-ink-soft">
+          No hay
+        </span>
+      )}
+      <ProductArt art={product.art} size={compact ? 'md' : 'lg'} />
+      <span className="line-clamp-2 text-xs font-extrabold leading-tight text-ink sm:text-sm">
+        {product.name}
+      </span>
+      <span className="rounded-full bg-white px-2.5 py-0.5 text-sm font-black text-berry">
+        {formatMoney(product.price)}
+      </span>
+    </button>
+  )
+}

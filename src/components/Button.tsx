@@ -1,0 +1,65 @@
+import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { cn } from '../utils/cn'
+
+export type ButtonVariant =
+  | 'primary'
+  | 'green'
+  | 'soft'
+  | 'ghost'
+  | 'danger'
+  | 'yellow'
+  | 'lilac'
+
+export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl'
+
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant
+  size?: ButtonSize
+  block?: boolean
+  icon?: ReactNode
+}
+
+const variantClasses: Record<ButtonVariant, string> = {
+  primary: 'bg-blush text-ink shadow-candy hover:bg-[#ffdceb]',
+  green: 'bg-mint text-ink shadow-candy-green hover:bg-[#c8f0d4]',
+  soft: 'bg-white text-ink shadow-candy-white hover:bg-[#fffaf7]',
+  ghost: 'bg-white/55 text-ink shadow-none border-2 border-white/80 hover:bg-white/80',
+  danger: 'bg-[#ffd7d7] text-[#8a2f2f] shadow-[0_5px_0_#e8a0a0] hover:bg-[#ffe2e2]',
+  yellow: 'bg-butter text-ink shadow-[0_5px_0_#e7d49b] hover:bg-[#fff5cf]',
+  lilac: 'bg-lilac text-ink shadow-[0_5px_0_#cbbcf0] hover:bg-[#f0eaff]',
+}
+
+const sizeClasses: Record<ButtonSize, string> = {
+  sm: 'min-h-11 rounded-xl px-3 py-2 text-sm',
+  md: 'min-h-14 rounded-2xl px-4 py-3 text-base',
+  lg: 'min-h-16 rounded-2xl px-5 py-4 text-lg',
+  xl: 'min-h-20 rounded-3xl px-6 py-5 text-xl',
+}
+
+export function Button({
+  variant = 'primary',
+  size = 'md',
+  block = false,
+  icon,
+  className,
+  children,
+  type = 'button',
+  ...props
+}: ButtonProps) {
+  return (
+    <button
+      type={type}
+      className={cn(
+        'inline-flex items-center justify-center gap-2 font-extrabold transition-[transform,box-shadow,background-color] duration-150 active:translate-y-[3px] active:shadow-none disabled:translate-y-0 disabled:opacity-50 disabled:shadow-none',
+        variantClasses[variant],
+        sizeClasses[size],
+        block && 'w-full',
+        className,
+      )}
+      {...props}
+    >
+      {icon}
+      {children}
+    </button>
+  )
+}
