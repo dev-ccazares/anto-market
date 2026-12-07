@@ -1,32 +1,61 @@
-# React + TypeScript + Vite
+# Anto Market
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A React + Vite + TypeScript PWA version of the single-file **Anto Market** game:
+a small restaurant simulator made for a five-year-old chef. The store can be
+played alone, or customers can join from another phone with a 6-character code
+or QR and send real orders over PeerJS/WebRTC.
 
-Currently, two official plugins are available:
+- **No backend, no database server, no paid services.** Everything is static.
+- **Store device is the authority**: it validates products, prices orders and
+  acknowledges each order exactly once.
+- **Offline-first**: menu, cart, orders and outbox live in IndexedDB; the PWA
+  caches the app shell.
+- **Kid-friendly UI** in Spanish, with speech, bells, celebrations and large
+  touch targets.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Requirements
 
-## React Compiler
+- Node.js 20+ and npm.
+- A modern browser with WebRTC (Chrome, Edge, Safari, Firefox).
+- HTTPS for camera access, installation and reliable PWA behaviour.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Development
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open the printed URL. Use two browser tabs or two devices to test the store and
+customer together. The customer needs the store code shown in the store profile.
+
+## Checks
+
+```bash
+npm test        # Vitest unit tests (identity, protocol, heartbeat, orders, storage)
+npm run lint    # Oxlint
+npm run build   # tsc -b + production build into dist/
+```
+
+## Production
+
+```bash
+npm ci
+npm run build
+```
+
+Upload the **contents of `dist/`** to the Hostinger `public_html` directory.
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the exact steps, HTTPS, TURN and
+the physical-device test checklist.
+
+## Documentation
+
+- [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) — architecture, protocol,
+  persistence, features and design decisions.
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — static hosting, PWA and device tests.
+- [AGENTS.md](AGENTS.md) — conventions for future contributors/agents.
+
+## Original reference
+
+`reference/Anto_Market_10.html` is the original single-file game and remains the
+source of truth for the menu, prices and playful tone. It is not modified.

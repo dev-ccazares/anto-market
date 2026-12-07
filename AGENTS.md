@@ -1,0 +1,151 @@
+# AGENTS.md
+
+Guidance for anyone (human or AI) working on **Anto Market**.
+
+## What this project is
+
+A static React + Vite + TypeScript PWA that preserves the original
+`reference/Anto_Market_10.html` game for a five-year-old. The store runs on one
+device and is the authority. Customers join from other devices with a permanent
+store code or QR and send orders over PeerJS/WebRTC.
+
+**Hard constraints**
+
+- No backend, server database, Supabase, Firebase, Vercel, SSR, Next.js or
+  external AI/TTS APIs.
+- Production is only static files in `dist/`, deployed to
+  `https://antomarket.kimsasoft.com` on Hostinger.
+- Do not modify `reference/Anto_Market_10.html`.
+- Keep the original 12 products, prices, visuals and playful Spanish tone.
+- No remote persistence: IndexedDB + WebRTC only.
+
+## Commands
+
+```bash
+npm install
+npm run dev
+npm test
+npm run lint
+npm run build
+npm run preview
+```
+
+`npm run build` runs `tsc -b` first, so type errors fail the build. Keep
+`tsconfig.app.json` strict.
+
+## Architecture at a glance
+
+```
+src/
+  components/          shared UI (Button, Modal, Brand, ProductArt, HomeScreen)
+  features/
+    catalog/           product cards/grid
+    customer/          join, QR scanner, customer menu/cart/orders
+    orders/            order tiles and status badges
+    profile/           store and customer profile modals
+    store/             store screen, checkout, manual order, QR
+  hooks/               bootstrap, host/customer connection bridges, wake lock, PWA
+  services/
+    audio/             SpeechSynthesis wrapper and WebAudio bells
+    connection/        PeerJS host/client, heartbeat, reconnect, emitter
+    orders/            authoritative pricing and order building
+    pwa/               service-worker registration/update bridge
+    storage/           Dexie schema, repositories, permanent identity
+  stores/              Zustand app/catalog/store/customer/orders state
+  types/               catalog, identity, orders, versioned protocol
+  utils/               IDs, localStorage, formatting, share, class names
+```
+
+- **Store authority**: customers send product IDs and quantities only. The host
+  re-prices with `priceOrderLines` and builds the order with `buildOrder`.
+- **Persistence before ACK**: the host saves an order before `ORDER_ACK`; the
+  customer saves before sending and keeps an outbox until acknowledged.
+- **Permanent IDs**: Store ID is a random 6-character code in localStorage;
+  Client ID is a `crypto.randomUUID()`. Peer IDs, session IDs, connection IDs and
+  order IDs are separate values.
+- **Single services**: `hostService` and `clientService` are module singletons.
+  Hooks only start/stop them; do not create `Peer` instances in React components.
+
+## Non-negotiable behaviours
+
+1. Store ID never changes silently. Only “Refrescar ID de tienda” in the adult
+   profile, after confirmation, may replace it.
+2. Reconnecting the same client restores name/table/cart/orders and replaces the
+   previous connection instead of creating duplicates.
+3. Store visible states:
+   - open: “¡Bienvenido a Anto Market! Estamos listos para atenderte.”
+   - closed: “¡Volveremos pronto! Nuestra chef está descansando.”
+   Closed also covers host offline, heartbeat timeout and unknown state. Menu
+   and cart remain available.
+4. Heartbeat: PING every 5 s, timeout 15 s, one timer per connection.
+5. Reconnect backoff: 2, 4, 8, 15, 30 s with ±20% jitter, clamped to 30 s.
+6. Orders are idempotent by Order ID; retries reuse the same ID.
+7. QR is generated/scanned locally. Request the camera only when “Escanear QR”
+   is pressed and stop tracks immediately when the modal closes or a code is
+   found.
+8. Speech uses the device’s Spanish voice via `SpeechSynthesis`; never select a
+   voice manually, never fall back to robotic audio, never overlap utterances.
+9. PWA updates are prompted. Never force a reload while an active order or
+   outbox item exists.
+10. Wake Lock is held only while the store is open and visible.
+
+## Persistence rules
+
+Dexie database `anto-market`, version 1:
+
+| Table | Key | Purpose |
+| --- | --- | --- |
+| `products` | `id` | store menu, seeded from `src/data/products.ts` |
+| `clients` | `key` (`storeId:clientId`) | known customers |
+| `sessions` | `key` | auth token, session ID, online flag |
+| `orders` | `id` | local + remote orders |
+| `sales` | `id` | checkout history |
+| `carts` | `key` | per-store/customer cart |
+| `outbox` | `orderId` | orders awaiting ACK |
+| `menus` | `storeId` | cached customer menu for offline viewing |
+
+Never persist WebRTC connections, PeerJS objects, timers or transient React
+state. Do not clear local data on app updates. Add new Dexie versions with a
+migration instead of editing version 1 in place.
+
+## Protocol rules
+
+`src/types/protocol.ts` is the contract. Every message has
+`{ v: 1, id, type, ts, payload }` and is validated at runtime with
+`parseMessage`. Supported types:
+
+`HELLO`, `WELCOME`, `SESSION_RESUME`, `SESSION_REJECTED`, `PING`, `PONG`,
+`STORE_STATUS`, `STORE_OPEN`, `STORE_CLOSED`, `MENU_SYNC`, `ORDER_CREATE`,
+`ORDER_ACK`, `ORDER_UPDATE`, `ORDER_READY`, `ORDER_CANCELLED`, `STATE_SYNC`,
+`ERROR`.
+
+When adding a field, update the payload interface, the validator, and tests in
+`src/types/protocol.test.ts`. Bump the protocol version and Peer namespace for
+breaking changes.
+
+## Testing
+
+- Unit tests run in Node with `fake-indexeddb` and a localStorage shim
+  (`src/test/setup.ts`).
+- Covered: ID formats, permanent identity, protocol validation, heartbeat,
+  backoff/jitter, authoritative pricing, idempotent persistence, outbox, carts,
+  session authentication.
+- PeerJS/WebRTC signalling, camera, speech, Wake Lock, PWA installation and
+  iOS/Android behaviour still need real-device testing. Do not claim they were
+  tested unless they were.
+- Use `npm test`, `npm run lint`, `npm run build` before committing.
+
+## Style
+
+- Strict TypeScript, functional React components, Zustand selectors.
+- Tailwind CSS 4 utilities and the custom theme in `src/index.css`.
+- Mobile-first, large tap targets, Spanish copy with correct accents.
+- Prefer small focused modules over new god components.
+- Keep accessibility labels and `aria-live` feedback for actions.
+- Do not add dependencies that require a backend or paid service.
+
+## Deployment
+
+See `docs/DEPLOYMENT.md`. `public/.htaccess` is copied into `dist/` for Hostinger
+SPA fallback and service-worker cache headers. TURN credentials are optional and
+provided at build time via `VITE_TURN_*` environment variables.
