@@ -16,7 +16,6 @@ export function CustomerProfile({ open, onClose }: { open: boolean; onClose: () 
   const manualReconnect = useCustomerStore((state) => state.manualReconnect)
 
   const [name, setName] = useState(binding?.name ?? 'Amiguito')
-  const [table, setTable] = useState(binding?.table ?? 1)
   const [confirmSwitch, setConfirmSwitch] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
 
@@ -24,10 +23,9 @@ export function CustomerProfile({ open, onClose }: { open: boolean; onClose: () 
     if (!open) return
     // oxlint-disable-next-line react/set-state-in-effect
     setName(binding?.name ?? 'Amiguito')
-    setTable(binding?.table ?? 1)
     setConfirmSwitch(false)
     setNotice(null)
-  }, [open, binding?.name, binding?.table])
+  }, [open, binding?.name])
 
   if (!binding) return null
 
@@ -36,38 +34,26 @@ export function CustomerProfile({ open, onClose }: { open: boolean; onClose: () 
       <div className="space-y-4">
         <section className="rounded-3xl bg-cream p-4">
           <h3 className="text-lg font-black text-berry">Mi nombre y mi mesa</h3>
-          <div className="mt-2 grid gap-3 sm:grid-cols-[1fr_110px]">
-            <div>
-              <label htmlFor="profile-name" className="block text-sm font-black text-ink-soft">
-                Nombre
-              </label>
-              <input
-                id="profile-name"
-                value={name}
-                onChange={(event) => setName(event.target.value.slice(0, 40))}
-                className="mt-1 min-h-12 w-full rounded-2xl border-2 border-blush-deep bg-white px-3 py-2 font-extrabold outline-none focus:border-[#8c54bd]"
-              />
-            </div>
-            <div>
-              <label htmlFor="profile-table" className="block text-sm font-black text-ink-soft">
-                Mesa
-              </label>
-              <input
-                id="profile-table"
-                type="number"
-                min={1}
-                max={99}
-                value={table}
-                onChange={(event) => setTable(Number(event.target.value) || 1)}
-                className="mt-1 min-h-12 w-full rounded-2xl border-2 border-blush-deep bg-white px-3 py-2 text-center font-extrabold outline-none focus:border-[#8c54bd]"
-              />
-            </div>
-          </div>
+          <label htmlFor="profile-name" className="mt-2 block text-sm font-black text-ink-soft">
+            Nombre
+          </label>
+          <input
+            id="profile-name"
+            value={name}
+            onChange={(event) => setName(event.target.value.slice(0, 40))}
+            className="mt-1 min-h-12 w-full rounded-2xl border-2 border-blush-deep bg-white px-3 py-2 font-extrabold outline-none focus:border-[#8c54bd]"
+          />
+          <p className="mt-2 rounded-2xl bg-white px-3 py-2 text-center text-sm font-black text-[#5b3f8a]">
+            Mesa asignada: {binding.table}
+          </p>
+          <p className="mt-1 text-center text-xs font-bold text-ink-soft">
+            La mesa la elige la tienda para que no se repita.
+          </p>
           <Button
             variant="green"
             className="mt-3"
             onClick={() => {
-              updateProfile(name, table)
+              updateProfile(name)
               setNotice('Perfil guardado.')
             }}
             icon={<Save size={18} />}

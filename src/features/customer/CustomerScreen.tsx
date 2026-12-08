@@ -13,6 +13,7 @@ import { StoreStatusBanner } from './StoreStatusBanner'
 import { useCustomerConnection } from '../../hooks/useCustomerConnection'
 import { useAppStore } from '../../stores/appStore'
 import { useCustomerStore } from '../../stores/customerStore'
+import { isOpenOrder } from '../../types/orders'
 import { orderTotalFromCart } from '../../services/orders/orderLogic'
 import { playPop } from '../../services/audio/sounds'
 import { formatMoney } from '../../utils/format'
@@ -58,11 +59,13 @@ export function CustomerScreen() {
     .filter((entry): entry is { product: (typeof menu)[number]; quantity: number } => entry !== null)
 
   const total = orderTotalFromCart(cart, menu)
+  const openOrder = orders.find(isOpenOrder)
   const canSend =
     availability.open &&
     connectionStatus === 'connected' &&
     cartEntries.length > 0 &&
-    !sending
+    !sending &&
+    !openOrder
 
   const badgeTone =
     connectionStatus === 'connected'
@@ -236,6 +239,13 @@ export function CustomerScreen() {
                 </Button>
               </div>
 
+              {openOrder && (
+                <p className="mt-2 rounded-2xl bg-butter/70 px-3 py-2 text-center text-xs font-black text-[#7a5a16]" aria-live="polite">
+                  {openOrder.status === 'pending_confirmation'
+                    ? 'Tu pedido está esperando confirmación. Podrás pedir otra vez cuando Anto lo reciba.'
+                    : `Ya tienes un pedido en curso en la mesa ${openOrder.table ?? table}. Podrás pedir otra vez cuando esté entregado.`}
+                </p>
+              )}
               {!availability.open && cartEntries.length > 0 && (
                 <p className="mt-2 text-center text-xs font-black text-[#8a4a1f]">
                   La tienda está cerrada. Tu carrito se guarda para cuando vuelva.

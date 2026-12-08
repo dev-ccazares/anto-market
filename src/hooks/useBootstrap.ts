@@ -12,7 +12,7 @@ let bootstrapped = false
 /**
  * Loads the database, seeds the menu and restores permanent identities before
  * the first screen is shown. A `?store=` link connects the customer
- * automatically with their previous name/table when available.
+ * automatically with their previous name; the store assigns the table.
  */
 export function useBootstrap(): boolean {
   const [ready, setReady] = useState(bootstrapped)
@@ -38,7 +38,6 @@ export function useBootstrap(): boolean {
             await useCustomerStore.getState().joinStore({
               storeId: code,
               name: previous?.name ?? 'Amiguito',
-              table: previous?.table ?? 1,
             })
           }
           clearStoreParam()

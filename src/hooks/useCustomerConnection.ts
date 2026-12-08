@@ -124,7 +124,13 @@ export function useCustomerConnection(): void {
           speakIfSound('No pudimos reconocer tu sesión. Vuelve a vincularte.', true)
           break
         case 'error':
-          current.setError(event.message)
+          if (event.code === 'table_busy' && event.orderId) {
+            // The store refused this order because the table already had one.
+            // Free the outbox and give the customer their items back.
+            void current.rejectOrder(event.orderId, event.message)
+          } else {
+            current.setError(event.message)
+          }
           break
         default:
           break

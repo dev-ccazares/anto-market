@@ -11,6 +11,7 @@ import { clientService } from '../services/connection/clientService'
 import { buildOrder } from '../services/orders/orderLogic'
 import {
   addToOutbox,
+  findOpenOrderForClient,
   getOutboxCount,
   listOrdersByClient,
   listOutbox,
@@ -34,7 +35,8 @@ interface JoinInput {
   storeId: string
   storeName?: string
   name: string
-  table: number
+  /** The store assigns the real table on WELCOME; this is only a local hint. */
+  table?: number
 }
 
 interface CustomerState {
@@ -54,7 +56,7 @@ interface CustomerState {
   initialized: boolean
   initialize: () => Promise<void>
   joinStore: (input: JoinInput) => Promise<void>
-  updateProfile: (name: string, table: number) => void
+  updateProfile: (name: string) => void
   switchStore: () => void
   setConnectionStatus: (status: ClientConnectionStatus) => void
   setAvailability: (availability: StoreAvailability) => void
@@ -69,6 +71,7 @@ interface CustomerState {
   clearCart: () => void
   sendCart: () => Promise<Order | null>
   resendOutbox: () => Promise<void>
+  rejectOrder: (orderId: string, reason: string) => Promise<void>
   handleRejected: (reason: string) => void
   manualReconnect: () => void
   setError: (message: string | null) => void
@@ -76,12 +79,13 @@ interface CustomerState {
 
 function normalizeBinding(input: JoinInput, previous: ClientBinding | null): ClientBinding {
   const sameStore = previous?.storeId === input.storeId
+  const hintedTable = input.table ?? (sameStore && previous ? previous.table : 1)
   return {
     storeId: input.storeId,
     storeName:
       input.storeName?.trim() || (sameStore && previous ? previous.storeName : '') || 'Anto Market',
     name: input.name.trim().slice(0, 40) || 'Amiguito',
-    table: Math.max(1, Math.min(99, Math.floor(input.table) || 1)),
+    table: Math.max(1, Math.min(99, Math.floor(hintedTable) || 1)),
     sessionId: sameStore ? previous.sessionId : null,
     joinedAt: sameStore ? previous.joinedAt : Date.now(),
   }
@@ -170,17 +174,16 @@ export const useCustomerStore = create<CustomerState>((set, get) => ({
       connectionStatus: 'connecting',
     })
   },
-  updateProfile: (name, table) => {
+  updateProfile: (name) => {
     const binding = get().binding
     if (!binding) return
     const next: ClientBinding = {
       ...binding,
       name: name.trim().slice(0, 40) || 'Amiguito',
-      table: Math.max(1, Math.min(99, Math.floor(table) || 1)),
     }
     saveClientBinding(next)
     clientService.updateProfile(next.name, next.table)
-    set({ binding: next, customerName: next.name, table: next.table })
+    set({ binding: next, customerName: next.name })
   },
   switchStore: () => {
     clientService.stop()
@@ -299,6 +302,15 @@ export const useCustomerStore = create<CustomerState>((set, get) => ({
     if (items.length === 0) return null
     sendingCart = true
     try {
+      // One order per table: a customer cannot send a second order while the
+      // previous one is still pending, received, preparing or ready.
+      const openOrder = await findOpenOrderForClient(binding.storeId, identity.id)
+      if (openOrder) {
+        set({
+          errorMessage: `Ya tienes un pedido en curso en la mesa ${binding.table}. Espera a que Anto lo entregue.`,
+        })
+        return null
+      }
       const result = buildOrder({
         storeId: binding.storeId,
         clientId: identity.id,
@@ -351,6 +363,21 @@ export const useCustomerStore = create<CustomerState>((set, get) => ({
     }
     const outboxCount = await getOutboxCount(binding.storeId, identity.id)
     set({ outboxCount })
+  },
+  rejectOrder: async (orderId, reason) => {
+    const { binding, identity } = get()
+    const order = get().orders.find((item) => item.id === orderId)
+    if (!binding || !order) return
+    get().applyOrderStatus(orderId, 'rejected')
+    // Give the customer their items back so they can retry once the table is
+    // free instead of losing the cart they already chose.
+    const restored = { ...get().cart }
+    for (const item of order.items) {
+      const current = restored[item.productId] ?? 0
+      restored[item.productId] = Math.min(3, Math.max(current, item.quantity))
+    }
+    await saveCart(binding.storeId, identity.id, restored)
+    set({ cart: restored, errorMessage: reason })
   },
   handleRejected: (reason) => {
     set({ connectionStatus: 'rejected', errorMessage: reason })

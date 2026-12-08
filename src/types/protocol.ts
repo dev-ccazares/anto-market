@@ -100,6 +100,8 @@ export interface StateSyncPayload {
 export interface ErrorPayload {
   code: string
   message: string
+  /** Present when the error refers to a specific order (e.g. table busy). */
+  orderId?: string
 }
 
 export interface MessagePayloads {
@@ -163,6 +165,7 @@ export const ORDER_STATUSES: OrderStatus[] = [
   'ready',
   'delivered',
   'cancelled',
+  'rejected',
 ]
 
 export const STORE_CLOSED_REASONS: StoreClosedReason[] = [
@@ -382,7 +385,11 @@ function validatePayload(type: MessageType, payload: unknown): boolean {
         (payload.orders === null || isOrderList(payload.orders))
       )
     case 'ERROR':
-      return isString(payload.code, 80) && isString(payload.message, 300)
+      return (
+        isString(payload.code, 80) &&
+        isString(payload.message, 300) &&
+        (payload.orderId === undefined || isString(payload.orderId, 80))
+      )
     default:
       return false
   }

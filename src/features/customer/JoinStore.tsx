@@ -13,7 +13,6 @@ export function JoinStore() {
 
   const [code, setCode] = useState('')
   const [name, setName] = useState('')
-  const [table, setTable] = useState(1)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [scannerOpen, setScannerOpen] = useState(false)
@@ -31,7 +30,6 @@ export function JoinStore() {
       await joinStore({
         storeId,
         name: name.trim() || 'Amiguito',
-        table: Number(table) || 1,
       })
     } catch {
       setError('No pudimos guardar la vinculación. Inténtalo otra vez.')
@@ -92,34 +90,21 @@ export function JoinStore() {
           </Button>
         </div>
 
-        <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_120px]">
-          <div>
-            <label htmlFor="join-name" className="block text-sm font-black text-ink-soft">
-              Tu nombre
-            </label>
-            <input
-              id="join-name"
-              value={name}
-              onChange={(event) => setName(event.target.value.slice(0, 40))}
-              placeholder="Amiguito"
-              autoComplete="given-name"
-              className="mt-1 min-h-14 w-full rounded-2xl border-2 border-blush-deep bg-cream px-3 py-2 text-lg font-extrabold outline-none placeholder:text-ink-soft/50 focus:border-[#8c54bd]"
-            />
-          </div>
-          <div>
-            <label htmlFor="join-table" className="block text-sm font-black text-ink-soft">
-              Mesa
-            </label>
-            <input
-              id="join-table"
-              type="number"
-              min={1}
-              max={99}
-              value={table}
-              onChange={(event) => setTable(Number(event.target.value) || 1)}
-              className="mt-1 min-h-14 w-full rounded-2xl border-2 border-blush-deep bg-cream px-3 py-2 text-center text-lg font-extrabold outline-none focus:border-[#8c54bd]"
-            />
-          </div>
+        <div className="mt-3">
+          <label htmlFor="join-name" className="block text-sm font-black text-ink-soft">
+            Tu nombre
+          </label>
+          <input
+            id="join-name"
+            value={name}
+            onChange={(event) => setName(event.target.value.slice(0, 40))}
+            placeholder="Amiguito"
+            autoComplete="given-name"
+            className="mt-1 min-h-14 w-full rounded-2xl border-2 border-blush-deep bg-cream px-3 py-2 text-lg font-extrabold outline-none placeholder:text-ink-soft/50 focus:border-[#8c54bd]"
+          />
+          <p className="mt-2 text-center text-xs font-bold text-ink-soft">
+            La tienda te asignará una mesa libre automáticamente.
+          </p>
         </div>
 
         {error && (

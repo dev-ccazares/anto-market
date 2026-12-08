@@ -7,6 +7,8 @@ export type OrderStatus =
   | 'ready'
   | 'delivered'
   | 'cancelled'
+  /** The store refused the order because the table already had one open. */
+  | 'rejected'
 
 export type OrderSource = 'surprise' | 'manual' | 'remote'
 
@@ -64,10 +66,21 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   ready: 'Listo',
   delivered: 'Entregado',
   cancelled: 'Cancelado',
+  rejected: 'No enviado',
 }
 
-export const ACTIVE_ORDER_STATUSES: OrderStatus[] = ['received', 'preparing', 'ready']
+/**
+ * An order still occupies its table until the store delivers or cancels it.
+ * `pending_confirmation` counts too: the customer already committed the order
+ * locally and must not create a second one while it is in the outbox.
+ */
+export const OPEN_ORDER_STATUSES: OrderStatus[] = [
+  'pending_confirmation',
+  'received',
+  'preparing',
+  'ready',
+]
 
-export function isActiveOrder(order: Order): boolean {
-  return ACTIVE_ORDER_STATUSES.includes(order.status)
+export function isOpenOrder(order: Order): boolean {
+  return OPEN_ORDER_STATUSES.includes(order.status)
 }

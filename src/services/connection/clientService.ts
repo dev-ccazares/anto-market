@@ -48,7 +48,7 @@ export type ClientEvent =
   | { type: 'order-ready'; orderId: string; status: Order['status'] }
   | { type: 'order-cancelled'; orderId: string; reason: string }
   | { type: 'rejected'; reason: string }
-  | { type: 'error'; code: string; message: string }
+  | { type: 'error'; code: string; message: string; orderId?: string }
 
 const CONNECT_TIMEOUT_MS = 18_000
 const HEARTBEAT_TIMEOUT_MS = 15_000
@@ -485,6 +485,7 @@ class ClientService {
           type: 'error',
           code: message.payload.code,
           message: message.payload.message,
+          orderId: message.payload.orderId,
         })
         return
       }

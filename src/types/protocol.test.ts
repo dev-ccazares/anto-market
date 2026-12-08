@@ -79,6 +79,7 @@ describe('protocol envelope', () => {
       makeMessage('ORDER_CANCELLED', { orderId: 'order-1', reason: 'Cerrado' }),
       makeMessage('STATE_SYNC', { availability: null, menu: null, orders: null }),
       makeMessage('ERROR', { code: 'invalid', message: 'No.' }),
+      makeMessage('ERROR', { code: 'table_busy', message: 'Mesa ocupada.', orderId: 'order-1' }),
     ]
 
     for (const message of messages) {
@@ -95,6 +96,15 @@ describe('protocol envelope', () => {
     expect(parseMessage({ ...valid, id: '' })).toBeNull()
     expect(parseMessage('{not json')).toBeNull()
     expect(parseMessage(42)).toBeNull()
+    expect(
+      parseMessage(
+        makeMessage('ERROR', {
+          code: 'table_busy',
+          message: 'No.',
+          orderId: 3 as unknown as string,
+        }),
+      ),
+    ).toBeNull()
   })
 
   it('rejects orders with client-invented prices', () => {

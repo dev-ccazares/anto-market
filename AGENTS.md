@@ -72,22 +72,29 @@ src/
    profile, after confirmation, may replace it.
 2. Reconnecting the same client restores name/table/cart/orders and replaces the
    previous connection instead of creating duplicates.
-3. Store visible states:
+3. The store assigns table numbers automatically (lowest free table, avoiding
+   online customers and tables with an open order). Customers never type them.
+4. Only one open order per table. An order keeps its table while it is
+   `pending_confirmation`, `received`, `preparing` or `ready`; `delivered` and
+   `cancelled` free it. The store rejects a second order with `table_busy`.
+5. Store visible states:
    - open: “¡Bienvenido a Anto Market! Estamos listos para atenderte.”
    - closed: “¡Volveremos pronto! Nuestra chef está descansando.”
    Closed also covers host offline, heartbeat timeout and unknown state. Menu
    and cart remain available.
-4. Heartbeat: PING every 5 s, timeout 15 s, one timer per connection.
-5. Reconnect backoff: 2, 4, 8, 15, 30 s with ±20% jitter, clamped to 30 s.
-6. Orders are idempotent by Order ID; retries reuse the same ID.
-7. QR is generated/scanned locally. Request the camera only when “Escanear QR”
+6. Heartbeat: PING every 5 s, timeout 15 s, one timer per connection.
+7. Reconnect backoff: 2, 4, 8, 15, 30 s with ±20% jitter, clamped to 30 s.
+8. Orders are idempotent by Order ID; retries reuse the same ID.
+9. QR is generated/scanned locally. Request the camera only when “Escanear QR”
    is pressed and stop tracks immediately when the modal closes or a code is
    found.
-8. Speech uses the device’s Spanish voice via `SpeechSynthesis`; never select a
-   voice manually, never fall back to robotic audio, never overlap utterances.
-9. PWA updates are prompted. Never force a reload while an active order or
-   outbox item exists.
-10. Wake Lock is held only while the store is open and visible.
+10. Speech uses the device’s Spanish voice via `SpeechSynthesis`; never select a
+    voice manually, never fall back to robotic audio, never overlap utterances.
+    Safari/iOS needs a silent primer spoken inside the first user gesture; keep
+    that priming and the interrupt/watchdog handling in `speech.ts`.
+11. PWA updates are prompted. Never force a reload while an active order or
+    outbox item exists.
+12. Wake Lock is held only while the store is open and visible.
 
 ## Persistence rules
 

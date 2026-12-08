@@ -3,6 +3,8 @@ import { db, initializeDatabase } from './db'
 import {
   addToOutbox,
   authenticateClient,
+  findOpenOrderConflict,
+  findOpenOrderForClient,
   getOrder,
   getOutboxCount,
   getSalesSummary,
@@ -95,6 +97,43 @@ describe('order persistence and idempotency', () => {
   })
 })
 
+describe('one order per table', () => {
+  it('finds the open order for a customer and ignores finished orders', async () => {
+    await saveOrder(makeOrder({ status: 'received' }))
+    expect((await findOpenOrderForClient('A7K2M9', 'client-1'))?.id).toBe('order-1')
+
+    await saveOrder(makeOrder({ status: 'delivered' }))
+    expect(await findOpenOrderForClient('A7K2M9', 'client-1')).toBeUndefined()
+
+    await saveOrder(makeOrder({ status: 'rejected' }))
+    expect(await findOpenOrderForClient('A7K2M9', 'client-1')).toBeUndefined()
+  })
+
+  it('blocks another customer at the same table but not other tables', async () => {
+    await saveOrder(makeOrder({ status: 'preparing', table: 2 }))
+
+    const sameTable = await findOpenOrderConflict('A7K2M9', 'client-2', 2, 'new-order')
+    expect(sameTable?.id).toBe('order-1')
+
+    const otherTable = await findOpenOrderConflict('A7K2M9', 'client-2', 3, 'new-order')
+    expect(otherTable).toBeUndefined()
+  })
+
+  it('ignores the order being retried and local orders', async () => {
+    await saveOrder(makeOrder({ status: 'received', table: 2 }))
+    expect(
+      await findOpenOrderConflict('A7K2M9', 'client-1', 2, 'order-1'),
+    ).toBeUndefined()
+
+    await saveOrder(
+      makeOrder({ id: 'local-order', status: 'received', table: 5, source: 'manual' }),
+    )
+    expect(
+      await findOpenOrderConflict('A7K2M9', 'client-2', 5, 'new-order'),
+    ).toBeUndefined()
+  })
+})
+
 describe('outbox', () => {
   it('tracks pending orders and removes them after acknowledgement', async () => {
     await addToOutbox('A7K2M9', 'client-1', 'order-1')
@@ -135,26 +174,68 @@ describe('session authentication', () => {
     table: 2,
   }
 
-  it('creates a session and resumes it with the same token', async () => {
+  it('creates a session with an automatic table and resumes it with the same token', async () => {
     const first = await authenticateClient(input)
     expect(first.ok).toBe(true)
     if (!first.ok) return
     expect(first.resumed).toBe(false)
     expect(first.session.id).not.toBe(input.clientId)
     expect(first.session.online).toBe(true)
+    expect(first.session.table).toBe(1)
 
     const resumed = await authenticateClient({
       ...input,
       sessionId: first.session.id,
       name: 'Anto',
+      // A customer cannot type a table: the store keeps the assigned one.
       table: 3,
     })
     expect(resumed.ok).toBe(true)
     if (!resumed.ok) return
     expect(resumed.resumed).toBe(true)
     expect(resumed.session.id).toBe(first.session.id)
-    expect(resumed.session.table).toBe(3)
+    expect(resumed.session.table).toBe(1)
     expect(await db.sessions.count()).toBe(1)
+  })
+
+  it('assigns different tables to customers who join at the same time', async () => {
+    const first = await authenticateClient(input)
+    const second = await authenticateClient({ ...input, clientId: 'client-2', name: 'Ana' })
+    const third = await authenticateClient({ ...input, clientId: 'client-3', name: 'Luis' })
+    expect(first.ok && second.ok && third.ok).toBe(true)
+    if (!first.ok || !second.ok || !third.ok) return
+    expect([first.session.table, second.session.table, third.session.table]).toEqual([1, 2, 3])
+  })
+
+  it('reassigns a resumed table when another customer is using it', async () => {
+    const first = await authenticateClient(input)
+    expect(first.ok).toBe(true)
+    if (!first.ok) return
+    // Simulate the first customer going offline without an open order.
+    await db.sessions.update(`${input.storeId}:${input.clientId}`, { online: false })
+
+    const other = await authenticateClient({ ...input, clientId: 'client-2', name: 'Ana' })
+    expect(other.ok).toBe(true)
+    if (!other.ok) return
+    expect(other.session.table).toBe(1)
+
+    const resumed = await authenticateClient({ ...input, sessionId: first.session.id })
+    expect(resumed.ok).toBe(true)
+    if (!resumed.ok) return
+    expect(resumed.session.table).toBe(2)
+  })
+
+  it('does not assign a table that still has an open order', async () => {
+    const first = await authenticateClient(input)
+    expect(first.ok).toBe(true)
+    if (!first.ok) return
+    await db.sessions.update(`${input.storeId}:${input.clientId}`, { online: false })
+    await saveOrder(makeOrder({ table: first.session.table, status: 'preparing' }))
+
+    const next = await authenticateClient({ ...input, clientId: 'client-2', name: 'Ana' })
+    expect(next.ok).toBe(true)
+    if (!next.ok) return
+    expect(next.session.table).toBe(2)
   })
 
   it('rejects a mismatched token without creating a second session', async () => {

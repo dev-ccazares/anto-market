@@ -116,8 +116,13 @@ automated test suite.
 - [ ] Store loads, shows “¡Bienvenida, chef Anto!” and creates a surprise order.
 - [ ] Manual order can be created and checked out with change.
 - [ ] Sales count and earned total increase.
-- [ ] Customer tab joins with the 6-character code.
+- [ ] Customer tab joins with the 6-character code and receives a table
+      automatically (no table field to type).
+- [ ] A second customer gets a different table.
 - [ ] Customer sends an order; store receives it once with the correct total.
+- [ ] While that order is open, “Enviar mi pedido” stays disabled and a second
+      order is not created.
+- [ ] After delivery/cancel, the same table can order again.
 - [ ] Store promotes, prepares and checks out the remote order; customer sees
       “Listo”/“Entregado”.
 - [ ] Store closes; customer sees “¡Volveremos pronto!” while the menu and cart
@@ -147,7 +152,8 @@ automated test suite.
 
 ### iOS Safari
 
-- [ ] Speech unlocks after the first tap and uses a Spanish voice.
+- [ ] Speech unlocks after the first tap and uses a Spanish voice (the silent
+      primer must run on that first gesture).
 - [ ] Camera QR scanning works over HTTPS.
 - [ ] Add to Home Screen uses the Apple touch icon.
 - [ ] Returning from background reconnects or resyncs.

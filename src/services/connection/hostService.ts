@@ -16,6 +16,7 @@ import {
 import { generateUuid, storePeerId } from '../../utils/ids'
 import {
   authenticateClient,
+  findOpenOrderConflict,
   getOrder,
   listOrdersByClient,
   markSessionOffline,
@@ -76,7 +77,11 @@ class HostService {
   private retryTimer: ReturnType<typeof setTimeout> | null = null
   private retryAttempt = 0
   private idRetryAttempt = 0
-  private orderLocks = new Map<string, Promise<void>>()
+  /**
+   * Serializes order creation so the one-order-per-table check and the save
+   * happen atomically, even when two customers order at the same time.
+   */
+  private orderChain: Promise<void> = Promise.resolve()
   private readonly boundOnline = () => this.retryNow()
   private readonly boundOffline = () => {
     if (this.status !== 'offline') this.setStatus('offline', 'Sin internet')
@@ -561,19 +566,15 @@ class HostService {
       return
     }
 
-    const existingLock = this.orderLocks.get(payload.orderId)
-    if (existingLock) {
-      await existingLock
-      await this.ackExistingOrder(connection, payload.orderId)
-      return
-    }
-
-    const task = this.processOrderCreate(connection, payload)
-    this.orderLocks.set(payload.orderId, task)
+    const task = this.orderChain.then(() => this.processOrderCreate(connection, payload))
+    this.orderChain = task.catch(() => undefined)
     try {
       await task
-    } finally {
-      this.orderLocks.delete(payload.orderId)
+    } catch {
+      this.send(connection, 'ERROR', {
+        code: 'order_failed',
+        message: 'No pudimos guardar el pedido. Inténtalo otra vez.',
+      })
     }
   }
 
@@ -596,6 +597,29 @@ class HostService {
       return
     }
 
+    // One open order per table (and per customer). A retry of an existing
+    // order was already acknowledged above, so only genuinely new orders are
+    // rejected here. The authenticated session owns the table; a client cannot
+    // spoof it by sending another number.
+    const table = connection.table || payload.table || 1
+    const conflict = await findOpenOrderConflict(
+      this.config.storeId,
+      connection.clientId,
+      table,
+      payload.orderId,
+    )
+    if (conflict) {
+      this.send(connection, 'ERROR', {
+        code: 'table_busy',
+        message:
+          conflict.clientId === connection.clientId
+            ? 'Ya tienes un pedido en curso. Espera a que Anto lo entregue.'
+            : `La mesa ${table} ya tiene un pedido en curso. Espera a que lo entreguen.`,
+        orderId: payload.orderId,
+      })
+      return
+    }
+
     // The store recalculates everything with its own menu.
     const priced = priceOrderLines(payload.items, this.config.getMenu())
     if (!priced.ok) {
@@ -611,7 +635,7 @@ class HostService {
       storeId: this.config.storeId,
       clientId: connection.clientId,
       customerName: payload.name || connection.name || 'Amiguito',
-      table: payload.table || connection.table,
+      table,
       items: payload.items,
       products: this.config.getMenu(),
       source: 'remote',
@@ -631,25 +655,6 @@ class HostService {
     await touchSession(this.config.storeId, connection.clientId)
     this.send(connection, 'ORDER_ACK', { order })
     this.emitter.emit({ type: 'order', order })
-  }
-
-  private async ackExistingOrder(connection: HostConnection, orderId: string): Promise<void> {
-    const existing = await getOrder(orderId)
-    if (!existing) {
-      this.send(connection, 'ERROR', {
-        code: 'order_missing',
-        message: 'No encontramos el pedido. Reintenta.',
-      })
-      return
-    }
-    if (existing.clientId !== connection.clientId) {
-      this.send(connection, 'ERROR', {
-        code: 'duplicate_order',
-        message: 'Ese identificador de pedido ya existe.',
-      })
-      return
-    }
-    this.send(connection, 'ORDER_ACK', { order: existing })
   }
 
   private async sendStateSync(connection: HostConnection): Promise<void> {

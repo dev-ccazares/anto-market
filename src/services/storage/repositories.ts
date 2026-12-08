@@ -1,7 +1,7 @@
 import { cloneSeedProducts } from '../../data/products'
 import type { Product } from '../../types/catalog'
 import type { KnownClient, SessionRecord } from '../../types/identity'
-import type { CartRecord, Order, OutboxRecord, Sale } from '../../types/orders'
+import { isOpenOrder, type CartRecord, type Order, type OutboxRecord, type Sale } from '../../types/orders'
 import { cartKey, generateUuid, sessionKey } from '../../utils/ids'
 import { db, type MenuCacheRecord } from './db'
 
@@ -88,6 +88,37 @@ export async function listRemoteQueue(storeId: string): Promise<Order[]> {
     .sort((a, b) => a.createdAt - b.createdAt)
 }
 
+/** The customer's own order that still occupies their table, if any. */
+export async function findOpenOrderForClient(
+  storeId: string,
+  clientId: string,
+): Promise<Order | undefined> {
+  const orders = await listOrdersByClient(storeId, clientId)
+  return orders.find(isOpenOrder)
+}
+
+/**
+ * One remote order per table: returns an open order from the same client or
+ * the same table. Delivered and cancelled orders free the table.
+ */
+export async function findOpenOrderConflict(
+  storeId: string,
+  clientId: string,
+  table: number,
+  excludeOrderId?: string,
+): Promise<Order | undefined> {
+  const orders = await db.orders.where('storeId').equals(storeId).toArray()
+  return orders
+    .filter(
+      (order) =>
+        order.source === 'remote' &&
+        order.id !== excludeOrderId &&
+        isOpenOrder(order) &&
+        (order.clientId === clientId || order.table === table),
+    )
+    .sort((a, b) => a.createdAt - b.createdAt)[0]
+}
+
 export async function recordSale(order: Order): Promise<Sale> {
   const sale: Sale = {
     id: generateUuid(),
@@ -133,6 +164,20 @@ export interface AuthenticateInput {
   table: number
 }
 
+/** Lowest free table in the 1–99 range. */
+function nextFreeTable(used: Set<number>): number {
+  for (let table = 1; table <= 99; table += 1) {
+    if (!used.has(table)) return table
+  }
+  return 1
+}
+
+/**
+ * Tables are assigned by the store, never typed by the customer. A table is
+ * occupied while another client is online there or while it still has an open
+ * order. The read and write happen in one transaction so two customers
+ * joining at the same time cannot receive the same table.
+ */
 export async function authenticateClient(input: AuthenticateInput): Promise<AuthResult> {
   if (!input.storeId || !input.clientId || !input.token) {
     return { ok: false, reason: 'unknown' }
@@ -145,44 +190,69 @@ export async function authenticateClient(input: AuthenticateInput): Promise<Auth
 
   const now = Date.now()
   const cleanName = input.name.trim().slice(0, 40) || 'Amiguito'
-  const cleanTable = Math.max(1, Math.min(99, Math.floor(input.table) || 1))
-  const session: SessionRecord = existing
-    ? {
-        ...existing,
-        name: cleanName,
-        table: cleanTable,
-        online: true,
-        lastSeen: now,
-      }
-    : {
-        key,
-        id: generateUuid(),
-        storeId: input.storeId,
-        clientId: input.clientId,
-        token: input.token,
-        name: cleanName,
-        table: cleanTable,
-        online: true,
-        createdAt: now,
-        lastSeen: now,
-      }
 
-  const known = await db.clients.get(key)
-  const client: KnownClient = known
-    ? { ...known, name: cleanName, table: cleanTable, lastSeen: now }
-    : {
-        key,
-        storeId: input.storeId,
-        clientId: input.clientId,
-        name: cleanName,
-        table: cleanTable,
-        createdAt: now,
-        lastSeen: now,
-      }
+  const session = await db.transaction('rw', db.sessions, db.clients, db.orders, async () => {
+    const current = await db.sessions.get(key)
+    const sessions = await db.sessions.where('storeId').equals(input.storeId).toArray()
+    const orders = await db.orders.where('storeId').equals(input.storeId).toArray()
 
-  await db.transaction('rw', db.sessions, db.clients, async () => {
+    const used = new Set<number>()
+    for (const item of sessions) {
+      if (item.online && item.clientId !== input.clientId) used.add(item.table)
+    }
+    for (const order of orders) {
+      if (
+        order.source === 'remote' &&
+        order.clientId !== input.clientId &&
+        order.table !== null &&
+        isOpenOrder(order)
+      ) {
+        used.add(order.table)
+      }
+    }
+
+    // A resuming customer keeps their table when it is still free. A new
+    // customer always receives the lowest free table.
+    const table =
+      current && !used.has(current.table) ? current.table : nextFreeTable(used)
+
+    const session: SessionRecord = current
+      ? {
+          ...current,
+          name: cleanName,
+          table,
+          online: true,
+          lastSeen: now,
+        }
+      : {
+          key,
+          id: generateUuid(),
+          storeId: input.storeId,
+          clientId: input.clientId,
+          token: input.token,
+          name: cleanName,
+          table,
+          online: true,
+          createdAt: now,
+          lastSeen: now,
+        }
+
+    const known = await db.clients.get(key)
+    const client: KnownClient = known
+      ? { ...known, name: cleanName, table, lastSeen: now }
+      : {
+          key,
+          storeId: input.storeId,
+          clientId: input.clientId,
+          name: cleanName,
+          table,
+          createdAt: now,
+          lastSeen: now,
+        }
+
     await db.sessions.put(session)
     await db.clients.put(client)
+    return session
   })
 
   return { ok: true, session, resumed: Boolean(existing) }

@@ -1,4 +1,4 @@
-import { Bell, Check, ChefHat, Clock, PackageCheck, XCircle } from 'lucide-react'
+import { Ban, Bell, Check, ChefHat, Clock, PackageCheck, XCircle } from 'lucide-react'
 import type { OrderStatus } from '../../types/orders'
 import { ORDER_STATUS_LABEL } from '../../types/orders'
 import { cn } from '../../utils/cn'
@@ -10,6 +10,7 @@ const styles: Record<OrderStatus, { className: string; icon: typeof Clock }> = {
   ready: { className: 'bg-mint text-[#236d48]', icon: PackageCheck },
   delivered: { className: 'bg-[#e3f6e9] text-[#236d48]', icon: Check },
   cancelled: { className: 'bg-[#ffe1e1] text-[#8a2f2f]', icon: XCircle },
+  rejected: { className: 'bg-[#fff0d6] text-[#8a4a1f]', icon: Ban },
 }
 
 export function OrderStatusBadge({ status, className }: { status: OrderStatus; className?: string }) {

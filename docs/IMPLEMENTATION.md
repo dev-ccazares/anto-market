@@ -38,6 +38,7 @@ bells and confirmations are synthesized with WebAudio.
 | Client ID | `crypto.randomUUID()` | `antomarket.v1.client.identity` | permanent device/customer identity |
 | Client token | 32 random bytes (hex) | same record | authenticates session resumption |
 | Session ID | UUID | `sessions` table + binding | public session identifier, independent from client ID |
+| Table number | assigned by the store | `sessions.table` + binding | lowest free table, never typed by the customer |
 | Peer ID | store: `anto-market-v1-<STORE>`; client: random | never persisted | WebRTC signalling |
 | Connection ID | PeerJS connection ID | in memory | one live DataConnection |
 | Order ID | UUID | `orders.id` | idempotency key |
@@ -50,6 +51,13 @@ A customer binding stores `storeId`, `storeName`, `name`, `table`, `sessionId`
 and `joinedAt`. Reconnecting the same `storeId:clientId` with the same token
 restores the session, name, table, cart and orders. A different token is
 rejected with `SESSION_REJECTED`.
+
+The customer never chooses a table. On `HELLO`/`SESSION_RESUME` the store
+assigns the lowest free table (1–99) in a single IndexedDB transaction. A table
+counts as occupied while another customer is online there or while it still has
+an open order. A resuming customer keeps their table when it is still free;
+otherwise they receive a new one. Two customers joining at the same time cannot
+receive the same table.
 
 ## Connection lifecycle
 
@@ -81,9 +89,11 @@ even if the last known flag was open.
 
 ### Customer
 
-1. `sendCart` builds an order from the local menu, saves it to IndexedDB with
-   status `pending_confirmation`, adds an outbox record, clears the cart and
-   only then calls `clientService.sendOrder`.
+1. `sendCart` first checks for an existing open order for this customer. If one
+   exists, it refuses to create a second one and keeps the cart. Otherwise it
+   builds an order from the local menu, saves it to IndexedDB with status
+   `pending_confirmation`, adds an outbox record, clears the cart and only then
+   calls `clientService.sendOrder`.
 2. If the channel is unavailable, the order remains saved. The outbox retries
    every 7 s while connected and again after `WELCOME`/reconnect.
 3. Retries reuse the same Order ID. `ORDER_ACK` replaces the local order with
@@ -93,14 +103,23 @@ even if the last known flag was open.
 ### Store
 
 1. `ORDER_CREATE` requires an authenticated session and matching store/client.
-2. An in-memory lock per Order ID serializes concurrent retries.
+2. A single promise chain serializes order creation, so the table check and the
+   save are atomic even with simultaneous customers.
 3. If the order already exists, the host acknowledges the stored order instead
    of creating a duplicate.
-4. Otherwise it re-prices the product IDs/quantities with `priceOrderLines`,
+4. **One open order per table**: if another order for the same table (or the
+   same customer) is `pending_confirmation`, `received`, `preparing` or `ready`,
+   the host answers `ERROR { code: 'table_busy', orderId }`. The customer marks
+   the local order `rejected`, clears it from the outbox and restores the cart.
+   Delivered and cancelled orders free the table.
+5. Otherwise it re-prices the product IDs/quantities with `priceOrderLines`,
    builds the order with `buildOrder`, saves it **before** sending `ORDER_ACK`,
    touches the session and emits the order to the React queue.
-5. Remote orders appear automatically; the store can promote the next one,
+6. Remote orders appear automatically; the store can promote the next one,
    add the matching items, check out and send status updates.
+
+The customer UI also disables “Enviar mi pedido” while one of their orders is
+still open, so the normal flow never reaches the `table_busy` error.
 
 ## Protocol
 
@@ -154,7 +173,14 @@ persisted.
 
 - `speechService` uses `window.speechSynthesis` with `lang = 'es'`, device
   default voice, rate 0.95 and a queue. It never selects a named voice or uses
-  an external TTS service. It unlocks on the first pointer/key gesture.
+  an external TTS service.
+- Safari/iOS only allows the first `speak()` inside a user gesture. `unlock()`
+  therefore speaks a silent priming utterance (volume 0) on the first
+  pointer/key gesture, calls `getVoices()` to start voice loading, and resumes
+  the engine on `visibilitychange`/`pageshow`.
+- Interrupting a message waits one tick after `cancel()` before speaking the
+  replacement (Safari drops an immediate replacement), and a per-utterance
+  watchdog recovers the queue if the engine never fires `onend`.
 - `sounds.ts` synthesizes bell, success and pop tones with WebAudio; the audio
   context is unlocked on the first gesture.
 - Sound can be muted from the header; the choice persists.
@@ -187,6 +213,10 @@ Executed with `npm test` (Vitest, Node, fake-indexeddb):
 - Authoritative pricing, invalid lines, unavailable products, cart matching.
 - Idempotent order persistence, outbox, carts, sales summary.
 - Session authentication, token mismatch and per-store sessions.
+- Automatic table assignment, table reuse and open-order table conflicts.
+- One-order-per-table lookup (own order, same table, retry exclusion, local
+  orders ignored).
+- Safari speech priming, queuing, interrupt delay and watchdog recovery.
 
 **Not executed automatically** (requires physical devices / real WebRTC):
 

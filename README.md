@@ -12,6 +12,8 @@ or QR and send real orders over PeerJS/WebRTC.
   caches the app shell.
 - **Kid-friendly UI** in Spanish, with speech, bells, celebrations and large
   touch targets.
+- **Automatic tables**: the store assigns the lowest free table and allows only
+  one open order per table.
 
 ## Requirements
 
