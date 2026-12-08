@@ -57,8 +57,6 @@ export default defineConfig({
           'Un simulador de restaurante para jugar a cocinar. ¡Pequeñas manos, grandes sabores!',
         lang: 'es',
         dir: 'ltr',
-        start_url: '/',
-        scope: '/',
         display: 'standalone',
         orientation: 'any',
         theme_color: '#ffd0e5',
@@ -66,17 +64,17 @@ export default defineConfig({
         categories: ['games', 'education', 'kids'],
         icons: [
           {
-            src: '/icons/icon-192.png',
+            src: 'icons/icon-192.png',
             sizes: '192x192',
             type: 'image/png',
           },
           {
-            src: '/icons/icon-512.png',
+            src: 'icons/icon-512.png',
             sizes: '512x512',
             type: 'image/png',
           },
           {
-            src: '/icons/icon-maskable-512.png',
+            src: 'icons/icon-maskable-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
@@ -85,7 +83,6 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
-        navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
         clientsClaim: false,
         skipWaiting: false,

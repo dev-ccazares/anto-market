@@ -46,7 +46,9 @@ npm ci
 npm run build
 ```
 
-Upload the **contents of `dist/`** to the Hostinger `public_html` directory.
+For Hostinger, upload the **contents of `dist/`** to `public_html`.
+GitHub Pages builds and deploys automatically on pushes to `main`, including
+merged pull requests. Enable **Settings → Pages → Source → GitHub Actions** once.
 See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the exact steps, HTTPS, TURN and
 the physical-device test checklist.
 

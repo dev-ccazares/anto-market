@@ -3,7 +3,23 @@
 Anto Market is a **static PWA**. Production needs only the files inside `dist/`.
 There is no Node.js runtime, database server or API to deploy.
 
-Target: **https://antomarket.kimsasoft.com** on Hostinger.
+Static targets: **https://antomarket.kimsasoft.com** on Hostinger and
+**https://dev-ccazares.github.io/anto-market/** on GitHub Pages.
+
+## GitHub Pages
+
+1. In the repository, open **Settings → Pages → Build and deployment** and
+   select **GitHub Actions** as the source.
+2. Work on development branches. Pushing to them or opening a pull request
+   does not publish the app. Merging into `main` or pushing directly to `main`
+   triggers `.github/workflows/pages.yml`.
+3. Check **Actions → Deploy to GitHub Pages**. Tests, lint and the production
+   build must pass before the `deploy` job publishes `dist/`.
+
+The workflow uses the base path reported by Pages. To reproduce the project
+site build locally, run `npm run build -- --base /anto-market/`. For Hostinger,
+use the regular root build below. The two domains have separate browser storage;
+an existing shop on Hostinger keeps its identity and history on that origin.
 
 ## 1. Build
 

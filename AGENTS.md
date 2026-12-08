@@ -13,8 +13,9 @@ store code or QR and send orders over PeerJS/WebRTC.
 
 - No backend, server database, Supabase, Firebase, Vercel, SSR, Next.js or
   external AI/TTS APIs.
-- Production is only static files in `dist/`, deployed to
-  `https://antomarket.kimsasoft.com` on Hostinger.
+- Publish only static files from `dist/`: Hostinger serves the root build at
+  `https://antomarket.kimsasoft.com`; GitHub Pages builds for its base path
+  only on pushes to `main` (including merges).
 - Do not modify `reference/Anto_Market_10.html`.
 - Keep the original 12 products, prices, visuals and playful Spanish tone.
 - No remote persistence: IndexedDB + WebRTC only.
