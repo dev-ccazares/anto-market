@@ -272,8 +272,9 @@ See `docs/DEPLOYMENT.md` for the manual checklist.
   Mobile OSes may suspend background tabs; Wake Lock reduces screen sleep but
   cannot prevent process suspension.
 - PeerJS uses the public signalling cloud by default. It requires internet for
-  the initial handshake. Optional TURN credentials can improve connectivity on
-  restrictive networks.
+  the initial handshake. STUN alone usually connects devices on the same Wi-Fi;
+  different networks (especially mobile data/CGNAT or symmetric NAT) need
+  optional TURN credentials, configured at build time.
 - There is no server-side backup. Clearing browser data removes the store code,
   menu edits, clients and history. The store code should be shared/recorded.
 - Speech availability and voice quality depend on the device’s installed

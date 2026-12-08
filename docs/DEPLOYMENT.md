@@ -36,7 +36,14 @@ npm run build
 ```
 
 Do not commit real TURN credentials. Without them the app uses the public PeerJS
-signalling cloud and Google STUN, which is enough for most home/mobile networks.
+signalling cloud and Google STUN, which is enough for most home networks but
+**not** for every path between two networks.
+
+Without TURN the two devices must be able to open a direct path between their
+networks. On the same Wi-Fi this usually works; when one device is on mobile data
+(carrier-grade NAT) or behind a symmetric NAT, the direct path can fail even
+though both have internet. STUN only discovers the public address, it does not
+relay traffic. A TURN relay is required for those cases.
 
 ## 2. Upload to Hostinger
 
@@ -228,7 +235,7 @@ and bump/clear the service worker cache. Because assets are hashed, replacing
 | Blank page after upload | Upload the **contents** of `dist/`, not the folder; check `assets/` paths and `.htaccess` |
 | 404 on refresh | `.htaccess` missing or rewrite module disabled |
 | Camera unavailable | HTTPS, browser permission, another app using the camera |
-| Customer cannot connect | Correct 6-char code, store screen open, both devices online; try mobile data |
+| Customer cannot connect | Correct 6-char code, store screen open and both devices online. Same Wi-Fi usually works; different networks (especially mobile data/CGNAT) need a TURN relay configured at build time |
 | Store code “ocupado” | Another tab/device is hosting the same code; close it or refresh the ID in the adult profile |
 | No speech | Device has no Spanish voice, sound muted, or first gesture not performed |
 | Update never appears | `sw.js` cached by Hostinger/CDN or a proxy; purge the cache, then hard-refresh once. The app uses `sw.js?v=<version>` to skip stale CDN entries |
