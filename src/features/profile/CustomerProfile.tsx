@@ -4,6 +4,7 @@ import { Button } from '../../components/Button'
 import { ConnectionBadge } from '../../components/ConnectionBadge'
 import { Modal } from '../../components/Modal'
 import { useCustomerStore } from '../../stores/customerStore'
+import { useToastStore } from '../../stores/toastStore'
 import { clearStoreParam } from '../../utils/ids'
 import { APP_VERSION } from '../../utils/version'
 
@@ -15,17 +16,16 @@ export function CustomerProfile({ open, onClose }: { open: boolean; onClose: () 
   const updateProfile = useCustomerStore((state) => state.updateProfile)
   const switchStore = useCustomerStore((state) => state.switchStore)
   const manualReconnect = useCustomerStore((state) => state.manualReconnect)
+  const showToast = useToastStore((state) => state.showToast)
 
   const [name, setName] = useState(binding?.name ?? 'Amiguito')
   const [confirmSwitch, setConfirmSwitch] = useState(false)
-  const [notice, setNotice] = useState<string | null>(null)
 
   useEffect(() => {
     if (!open) return
     // oxlint-disable-next-line react/set-state-in-effect
     setName(binding?.name ?? 'Amiguito')
     setConfirmSwitch(false)
-    setNotice(null)
   }, [open, binding?.name])
 
   if (!binding) return null
@@ -55,7 +55,7 @@ export function CustomerProfile({ open, onClose }: { open: boolean; onClose: () 
             className="mt-3"
             onClick={() => {
               updateProfile(name)
-              setNotice('Perfil guardado.')
+              showToast('Perfil guardado.')
             }}
             icon={<Save size={18} />}
           >
@@ -112,12 +112,6 @@ export function CustomerProfile({ open, onClose }: { open: boolean; onClose: () 
             Tu identidad vive en este dispositivo y no depende de la conexión.
           </p>
         </section>
-
-        {notice && (
-          <p className="rounded-2xl bg-mint px-3 py-2 text-center text-sm font-black text-[#236d48]" aria-live="polite">
-            {notice}
-          </p>
-        )}
 
         <section className="rounded-3xl border-2 border-[#ffd7d7] bg-[#fff7f7] p-4">
           <h3 className="text-lg font-black text-[#8a2f2f]">Cambiar de tienda</h3>

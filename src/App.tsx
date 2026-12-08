@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BrandMark } from './components/Brand'
 import { HomeScreen } from './components/HomeScreen'
+import { Toast } from './components/Toast'
 import { StoreScreen } from './features/store/StoreScreen'
 import { CustomerScreen } from './features/customer/CustomerScreen'
 import { useBootstrap } from './hooks/useBootstrap'
@@ -74,6 +75,7 @@ export default function App() {
       {screen === 'home' && <HomeScreen />}
       {screen === 'store' && <StoreScreen />}
       {screen === 'customer' && <CustomerScreen />}
+      <Toast />
 
       {updating && (
         <div

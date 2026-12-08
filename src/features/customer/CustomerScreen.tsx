@@ -14,6 +14,7 @@ import { StoreStatusBanner } from './StoreStatusBanner'
 import { useCustomerConnection } from '../../hooks/useCustomerConnection'
 import { useAppStore } from '../../stores/appStore'
 import { useCustomerStore } from '../../stores/customerStore'
+import { useToastStore } from '../../stores/toastStore'
 import { isOpenOrder } from '../../types/orders'
 import { orderTotalFromCart } from '../../services/orders/orderLogic'
 import { playPop } from '../../services/audio/sounds'
@@ -39,9 +40,10 @@ export function CustomerScreen() {
   const sendCart = useCustomerStore((state) => state.sendCart)
   const manualReconnect = useCustomerStore((state) => state.manualReconnect)
   const switchStore = useCustomerStore((state) => state.switchStore)
+  const showToast = useToastStore((state) => state.showToast)
 
   const [profileOpen, setProfileOpen] = useState(false)
-  const [message, setMessage] = useState('')
+  const [sendError, setSendError] = useState('')
   const [sending, setSending] = useState(false)
 
   if (!binding) {
@@ -95,11 +97,11 @@ export function CustomerScreen() {
   const handleSend = async () => {
     if (!canSend) return
     setSending(true)
-    setMessage('')
+    setSendError('')
     try {
       await sendCart()
     } catch {
-      setMessage('No pudimos enviar el pedido. Tu carrito sigue guardado.')
+      setSendError('No pudimos enviar el pedido. Tu carrito sigue guardado.')
     } finally {
       setSending(false)
     }
@@ -216,7 +218,8 @@ export function CustomerScreen() {
                   block
                   onClick={() => {
                     clearCart()
-                    setMessage('Carrito vaciado.')
+                    setSendError('')
+                    showToast('Carrito vaciado.')
                   }}
                   disabled={cartEntries.length === 0}
                   icon={<Trash2 size={16} />}
@@ -246,9 +249,9 @@ export function CustomerScreen() {
                   Se reenviará automáticamente.
                 </p>
               )}
-              {message && (
-                <p className="mt-2 text-center text-sm font-black text-[#236d48]" aria-live="polite">
-                  {message}
+              {sendError && (
+                <p className="mt-2 text-center text-sm font-black text-[#8a2f2f]" aria-live="polite">
+                  {sendError}
                 </p>
               )}
             </section>
