@@ -160,7 +160,7 @@ automated test suite.
 ### Desktop / two tabs
 
 - [ ] Store loads without creating a surprise order. “Invita a un cliente”
-      opens the QR; “Cliente sorpresa” and “Yo soy el cliente” match in both panels.
+      opens the QR; “Cliente sorpresa” and “Yo soy el cliente” appear only in the invitation panel.
 - [ ] Manual order can be created and checked out with change.
 - [ ] Sales count and earned total increase.
 - [ ] Customer tab joins with the 6-character code and receives a table

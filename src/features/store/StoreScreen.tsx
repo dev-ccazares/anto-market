@@ -282,28 +282,6 @@ export function StoreScreen() {
 
   const cartTotal = orderTotalFromCart(cart, products)
   const orderReadyToPay = currentOrder ? orderMatchesItems(currentOrder, cart) : false
-  const customerChoices = (
-    <>
-      <Button
-        variant="green"
-        disabled={!!currentOrder}
-        className={currentOrder?.source === 'surprise' ? 'ring-2 ring-berry' : undefined}
-        onClick={() => void createSurprise()}
-        icon={<Panda size={20} aria-hidden="true" />}
-      >
-        Cliente sorpresa
-      </Button>
-      <Button
-        variant="lilac"
-        disabled={!!currentOrder}
-        className={currentOrder?.source === 'manual' ? 'ring-2 ring-berry' : undefined}
-        onClick={() => setManualOpen(true)}
-        icon={<Heart size={20} aria-hidden="true" />}
-      >
-        Yo soy el cliente
-      </Button>
-    </>
-  )
 
   return (
     <div className="min-h-svh pb-6">
@@ -375,7 +353,20 @@ export function StoreScreen() {
                   >
                     Invita a un cliente
                   </Button>
-                  {customerChoices}
+                  <Button
+                    variant="green"
+                    onClick={() => void createSurprise()}
+                    icon={<Panda size={20} aria-hidden="true" />}
+                  >
+                    Cliente sorpresa
+                  </Button>
+                  <Button
+                    variant="lilac"
+                    onClick={() => setManualOpen(true)}
+                    icon={<Heart size={20} aria-hidden="true" />}
+                  >
+                    Yo soy el cliente
+                  </Button>
                 </div>
               )}
             </section>
@@ -447,14 +438,9 @@ export function StoreScreen() {
           </aside>
 
           <section className="order-2 rounded-[2rem] border-2 border-white bg-white/80 p-3 shadow-[0_6px_0_#eed8d0] sm:p-5 lg:order-1">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-1.5 text-xl font-black text-berry sm:text-2xl">
-                <UtensilsCrossed size={22} aria-hidden="true" /> Delicias de Anto
-              </h2>
-              <div className="grid w-full gap-2 sm:w-auto sm:grid-cols-2">
-                {customerChoices}
-              </div>
-            </div>
+            <h2 className="mb-3 flex items-center gap-1.5 text-xl font-black text-berry sm:text-2xl">
+              <UtensilsCrossed size={22} aria-hidden="true" /> Delicias de Anto
+            </h2>
             {!currentOrder && (
               <p className="mb-2 rounded-2xl bg-butter/70 px-3 py-2 text-center text-sm font-black text-[#7a5a16]">
                 Primero elige un cliente para empezar a cocinar.
