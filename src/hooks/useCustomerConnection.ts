@@ -129,7 +129,7 @@ export function useCustomerConnection(): void {
           if (event.code === 'table_busy' && event.orderId) {
             // The store refused this order because the table already had one.
             // Free the outbox and give the customer their items back.
-            void current.rejectOrder(event.orderId, event.message)
+            void current.rejectBusyOrder(event.orderId)
           } else {
             current.setError(event.message)
           }

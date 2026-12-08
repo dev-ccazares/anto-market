@@ -5,6 +5,7 @@ import { Button } from '../../components/Button'
 import { ConnectionBadge } from '../../components/ConnectionBadge'
 import { CartItemRow } from '../../components/CartItemRow'
 import { MobileOrderNav } from '../../components/MobileOrderNav'
+import { Modal } from '../../components/Modal'
 import { SoundButton } from '../../components/SoundButton'
 import { ProductGrid } from '../catalog/ProductGrid'
 import { CustomerOrders } from './CustomerOrders'
@@ -14,7 +15,6 @@ import { StoreStatusBanner } from './StoreStatusBanner'
 import { useCustomerConnection } from '../../hooks/useCustomerConnection'
 import { useAppStore } from '../../stores/appStore'
 import { useCustomerStore } from '../../stores/customerStore'
-import { isOpenOrder } from '../../types/orders'
 import { orderTotalFromCart } from '../../services/orders/orderLogic'
 import { playPop } from '../../services/audio/sounds'
 import { formatMoney } from '../../utils/format'
@@ -33,6 +33,8 @@ export function CustomerScreen() {
   const customerName = useCustomerStore((state) => state.customerName)
   const table = useCustomerStore((state) => state.table)
   const errorMessage = useCustomerStore((state) => state.errorMessage)
+  const orderLimitNotice = useCustomerStore((state) => state.orderLimitNotice)
+  const dismissOrderLimitNotice = useCustomerStore((state) => state.dismissOrderLimitNotice)
   const addToCart = useCustomerStore((state) => state.addToCart)
   const setQuantity = useCustomerStore((state) => state.setQuantity)
   const clearCart = useCustomerStore((state) => state.clearCart)
@@ -60,13 +62,11 @@ export function CustomerScreen() {
     .filter((entry): entry is { product: (typeof menu)[number]; quantity: number } => entry !== null)
 
   const total = orderTotalFromCart(cart, menu)
-  const openOrder = orders.find(isOpenOrder)
   const canSend =
     availability.open &&
     connectionStatus === 'connected' &&
     cartEntries.length > 0 &&
-    !sending &&
-    !openOrder
+    !sending
 
   const badgeTone =
     connectionStatus === 'connected'
@@ -96,13 +96,13 @@ export function CustomerScreen() {
     if (!canSend) return
     setSending(true)
     setMessage('')
-    const order = await sendCart()
-    if (order) {
-      setMessage('Pedido enviado. Esperando la confirmación de Anto…')
-    } else {
+    try {
+      await sendCart()
+    } catch {
       setMessage('No pudimos enviar el pedido. Tu carrito sigue guardado.')
+    } finally {
+      setSending(false)
     }
-    setSending(false)
   }
 
   return (
@@ -226,19 +226,12 @@ export function CustomerScreen() {
                 </Button>
               </div>
 
-              {openOrder && (
-                <p className="mt-2 rounded-2xl bg-butter/70 px-3 py-2 text-center text-xs font-black text-[#7a5a16]" aria-live="polite">
-                  {openOrder.status === 'pending_confirmation'
-                    ? 'Tu pedido está esperando confirmación. Podrás pedir otra vez cuando Anto lo reciba.'
-                    : `Ya tienes un pedido en curso en la mesa ${openOrder.table ?? table}. Podrás pedir otra vez cuando esté entregado.`}
-                </p>
-              )}
               {!availability.open && cartEntries.length > 0 && (
                 <p className="mt-2 text-center text-xs font-black text-[#8a4a1f]">
                   La tienda está cerrada. Tu carrito se guarda para cuando vuelva.
                 </p>
               )}
-              {outboxCount > 0 && (
+              {outboxCount > 0 && connectionStatus !== 'connected' && (
                 <p className="mt-2 text-center text-xs font-black text-[#8a4a1f]">
                   {outboxCount} {outboxCount === 1 ? 'pedido esperando' : 'pedidos esperando'} confirmación.
                   Se reenviará automáticamente.
@@ -294,6 +287,9 @@ export function CustomerScreen() {
       </main>
 
       <MobileOrderNav label="Mi pedido" total={total} />
+      <Modal open={orderLimitNotice} onClose={dismissOrderLimitNotice} title="Solo un pedido a la vez." size="sm" hideClose>
+        <Button variant="green" block autoFocus onClick={dismissOrderLimitNotice}>Entendido</Button>
+      </Modal>
       <CustomerProfile open={profileOpen} onClose={() => setProfileOpen(false)} />
     </div>
   )
