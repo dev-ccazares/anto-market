@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Bell, Minus, Plus, Receipt, RefreshCw, Settings, ShoppingCart, Trash2, UtensilsCrossed } from 'lucide-react'
+import { Bell, Receipt, RefreshCw, Settings, ShoppingCart, Trash2, UtensilsCrossed } from 'lucide-react'
 import { BrandMark } from '../../components/Brand'
 import { Button } from '../../components/Button'
 import { ConnectionBadge } from '../../components/ConnectionBadge'
-import { ProductArt } from '../../components/ProductArt'
+import { CartItemRow } from '../../components/CartItemRow'
 import { SoundButton } from '../../components/SoundButton'
 import { ProductGrid } from '../catalog/ProductGrid'
 import { CustomerOrders } from './CustomerOrders'
@@ -187,33 +187,13 @@ export function CustomerScreen() {
               ) : (
                 <ul className="space-y-1">
                   {cartEntries.map(({ product, quantity }) => (
-                    <li
+                    <CartItemRow
                       key={product.id}
-                      className="flex items-center gap-2 border-b-2 border-dashed border-[#f1dce5] py-1.5"
-                    >
-                      <ProductArt art={product.art} size="sm" />
-                      <span className="min-w-0 flex-1 truncate text-sm font-extrabold text-ink">
-                        {product.name}
-                      </span>
-                      <div className="flex items-center gap-1">
-                        <Button
-                          variant="danger"
-                          size="sm"
-                          onClick={() => setQuantity(product.id, quantity - 1)}
-                          aria-label={`Quitar ${product.name}`}
-                          icon={<Minus size={18} strokeWidth={3} />}
-                        />
-                        <span className="min-w-7 text-center text-lg font-black text-berry">{quantity}</span>
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          onClick={() => setQuantity(product.id, quantity + 1)}
-                          aria-label={`Agregar ${product.name}`}
-                          disabled={quantity >= 3}
-                          icon={<Plus size={18} strokeWidth={3} />}
-                        />
-                      </div>
-                    </li>
+                      product={product}
+                      quantity={quantity}
+                      onRemove={() => setQuantity(product.id, quantity - 1)}
+                      onAdd={() => setQuantity(product.id, quantity + 1)}
+                    />
                   ))}
                 </ul>
               )}

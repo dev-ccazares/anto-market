@@ -8,7 +8,6 @@ import {
   Ear,
   Heart,
   HeartHandshake,
-  Minus,
   Panda,
   PartyPopper,
   QrCode,
@@ -22,7 +21,7 @@ import {
 } from 'lucide-react'
 import { Button } from '../../components/Button'
 import { Modal } from '../../components/Modal'
-import { ProductArt } from '../../components/ProductArt'
+import { CartItemRow } from '../../components/CartItemRow'
 import { ProductGrid } from '../catalog/ProductGrid'
 import { OrderStatusBadge } from '../orders/OrderStatusBadge'
 import { OrderTiles } from '../orders/OrderTiles'
@@ -387,23 +386,13 @@ export function StoreScreen() {
               ) : (
                 <ul className="space-y-1">
                   {cartEntries.map(({ product, quantity }) => (
-                    <li
+                    <CartItemRow
                       key={product.id}
-                      className="flex items-center gap-2 border-b-2 border-dashed border-[#f1dce5] py-1.5"
-                    >
-                      <ProductArt art={product.art} size="sm" />
-                      <span className="min-w-0 flex-1 truncate text-sm font-extrabold text-ink">
-                        {product.name}
-                      </span>
-                      <span className="text-lg font-black text-berry">×{quantity}</span>
-                      <Button
-                        variant="danger"
-                        size="sm"
-                        onClick={() => handleRemove(product.id)}
-                        aria-label={`Quitar ${product.name}`}
-                        icon={<Minus size={18} strokeWidth={3} />}
-                      />
-                    </li>
+                      product={product}
+                      quantity={quantity}
+                      onRemove={() => handleRemove(product.id)}
+                      onAdd={() => handleAdd(product.id)}
+                    />
                   ))}
                 </ul>
               )}
