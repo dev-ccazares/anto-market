@@ -5,6 +5,7 @@ import { ConnectionBadge } from '../../components/ConnectionBadge'
 import { Modal } from '../../components/Modal'
 import { useCustomerStore } from '../../stores/customerStore'
 import { clearStoreParam } from '../../utils/ids'
+import { APP_VERSION } from '../../utils/version'
 
 export function CustomerProfile({ open, onClose }: { open: boolean; onClose: () => void }) {
   const binding = useCustomerStore((state) => state.binding)
@@ -106,6 +107,7 @@ export function CustomerProfile({ open, onClose }: { open: boolean; onClose: () 
         <section className="rounded-3xl bg-white p-4 text-xs font-bold text-ink-soft">
           <p>Cliente: {identity.id.slice(0, 8)}…</p>
           <p>Sesión: {sessionId ? `${sessionId.slice(0, 8)}…` : 'nueva al conectar'}</p>
+          <p>Versión: {APP_VERSION}</p>
           <p className="mt-1">
             Tu identidad vive en este dispositivo y no depende de la conexión.
           </p>

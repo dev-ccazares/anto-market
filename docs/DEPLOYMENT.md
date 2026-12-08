@@ -13,6 +13,10 @@ npm test
 npm run build
 ```
 
+Bump `version` in `package.json` before building a release. Vite injects it into
+the app and both profiles display it, which makes it easy to confirm that a
+device actually received the new build.
+
 `npm run build` runs `tsc -b` and Vite, then generates:
 
 - `dist/index.html`, hashed JS/CSS assets
@@ -150,8 +154,12 @@ automated test suite.
 - [ ] Install prompt / “Añadir a pantalla de inicio” works.
 - [ ] Installed app opens standalone with the correct icon and splash color.
 - [ ] After one load, airplane mode still opens the app shell and cached menu.
-- [ ] A new build shows the update prompt; it does not reload during an active
-      order.
+- [ ] Updating the build shows “¡Tenemos novedades!” with “Actualizar ahora”.
+- [ ] With an open order, the reload waits and happens after delivery/cancel.
+- [ ] IndexedDB, Store ID, sessions, cart and orders survive the update.
+- [ ] Store and customer profiles show the current `package.json` version.
+- [ ] `index.html`, `sw.js` and `manifest.webmanifest` are not served from cache
+      (check response headers); hashed `/assets/*` files are cached.
 - [ ] Maskable icon looks correct on Android.
 
 ### iOS Safari

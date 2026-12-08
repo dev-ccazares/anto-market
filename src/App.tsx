@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Sparkles } from 'lucide-react'
 import { BrandMark } from './components/Brand'
 import { Button } from './components/Button'
 import { HomeScreen } from './components/HomeScreen'
@@ -11,21 +12,25 @@ import { useAppStore } from './stores/appStore'
 import { useCustomerStore } from './stores/customerStore'
 import { useOrdersStore } from './stores/ordersStore'
 import { applyPwaUpdate } from './services/pwa/register'
+import { isOpenOrder } from './types/orders'
 
 export default function App() {
   const ready = useBootstrap()
   const screen = useAppStore((state) => state.screen)
-  const currentOrder = useOrdersStore((state) => state.currentOrder)
-  const outboxCount = useCustomerStore((state) => state.outboxCount)
-  const pendingOrders = useCustomerStore((state) =>
-    state.orders.some((order) => order.status === 'pending_confirmation'),
+  const storeOpenOrders = useOrdersStore((state) => state.orders.some(isOpenOrder))
+  const customerOpenOrders = useCustomerStore(
+    (state) => state.orders.some(isOpenOrder) || state.outboxCount > 0,
   )
   const { needRefresh, offlineReady } = usePwaUpdate()
   const [showOfflineReady, setShowOfflineReady] = useState(false)
+  const [updateRequested, setUpdateRequested] = useState(false)
+  const applyingUpdate = useRef(false)
 
   useAudioUnlock()
 
-  const hasActiveOrders = Boolean(currentOrder) || outboxCount > 0 || pendingOrders
+  // An order is "active" until it is delivered or cancelled, including
+  // `pending_confirmation` orders still in the customer outbox.
+  const hasActiveOrders = storeOpenOrders || customerOpenOrders
 
   useEffect(() => {
     if (!offlineReady) return
@@ -34,6 +39,18 @@ export default function App() {
     const timer = window.setTimeout(() => setShowOfflineReady(false), 6000)
     return () => window.clearTimeout(timer)
   }, [offlineReady])
+
+  /**
+   * Never reload the app while an order is in flight. If the adult already
+   * pressed "Actualizar ahora", the update is applied on its own as soon as
+   * the last order is delivered or cancelled.
+   */
+  useEffect(() => {
+    if (!needRefresh || !updateRequested || hasActiveOrders) return
+    if (applyingUpdate.current) return
+    applyingUpdate.current = true
+    applyPwaUpdate()
+  }, [needRefresh, updateRequested, hasActiveOrders])
 
   if (!ready) {
     return (
@@ -54,21 +71,37 @@ export default function App() {
       {screen === 'customer' && <CustomerScreen />}
 
       {(needRefresh || showOfflineReady) && (
-        <div className="fixed bottom-3 left-1/2 z-50 w-[min(94vw,560px)] -translate-x-1/2">
-          <div className="flex flex-wrap items-center gap-2 rounded-2xl border-2 border-white bg-white/95 px-3 py-2 shadow-[0_8px_30px_rgba(87,54,78,0.25)] backdrop-blur">
-            <p className="min-w-0 flex-1 text-sm font-black text-ink">
-              {needRefresh
-                ? hasActiveOrders
-                  ? 'Hay una actualización lista. La aplicaremos cuando termines los pedidos.'
-                  : 'Hay una nueva versión de Anto Market.'
-                : '¡Lista para jugar sin internet!'}
-            </p>
-            {needRefresh && !hasActiveOrders && (
-              <Button variant="green" size="sm" onClick={applyPwaUpdate}>
-                Actualizar
-              </Button>
-            )}
-          </div>
+        <div className="fixed bottom-3 left-1/2 z-50 flex w-[min(94vw,560px)] -translate-x-1/2 flex-col gap-2">
+          {needRefresh && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex flex-wrap items-center gap-2 rounded-2xl border-2 border-white bg-white/95 px-3 py-2 shadow-[0_8px_30px_rgba(87,54,78,0.25)] backdrop-blur"
+            >
+              <Sparkles size={22} className="shrink-0 text-berry" aria-hidden="true" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-black text-berry">¡Tenemos novedades!</p>
+                <p className="text-xs font-bold text-ink-soft">
+                  {hasActiveOrders
+                    ? updateRequested
+                      ? 'Actualizaremos solitos cuando termines los pedidos.'
+                      : 'Termina los pedidos para actualizar sin perder nada.'
+                    : 'Hay una versión nueva de Anto Market.'}
+                </p>
+              </div>
+              {!updateRequested && (
+                <Button variant="green" size="sm" onClick={() => setUpdateRequested(true)}>
+                  Actualizar ahora
+                </Button>
+              )}
+            </div>
+          )}
+
+          {showOfflineReady && (
+            <div className="rounded-2xl border-2 border-white bg-white/95 px-3 py-2 text-center text-sm font-black text-ink shadow-[0_8px_30px_rgba(87,54,78,0.25)] backdrop-blur">
+              ¡Lista para jugar sin internet!
+            </div>
+          )}
         </div>
       )}
     </>

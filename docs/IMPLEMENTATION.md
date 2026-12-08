@@ -162,11 +162,23 @@ persisted.
 
 - `vite-plugin-pwa` generates the manifest and Workbox service worker.
 - Icons: 192, 512, maskable 512 and Apple touch icon in `public/`.
-- `registerType: 'prompt'` and manual `registerSW` wrapper. Updates are offered,
-  never forced. If an active order or outbox item exists, the UI asks the adult
-  to finish first; the update button is hidden until then.
-- Static assets are precached; `sw.js` is served with no-cache headers via
-  `public/.htaccess`.
+- `registerType: 'prompt'` and a manual `registerSW` wrapper. Updates are
+  offered, never forced.
+- Update checks run when the app starts, when the browser regains internet,
+  when the tab becomes visible again, and every 5 minutes while it is visible.
+  The interval stops while the tab is hidden.
+- A waiting build shows “¡Tenemos novedades!” with “Actualizar ahora”. If an
+  open order or outbox item exists, the reload waits; pressing the button
+  records the request and the update is applied as soon as the last order is
+  delivered or cancelled. A reload keeps IndexedDB/localStorage (Store ID,
+  Client ID, sessions and carts) and the store/customer hooks restore their
+  PeerJS/WebRTC connections on boot.
+- `__APP_VERSION__` is injected from `package.json` at build time and shown in
+  the store and customer profiles.
+- Static assets are precached; `sw.js`, `index.html` and
+  `manifest.webmanifest` are served with no-cache headers via
+  `public/.htaccess`, while Vite's hashed `assets/*` files are cached for a
+  year.
 - The app works offline after the first load. Cross-device orders still require
   internet for PeerJS signalling and WebRTC connectivity.
 

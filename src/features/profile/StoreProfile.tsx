@@ -22,6 +22,7 @@ import { useOrdersStore } from '../../stores/ordersStore'
 import { useStoreStore } from '../../stores/storeStore'
 import { copyText } from '../../utils/share'
 import { formatDate, formatMoney } from '../../utils/format'
+import { APP_VERSION } from '../../utils/version'
 import { cn } from '../../utils/cn'
 
 type ProfileTab = 'shop' | 'share' | 'clients' | 'sales' | 'products'
@@ -267,6 +268,9 @@ export function StoreProfile({ open, onClose }: { open: boolean; onClose: () => 
           <p className="text-xs font-bold text-ink-soft">
             Estado interno: {openStore ? 'abierta' : `cerrada (${availability.reason ?? 'manual'})`} ·
             código {identity.id}
+          </p>
+          <p className="text-center text-xs font-bold text-ink-soft">
+            Anto Market · versión {APP_VERSION}
           </p>
         </div>
       )}
