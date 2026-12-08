@@ -181,7 +181,7 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
               </p>
               <div className="flex gap-2">
                 <Button
-                  variant={openStore ? 'green' : 'soft'}
+                  variant={openStore ? 'soft' : 'green'}
                   size="sm"
                   block
                   onClick={() => setOpen(true)}
