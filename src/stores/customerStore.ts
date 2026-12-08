@@ -6,7 +6,7 @@ import type {
   ClientIdentity,
   StoreAvailability,
 } from '../types/identity'
-import type { Order, OrderStatus } from '../types/orders'
+import { isOpenOrder, type Order, type OrderStatus } from '../types/orders'
 import { clientService } from '../services/connection/clientService'
 import { buildOrder } from '../services/orders/orderLogic'
 import {
@@ -54,8 +54,6 @@ interface CustomerState {
   customerName: string
   table: number
   errorMessage: string | null
-  orderLimitNotice: boolean
-  dismissOrderLimitNotice: () => void
   initialized: boolean
   initialize: () => Promise<void>
   joinStore: (input: JoinInput) => Promise<void>
@@ -74,7 +72,7 @@ interface CustomerState {
   clearCart: () => void
   sendCart: () => Promise<Order | null>
   resendOutbox: () => Promise<void>
-  rejectBusyOrder: (orderId: string) => Promise<void>
+  rejectBusyOrder: (orderId: string, reason: string) => Promise<void>
   handleRejected: (reason: string) => void
   manualReconnect: () => void
   setError: (message: string | null) => void
@@ -135,8 +133,6 @@ export const useCustomerStore = create<CustomerState>((set, get) => ({
   customerName: 'Amiguito',
   table: 1,
   errorMessage: null,
-  orderLimitNotice: false,
-  dismissOrderLimitNotice: () => set({ orderLimitNotice: false }),
   initialized: false,
   initialize: async () => {
     const identity = getClientIdentity()
@@ -176,7 +172,6 @@ export const useCustomerStore = create<CustomerState>((set, get) => ({
       customerName: binding.name,
       table: binding.table,
       errorMessage: null,
-      orderLimitNotice: false,
       connectionStatus: 'connecting',
     })
   },
@@ -204,7 +199,6 @@ export const useCustomerStore = create<CustomerState>((set, get) => ({
       outboxCount: 0,
       sessionId: null,
       errorMessage: null,
-      orderLimitNotice: false,
     })
   },
   setConnectionStatus: (connectionStatus) => set({ connectionStatus }),
@@ -303,7 +297,8 @@ export const useCustomerStore = create<CustomerState>((set, get) => ({
       // previous one is still pending, received, preparing or ready.
       const openOrder = await findOpenOrderForClient(binding.storeId, identity.id)
       if (openOrder) {
-        set({ orderLimitNotice: true, errorMessage: null })
+        // Keep the UI's disabled button and inline notice in sync with storage.
+        await get().applyOrder(openOrder)
         return null
       }
       const result = buildOrder({
@@ -359,11 +354,11 @@ export const useCustomerStore = create<CustomerState>((set, get) => ({
     const outboxCount = await getOutboxCount(binding.storeId, identity.id)
     set({ outboxCount })
   },
-  rejectBusyOrder: async (orderId) => {
+  rejectBusyOrder: async (orderId, reason) => {
     const { binding, identity } = get()
     const order = get().orders.find((item) => item.id === orderId)
     if (!binding || !order) return
-    get().applyOrderStatus(orderId, 'rejected')
+    await get().applyOrder({ ...order, status: 'rejected', updatedAt: Date.now() })
     // Give the customer their items back so they can retry once the table is
     // free instead of losing the cart they already chose.
     const restored = { ...get().cart }
@@ -372,7 +367,7 @@ export const useCustomerStore = create<CustomerState>((set, get) => ({
       restored[item.productId] = Math.min(3, Math.max(current, item.quantity))
     }
     await saveCart(binding.storeId, identity.id, restored)
-    set({ cart: restored, orderLimitNotice: true, errorMessage: null })
+    set({ cart: restored, errorMessage: get().orders.some(isOpenOrder) ? null : reason })
   },
   handleRejected: (reason) => {
     set({ connectionStatus: 'rejected', errorMessage: reason })

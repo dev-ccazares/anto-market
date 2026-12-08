@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { Bell, Receipt, RefreshCw, Settings, ShoppingCart, Trash2, UtensilsCrossed } from 'lucide-react'
+import { Bell, Info, Receipt, RefreshCw, Settings, ShoppingCart, Trash2, UtensilsCrossed } from 'lucide-react'
 import { BrandMark } from '../../components/Brand'
 import { Button } from '../../components/Button'
 import { ConnectionBadge } from '../../components/ConnectionBadge'
 import { CartItemRow } from '../../components/CartItemRow'
 import { MobileOrderNav } from '../../components/MobileOrderNav'
-import { Modal } from '../../components/Modal'
 import { SoundButton } from '../../components/SoundButton'
 import { ProductGrid } from '../catalog/ProductGrid'
 import { CustomerOrders } from './CustomerOrders'
@@ -15,6 +14,7 @@ import { StoreStatusBanner } from './StoreStatusBanner'
 import { useCustomerConnection } from '../../hooks/useCustomerConnection'
 import { useAppStore } from '../../stores/appStore'
 import { useCustomerStore } from '../../stores/customerStore'
+import { isOpenOrder } from '../../types/orders'
 import { orderTotalFromCart } from '../../services/orders/orderLogic'
 import { playPop } from '../../services/audio/sounds'
 import { formatMoney } from '../../utils/format'
@@ -33,8 +33,6 @@ export function CustomerScreen() {
   const customerName = useCustomerStore((state) => state.customerName)
   const table = useCustomerStore((state) => state.table)
   const errorMessage = useCustomerStore((state) => state.errorMessage)
-  const orderLimitNotice = useCustomerStore((state) => state.orderLimitNotice)
-  const dismissOrderLimitNotice = useCustomerStore((state) => state.dismissOrderLimitNotice)
   const addToCart = useCustomerStore((state) => state.addToCart)
   const setQuantity = useCustomerStore((state) => state.setQuantity)
   const clearCart = useCustomerStore((state) => state.clearCart)
@@ -62,11 +60,13 @@ export function CustomerScreen() {
     .filter((entry): entry is { product: (typeof menu)[number]; quantity: number } => entry !== null)
 
   const total = orderTotalFromCart(cart, menu)
+  const openOrder = orders.find(isOpenOrder)
   const canSend =
     availability.open &&
     connectionStatus === 'connected' &&
     cartEntries.length > 0 &&
-    !sending
+    !sending &&
+    !openOrder
 
   const badgeTone =
     connectionStatus === 'connected'
@@ -207,6 +207,7 @@ export function CustomerScreen() {
                   block
                   onClick={() => void handleSend()}
                   disabled={!canSend}
+                  aria-describedby={openOrder ? 'active-order-notice' : undefined}
                   icon={<Bell size={20} />}
                 >
                   {sending ? 'Enviando…' : 'Enviar mi pedido'}
@@ -226,6 +227,16 @@ export function CustomerScreen() {
                 </Button>
               </div>
 
+              {openOrder && (
+                <p
+                  id="active-order-notice"
+                  role="status"
+                  className="mt-2 flex items-start gap-2 rounded-2xl bg-butter/70 px-3 py-2 text-xs font-bold text-[#7a5a16]"
+                >
+                  <Info size={16} className="shrink-0" aria-hidden="true" />
+                  Tienes un pedido en curso. Podrás pedir de nuevo cuando se entregue.
+                </p>
+              )}
               {!availability.open && cartEntries.length > 0 && (
                 <p className="mt-2 text-center text-xs font-black text-[#8a4a1f]">
                   La tienda está cerrada. Tu carrito se guarda para cuando vuelva.
@@ -287,9 +298,6 @@ export function CustomerScreen() {
       </main>
 
       <MobileOrderNav label="Mi pedido" total={total} />
-      <Modal open={orderLimitNotice} onClose={dismissOrderLimitNotice} title="Solo un pedido a la vez." size="sm" hideClose>
-        <Button variant="green" block autoFocus onClick={dismissOrderLimitNotice}>Entendido</Button>
-      </Modal>
       <CustomerProfile open={profileOpen} onClose={() => setProfileOpen(false)} />
     </div>
   )
