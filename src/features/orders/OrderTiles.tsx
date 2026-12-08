@@ -1,10 +1,17 @@
 import type { Order } from '../../types/orders'
+import { useState } from 'react'
 import { ProductArt } from '../../components/ProductArt'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 
 export function OrderTiles({ order, large = false }: { order: Order; large?: boolean }) {
+  const [expanded, setExpanded] = useState(false)
+  const maxItems = expanded ? order.pricedItems.length : 3
+  const showMore = order.pricedItems.length > 3
+  const items = order.pricedItems.slice(0, maxItems)
+
   return (
     <div className="flex flex-wrap items-start justify-center gap-2">
-      {order.pricedItems.map((item) => (
+      {items.map((item) => (
         <div
           key={item.productId}
           className="flex min-w-[92px] flex-col items-center rounded-2xl border-[3px] border-blush-deep bg-white px-2.5 py-2"
@@ -20,6 +27,26 @@ export function OrderTiles({ order, large = false }: { order: Order; large?: boo
           </div>
         </div>
       ))}
+      {showMore && !expanded && (
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          className="mt-2 w-full rounded-2xl bg-blush-deep text-white/90 text-xs font-black uppercase tracking-[0.15em] hover:bg-blush active:bg-white/90"
+          aria-label="Ver más productos"
+        >
+          Ver más <ChevronDown size={12} className="inline-block ml-1" aria-hidden="true" />
+        </button>
+      )}
+      {showMore && expanded && (
+        <button
+          type="button"
+          onClick={() => setExpanded(false)}
+          className="mt-2 w-full rounded-2xl bg-blush-deep text-white/90 text-xs font-black uppercase tracking-[0.15em] hover:bg-blush active:bg-white/90"
+          aria-label="Ver menos productos"
+        >
+          Ver menos <ChevronUp size={12} className="inline-block ml-1" aria-hidden="true" />
+        </button>
+      )}
     </div>
   )
 }
