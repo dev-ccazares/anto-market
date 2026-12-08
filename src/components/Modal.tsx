@@ -49,7 +49,7 @@ export function Modal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[#56364e]/55 p-3 backdrop-blur-[2px] sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#56364e]/55 px-[max(.5rem,env(safe-area-inset-left),env(safe-area-inset-right))] pb-[max(.5rem,env(safe-area-inset-bottom))] pt-[max(.5rem,env(safe-area-inset-top))] backdrop-blur-[2px] sm:p-6"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
@@ -59,12 +59,12 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         className={cn(
-          'animate-fade-up my-auto w-full rounded-[2rem] bg-white p-5 shadow-[0_18px_60px_rgba(87,54,78,0.28)] sm:p-7',
+          'animate-fade-up max-h-full min-w-0 w-full overflow-y-auto overscroll-contain rounded-3xl bg-white px-3.5 py-3 shadow-[0_18px_60px_rgba(87,54,78,0.28)] sm:rounded-[2rem] sm:p-7',
           sizeClasses[size],
         )}
       >
         {(title || !hideClose) && (
-          <div className="mb-4 flex items-start justify-between gap-3">
+          <div className="mb-2 flex items-start justify-between gap-2 sm:mb-4">
             {title ? (
               <h2 id={titleId} className="text-balance text-2xl font-extrabold text-ink sm:text-3xl">
                 {title}

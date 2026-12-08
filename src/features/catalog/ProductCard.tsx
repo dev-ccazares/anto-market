@@ -48,7 +48,7 @@ export function ProductCard({
     <div
       className={cn(
         'group relative flex transition-transform duration-150',
-        compact ? 'min-h-32' : 'min-h-40 sm:min-h-44',
+        compact ? 'min-h-26 sm:min-h-32' : 'min-h-28 sm:min-h-44',
         !isDisabled && 'hover:-translate-y-0.5',
       )}
     >
@@ -58,7 +58,7 @@ export function ProductCard({
         disabled={isDisabled}
         aria-label={`Agregar ${product.name}, ${formatMoney(product.price)}`}
         className={cn(
-          'relative flex w-full flex-col items-center justify-center gap-1.5 rounded-3xl border-2 border-white p-3 text-center transition-[transform,box-shadow] duration-150 active:translate-y-1 active:shadow-none',
+          'relative flex w-full flex-col items-center justify-center gap-1 rounded-3xl border-2 border-white p-2 text-center transition-[transform,box-shadow] duration-150 active:translate-y-1 active:shadow-none sm:gap-1.5 sm:p-3',
           tone,
           isDisabled && 'opacity-45 grayscale-[0.35]',
         )}
@@ -83,7 +83,7 @@ export function ProductCard({
             !isDisabled && 'group-hover:-rotate-3 group-active:scale-90',
           )}
         >
-          <ProductArt art={product.art} size={compact ? 'md' : 'lg'} />
+          <ProductArt art={product.art} size={compact ? 'md' : 'lg'} className="max-sm:size-14" />
         </span>
 
         <span className="line-clamp-2 text-xs font-extrabold leading-tight text-ink sm:text-sm">
@@ -99,7 +99,7 @@ export function ProductCard({
           type="button"
           onClick={handleRemove}
           aria-label={`Quitar uno de ${product.name}`}
-          className="absolute left-1 top-1 z-10 grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-[#ffd7d7] text-[#8a2f2f] shadow-[0_3px_0_#e8a0a0] transition-[transform,box-shadow,background-color] duration-150 hover:bg-[#ffe2e2] active:translate-y-0.5 active:shadow-none"
+          className="absolute left-1 top-1 z-10 grid size-11 place-items-center rounded-full border-2 border-white bg-[#ffd7d7] text-[#8a2f2f] shadow-[0_3px_0_#e8a0a0] transition-[transform,box-shadow,background-color] duration-150 hover:bg-[#ffe2e2] active:translate-y-0.5 active:shadow-none"
         >
           <Minus size={20} strokeWidth={3} aria-hidden="true" />
         </button>

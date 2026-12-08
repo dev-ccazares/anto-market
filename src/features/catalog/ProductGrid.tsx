@@ -22,7 +22,7 @@ export function ProductGrid({
   compact,
 }: ProductGridProps) {
   return (
-    <div className={cn('grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3', className)}>
+    <div className={cn('grid grid-cols-2 gap-2 min-[420px]:grid-cols-3 sm:gap-3', className)}>
       {products.map((product) => (
         <ProductCard
           key={product.id}

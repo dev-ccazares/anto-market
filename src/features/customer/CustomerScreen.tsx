@@ -4,6 +4,7 @@ import { BrandMark } from '../../components/Brand'
 import { Button } from '../../components/Button'
 import { ConnectionBadge } from '../../components/ConnectionBadge'
 import { CartItemRow } from '../../components/CartItemRow'
+import { MobileOrderNav } from '../../components/MobileOrderNav'
 import { SoundButton } from '../../components/SoundButton'
 import { ProductGrid } from '../catalog/ProductGrid'
 import { CustomerOrders } from './CustomerOrders'
@@ -105,9 +106,9 @@ export function CustomerScreen() {
   }
 
   return (
-    <div className="min-h-svh pb-6">
+    <div className="order-screen min-h-svh pb-6">
       <header className="safe-top sticky top-0 z-20 border-b-4 border-white/80 bg-[#ffd0e5]/90 px-3 py-2 backdrop-blur sm:px-5">
-        <div className="mx-auto flex max-w-6xl items-center gap-2 sm:gap-3">
+        <div className="mx-auto flex max-w-6xl items-center gap-1.5 sm:gap-3">
           <BrandMark size="sm" className="hidden sm:grid" />
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-xl font-black leading-tight text-berry sm:text-2xl">
@@ -123,6 +124,7 @@ export function CustomerScreen() {
             variant="soft"
             size="sm"
             onClick={manualReconnect}
+            className="max-sm:hidden"
             aria-label="Reconectar con la tienda"
             title="Reconectar"
           >
@@ -169,8 +171,8 @@ export function CustomerScreen() {
         )}
 
         <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(330px,1fr)]">
-          <aside className="order-1 space-y-3 lg:order-2">
-            <section className="rounded-[2rem] border-2 border-white bg-white/85 p-3 shadow-[0_6px_0_#eed8d0] sm:p-4">
+          <aside className="order-2 min-w-0 space-y-3">
+            <section id="pedido" tabIndex={-1} className="order-section rounded-[2rem] border-2 border-white bg-white/85 p-3 shadow-[0_6px_0_#eed8d0] sm:p-4">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <h2 className="flex items-center gap-1.5 text-lg font-black text-berry">
                   <ShoppingCart size={20} /> Mi pedido
@@ -257,12 +259,12 @@ export function CustomerScreen() {
             </section>
           </aside>
 
-          <section className="order-2 rounded-[2rem] border-2 border-white bg-white/80 p-3 shadow-[0_6px_0_#eed8d0] sm:p-5 lg:order-1">
+          <section id="menu" tabIndex={-1} className="order-section order-1 min-w-0 rounded-[2rem] border-2 border-white bg-white/80 p-2.5 shadow-[0_6px_0_#eed8d0] sm:p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-1.5 text-xl font-black text-berry sm:text-2xl">
                 <UtensilsCrossed size={22} aria-hidden="true" /> Menú de Anto Market
               </h2>
-              <span className="rounded-full bg-lilac px-3 py-1 text-xs font-black text-[#5b3f8a]">
+              <span className="hidden rounded-full bg-lilac px-3 py-1 text-xs font-black text-[#5b3f8a] sm:inline">
                 Mesa {table} · {customerName}
               </span>
             </div>
@@ -291,6 +293,7 @@ export function CustomerScreen() {
         </div>
       </main>
 
+      <MobileOrderNav label="Mi pedido" total={total} />
       <CustomerProfile open={profileOpen} onClose={() => setProfileOpen(false)} />
     </div>
   )

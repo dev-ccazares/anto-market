@@ -52,15 +52,15 @@ export function JoinStore() {
   }
 
   return (
-    <div className="mx-auto flex min-h-[70svh] w-full max-w-2xl flex-col items-center justify-center py-6">
-      <BrandMark size="md" />
+    <div className="safe-top mx-auto flex w-full max-w-2xl flex-col items-center justify-center py-3 sm:min-h-[70svh] sm:py-6">
+      <BrandMark size="md" className="max-sm:hidden" />
       <div className="mt-3">
         <BrandTitle compact />
       </div>
 
       <form
         onSubmit={(event) => void submit(event)}
-        className="mt-5 w-full rounded-[2rem] border-4 border-white bg-white/85 p-4 shadow-[0_8px_0_#eed8d0] sm:p-6"
+        className="mt-3 w-full rounded-[2rem] border-4 border-white bg-white/85 p-3 shadow-[0_8px_0_#eed8d0] sm:mt-5 sm:p-6"
       >
         <h2 className="text-center text-2xl font-black text-berry">
           {linkedCode ? '¡Hola! ¿Cómo te llamas?' : 'Conecta con la tienda'}

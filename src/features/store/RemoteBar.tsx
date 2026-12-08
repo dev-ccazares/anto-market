@@ -21,16 +21,16 @@ export function RemoteBar({
   const hostStatus = useStoreStore((state) => state.hostStatus)
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2 rounded-3xl border-2 border-white bg-white/70 px-3 py-2.5 shadow-[0_4px_0_#eed8d0] sm:gap-4">
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-lilac px-3 py-1.5 text-sm font-black text-[#5b3f8a]">
+    <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-3xl border-2 border-white bg-white/70 p-2 shadow-[0_4px_0_#eed8d0] sm:justify-center sm:gap-4 sm:px-3 sm:py-2.5">
+      <span className="inline-flex items-center gap-1 rounded-full bg-lilac px-2 py-1 text-xs font-black text-[#5b3f8a] sm:px-3 sm:text-sm">
         <Users size={18} strokeWidth={3} />
         {connected} {connected === 1 ? 'cliente' : 'clientes'}
       </span>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-butter px-3 py-1.5 text-sm font-black text-[#7a5a16]">
+      <span className="inline-flex items-center gap-1 rounded-full bg-butter px-2 py-1 text-xs font-black text-[#7a5a16] sm:px-3 sm:text-sm">
         <Bell size={18} strokeWidth={3} />
-        {queueCount} {queueCount === 1 ? 'pedido en espera' : 'pedidos en espera'}
+        {queueCount} <span className="sr-only sm:not-sr-only">{queueCount === 1 ? 'pedido' : 'pedidos'}</span> en espera
       </span>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e6f8ee] px-3 py-1.5 text-sm font-black text-[#236d48]">
+      <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f8ee] px-2 py-1 text-xs font-black text-[#236d48] sm:px-3 sm:text-sm">
         <Star size={16} strokeWidth={3} aria-hidden="true" />
         {salesCount} ventas
         <Wallet size={16} strokeWidth={3} aria-hidden="true" />

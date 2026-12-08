@@ -16,7 +16,7 @@ export function HomeScreen() {
   }
 
   return (
-    <main className="safe-top safe-bottom flex h-svh max-h-svh w-full flex-col items-center justify-center gap-2 overflow-hidden px-3 sm:gap-3 sm:px-4">
+    <main className="safe-top safe-bottom flex min-h-svh w-full flex-col items-center justify-center gap-3 px-3 sm:px-4">
       <header className="flex shrink-0 flex-col items-center gap-1">
         <div className="animate-float">
           <BrandMark size="md" className="size-14 sm:size-20" />
@@ -24,7 +24,7 @@ export function HomeScreen() {
         <BrandTitle />
       </header>
 
-      <div className="grid min-h-0 w-full max-w-4xl flex-1 grid-cols-2 gap-2.5 sm:max-h-[26rem] sm:gap-5">
+      <div className="grid min-h-[clamp(9rem,32svh,18rem)] w-full max-w-4xl grid-cols-2 gap-2.5 sm:min-h-[clamp(12rem,45svh,26rem)] sm:gap-5">
         <button
           type="button"
           onClick={() => enter('store')}
@@ -63,7 +63,7 @@ export function HomeScreen() {
         <p className="flex items-center justify-center gap-1 text-center text-[clamp(0.65rem,2.2vw,0.9rem)] font-bold text-ink-soft">
           Hecho con amor para Anto <Heart size={14} className="text-rose" aria-hidden="true" />
         </p>
-        <div className="w-full [@media(max-height:600px)]:hidden">
+        <div className="w-full">
           <InstallCard />
         </div>
       </footer>

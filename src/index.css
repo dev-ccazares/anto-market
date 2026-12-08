@@ -69,6 +69,7 @@
 
   #root {
     min-height: 100svh;
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
 
   button {
@@ -123,4 +124,29 @@
 
 @utility text-balance {
   text-wrap: balance;
+}
+
+.mobile-order-nav {
+  display: none;
+}
+
+@media (width < 64rem) {
+  .order-screen {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+
+  .mobile-order-nav {
+    position: fixed;
+    z-index: 20;
+    inset: auto env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem max(0.375rem, env(safe-area-inset-bottom));
+    background: white;
+    border-top: 2px solid var(--color-cream);
+  }
+
+  .order-section {
+    scroll-margin-top: calc(5rem + env(safe-area-inset-top));
+  }
 }

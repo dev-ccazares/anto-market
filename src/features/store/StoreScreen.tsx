@@ -22,6 +22,7 @@ import {
 import { Button } from '../../components/Button'
 import { Modal } from '../../components/Modal'
 import { CartItemRow } from '../../components/CartItemRow'
+import { MobileOrderNav } from '../../components/MobileOrderNav'
 import { ProductGrid } from '../catalog/ProductGrid'
 import { OrderStatusBadge } from '../orders/OrderStatusBadge'
 import { OrderTiles } from '../orders/OrderTiles'
@@ -283,7 +284,7 @@ export function StoreScreen() {
   const orderReadyToPay = currentOrder ? orderMatchesItems(currentOrder, cart) : false
 
   return (
-    <div className="min-h-svh pb-6">
+    <div className={currentOrder ? 'order-screen min-h-svh pb-6' : 'min-h-svh pb-6'}>
       <StoreHeader onOpenProfile={() => openProfile('shop')} />
 
       <main className="mx-auto max-w-7xl px-3 pt-3 sm:px-5">
@@ -301,8 +302,8 @@ export function StoreScreen() {
         )}
 
         <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1.55fr)_minmax(330px,1fr)]">
-          <aside className="order-1 space-y-3 lg:order-2">
-            <section className="rounded-[2rem] border-2 border-white bg-white/85 p-3 shadow-[0_6px_0_#eed8d0] sm:p-4">
+          <aside className="contents lg:order-2 lg:block lg:space-y-3">
+            <section className="order-1 rounded-[2rem] border-2 border-white bg-white/85 p-3 shadow-[0_6px_0_#eed8d0] sm:p-4">
               {currentOrder ? (
                 <>
                   <div className="mb-2 flex items-center gap-2">
@@ -342,11 +343,11 @@ export function StoreScreen() {
                   </Button>
                 </>
               ) : (
-                <div className="grid gap-2 py-2 text-center sm:grid-cols-2">
+                <div className="grid grid-cols-2 gap-2 text-center">
                   <Button
                     variant="soft"
                     size="lg"
-                    className="sm:col-span-2"
+                    className="col-span-2"
                     onClick={() => openProfile('share')}
                     icon={<QrCode size={22} aria-hidden="true" />}
                   >
@@ -370,7 +371,7 @@ export function StoreScreen() {
               )}
             </section>
 
-            <section className="rounded-[2rem] border-2 border-white bg-white/85 p-3 shadow-[0_6px_0_#eed8d0] sm:p-4">
+            <section id="pedido" tabIndex={-1} className="order-section order-3 rounded-[2rem] border-2 border-white bg-white/85 p-3 shadow-[0_6px_0_#eed8d0] sm:p-4">
               <div className="mb-2 flex items-center justify-between">
                 <h2 className="flex items-center gap-1.5 text-lg font-black text-berry">
                   <ShoppingCart size={20} aria-hidden="true" /> Preparando con amor
@@ -415,7 +416,7 @@ export function StoreScreen() {
                   Vaciar pedido
                 </Button>
               </div>
-              <p className="mt-2 min-h-6 text-center text-sm font-black text-[#236d48]" aria-live="polite">
+              <p className="text-center text-sm font-black text-[#236d48] not-empty:mt-2" aria-live="polite">
                 {message}
               </p>
               {currentOrder && !orderReadyToPay && cartEntries.length > 0 && (
@@ -426,7 +427,7 @@ export function StoreScreen() {
             </section>
           </aside>
 
-          <section className="order-2 rounded-[2rem] border-2 border-white bg-white/80 p-3 shadow-[0_6px_0_#eed8d0] sm:p-5 lg:order-1">
+          <section id="menu" tabIndex={-1} className="order-section order-2 min-w-0 rounded-[2rem] border-2 border-white bg-white/80 p-2.5 shadow-[0_6px_0_#eed8d0] sm:p-5 lg:order-1">
             <h2 className="mb-3 flex items-center gap-1.5 text-xl font-black text-berry sm:text-2xl">
               <UtensilsCrossed size={22} aria-hidden="true" /> Delicias de Anto
             </h2>
@@ -449,6 +450,7 @@ export function StoreScreen() {
         </div>
       </main>
 
+      {currentOrder && <MobileOrderNav label="Preparación" total={cartTotal} />}
       <CheckoutModal
         open={checkoutOpen}
         order={currentOrder}
