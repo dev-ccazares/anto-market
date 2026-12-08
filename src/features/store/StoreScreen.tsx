@@ -11,6 +11,7 @@ import {
   Minus,
   Panda,
   PartyPopper,
+  QrCode,
   Rabbit,
   ShoppingCart,
   Sparkles,
@@ -90,7 +91,7 @@ export function StoreScreen() {
   const cancelCurrent = useOrdersStore((state) => state.cancelCurrent)
 
   const [cart, setCart] = useState<Record<string, number>>({})
-  const [mode, setMode] = useState<'surprise' | 'manual'>('surprise')
+  const [mode, setMode] = useState<'surprise' | 'manual' | null>(null)
   const [profileOpen, setProfileOpen] = useState(false)
   const [profileTab, setProfileTab] = useState<ProfileTab | undefined>(undefined)
   const [manualOpen, setManualOpen] = useState(false)
@@ -99,7 +100,6 @@ export function StoreScreen() {
   const [message, setMessage] = useState('')
   const [celebrating, setCelebrating] = useState(false)
 
-  const initialCreated = useRef(false)
   const creating = useRef(false)
   const autoNextBusy = useRef(false)
   const welcomed = useRef(false)
@@ -142,18 +142,6 @@ export function StoreScreen() {
       if (celebrationTimer.current) window.clearTimeout(celebrationTimer.current)
     }
   }, [])
-
-  useEffect(() => {
-    if (initialCreated.current || ordersLoading || products.length === 0) return
-    if (currentOrder || queue.length > 0) {
-      initialCreated.current = true
-      return
-    }
-    initialCreated.current = true
-    void createSurprise()
-    // createSurprise is stable enough for this one-shot bootstrap.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ordersLoading, products.length, currentOrder, queue.length])
 
   useEffect(() => {
     if (ordersLoading || currentOrder || queue.length === 0 || celebrating) return
@@ -359,30 +347,29 @@ export function StoreScreen() {
                   </Button>
                 </>
               ) : (
-                <div className="py-2 text-center">
-                  <div className="flex justify-center text-berry" aria-hidden="true">
-                    <Panda size={60} strokeWidth={1.8} />
-                  </div>
-                  <h2 className="mt-1 text-xl font-black text-berry">¿Quién viene a comer?</h2>
-                  <p className="mt-1 text-sm font-bold text-ink-soft">
-                    Elige un cliente sorpresa o crea el pedido tú.
-                  </p>
-                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                    <Button variant="primary" size="lg" onClick={() => void createSurprise()} icon={<Sparkles size={22} />}>
-                      Cliente sorpresa
-                    </Button>
-                    <Button
-                      variant="lilac"
-                      size="lg"
-                      onClick={() => {
-                        setMode('manual')
-                        setManualOpen(true)
-                      }}
-                      icon={<ChefHat size={22} />}
-                    >
-                      Yo elijo
-                    </Button>
-                  </div>
+                <div className="grid gap-2 py-2 text-center sm:grid-cols-2">
+                  <Button
+                    variant="soft"
+                    size="lg"
+                    className="sm:col-span-2"
+                    onClick={() => openProfile('share')}
+                    icon={<QrCode size={22} aria-hidden="true" />}
+                  >
+                    Invita a un cliente
+                  </Button>
+                  <Button variant="primary" onClick={() => void createSurprise()} icon={<Sparkles size={22} />}>
+                    Cliente sorpresa
+                  </Button>
+                  <Button
+                    variant="lilac"
+                    onClick={() => {
+                      setMode('manual')
+                      setManualOpen(true)
+                    }}
+                    icon={<ChefHat size={22} />}
+                  >
+                    Yo escojo
+                  </Button>
                 </div>
               )}
             </section>

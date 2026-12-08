@@ -156,6 +156,11 @@ breaking changes.
   tested unless they were.
 - Use `npm test`, `npm run lint`, `npm run build` before committing.
 
+## Git workflow
+
+- Commit completed changes locally using the existing Conventional Commit style.
+- Do not push; the repository owner handles pushes.
+
 ## Style
 
 - Strict TypeScript, functional React components, Zustand selectors.
