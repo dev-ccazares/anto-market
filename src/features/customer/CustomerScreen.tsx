@@ -258,7 +258,7 @@ export function CustomerScreen() {
               <h2 className="mb-2 flex items-center gap-1.5 text-lg font-black text-berry">
                 <Receipt size={20} aria-hidden="true" /> Mis pedidos
               </h2>
-              <CustomerOrders orders={orders} />
+              <CustomerOrders key={orders[0]?.id} orders={orders} />
             </section>
           </aside>
 

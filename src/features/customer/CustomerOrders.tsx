@@ -1,10 +1,16 @@
-import { Heart, PartyPopper } from 'lucide-react'
+import { useState } from 'react'
+import { ChevronLeft, ChevronRight, Heart, PartyPopper } from 'lucide-react'
+import { Button } from '../../components/Button'
 import type { Order } from '../../types/orders'
 import { OrderStatusBadge } from '../orders/OrderStatusBadge'
 import { OrderTiles } from '../orders/OrderTiles'
 import { formatDate, formatMoney } from '../../utils/format'
+import { getOrderHistoryPage } from './orderHistory'
 
 export function CustomerOrders({ orders }: { orders: Order[] }) {
+  const [requestedPage, setRequestedPage] = useState(0)
+  const { orders: visibleOrders, pageIndex, pageCount } = getOrderHistoryPage(orders, requestedPage)
+
   if (orders.length === 0) {
     return (
       <p className="rounded-2xl bg-cream px-3 py-4 text-center text-sm font-bold text-ink-soft">
@@ -14,8 +20,9 @@ export function CustomerOrders({ orders }: { orders: Order[] }) {
   }
 
   return (
-    <ul className="space-y-2">
-      {orders.slice(0, 12).map((order) => (
+    <>
+      <ul className="space-y-2">
+      {visibleOrders.map((order) => (
         <li key={order.id} className="rounded-2xl border-2 border-white bg-cream p-3">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <OrderStatusBadge status={order.status} />
@@ -40,6 +47,37 @@ export function CustomerOrders({ orders }: { orders: Order[] }) {
           )}
         </li>
       ))}
-    </ul>
+      </ul>
+      {pageCount > 1 && (
+        <nav
+          aria-label="Historial de pedidos"
+          className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2"
+        >
+          <Button
+            variant="soft"
+            size="sm"
+            onClick={() => setRequestedPage(pageIndex - 1)}
+            disabled={pageIndex === 0}
+            aria-label="Ver pedidos más recientes"
+            icon={<ChevronLeft size={16} />}
+          >
+            <span className="text-xs">Recientes</span>
+          </Button>
+          <p role="status" aria-live="polite" aria-atomic="true" className="text-xs font-black text-ink-soft">
+            <span className="sr-only">Página </span>{pageIndex + 1} de {pageCount}
+          </p>
+          <Button
+            variant="soft"
+            size="sm"
+            onClick={() => setRequestedPage(pageIndex + 1)}
+            disabled={pageIndex === pageCount - 1}
+            aria-label="Ver pedidos más antiguos"
+            icon={<ChevronRight size={16} />}
+          >
+            <span className="text-xs">Antiguos</span>
+          </Button>
+        </nav>
+      )}
+    </>
   )
 }
