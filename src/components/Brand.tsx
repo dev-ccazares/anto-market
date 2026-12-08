@@ -13,7 +13,7 @@ export function BrandMark({ size = 'md', className }: { size?: 'sm' | 'md' | 'lg
         className,
       )}
     >
-      <ProductArt art={{ kind: 'cupcake', color: '#f48eaa' }} size={artSize} />
+      <ProductArt art={{ kind: 'icon', name: 'cupcake', color: '#f48eaa' }} size={artSize} />
     </div>
   )
 }

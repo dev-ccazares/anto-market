@@ -1,5 +1,24 @@
+/** Hand-drawn SVG icon used by the menu. */
+export const PRODUCT_ICON_NAMES = [
+  'cupcake',
+  'cookie',
+  'cake',
+  'eggs',
+  'orange-juice',
+  'rice-egg',
+  'ice-cream',
+  'pizza',
+  'sandwich',
+  'milk',
+] as const
+
+export type ProductIconName = (typeof PRODUCT_ICON_NAMES)[number]
+
 export type ProductArt =
+  | { kind: 'icon'; name: ProductIconName; color?: string }
+  /** Legacy shape from older databases/orders; normalised to an icon. */
   | { kind: 'cupcake'; color: string }
+  /** Legacy shape from older databases/orders; normalised to an icon. */
   | { kind: 'emoji'; emoji: string }
 
 export interface Product {

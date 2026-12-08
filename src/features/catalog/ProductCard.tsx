@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Product } from '../../types/catalog'
 import { ProductArt } from '../../components/ProductArt'
 import { formatMoney } from '../../utils/format'
@@ -17,18 +18,32 @@ interface ProductCardProps {
   compact?: boolean
 }
 
-export function ProductCard({ product, quantity = 0, onAdd, disabled, compact = false }: ProductCardProps) {
+export function ProductCard({
+  product,
+  quantity = 0,
+  onAdd,
+  disabled,
+  compact = false,
+}: ProductCardProps) {
   const tone = tones[product.position % tones.length] ?? tones[0]
   const isDisabled = disabled || !product.available
+  /** Changes on every tap so the artwork replays its pop animation. */
+  const [taps, setTaps] = useState(0)
+
+  const handleAdd = () => {
+    if (isDisabled) return
+    setTaps((value) => value + 1)
+    onAdd?.()
+  }
 
   return (
     <button
       type="button"
-      onClick={onAdd}
+      onClick={handleAdd}
       disabled={isDisabled}
       aria-label={`Agregar ${product.name}, ${formatMoney(product.price)}`}
       className={cn(
-        'relative flex flex-col items-center justify-center gap-1.5 rounded-3xl border-2 border-white p-3 text-center transition-[transform,box-shadow] duration-150 active:translate-y-1 active:shadow-none',
+        'group relative flex flex-col items-center justify-center gap-1.5 rounded-3xl border-2 border-white p-3 text-center transition-[transform,box-shadow] duration-150 active:translate-y-1 active:shadow-none',
         tone,
         compact ? 'min-h-32' : 'min-h-40 sm:min-h-44',
         isDisabled && 'opacity-45 grayscale-[0.35]',
@@ -36,7 +51,10 @@ export function ProductCard({ product, quantity = 0, onAdd, disabled, compact = 
       )}
     >
       {quantity > 0 && (
-        <span className="absolute -right-1.5 -top-1.5 grid min-w-10 place-items-center rounded-full border-2 border-white bg-berry px-2 py-0.5 text-lg font-black text-white shadow">
+        <span
+          key={quantity}
+          className="absolute -right-1.5 -top-1.5 grid min-w-10 animate-pop place-items-center rounded-full border-2 border-white bg-berry px-2 py-0.5 text-lg font-black text-white shadow"
+        >
           ×{quantity}
         </span>
       )}
@@ -45,7 +63,19 @@ export function ProductCard({ product, quantity = 0, onAdd, disabled, compact = 
           No hay
         </span>
       )}
-      <ProductArt art={product.art} size={compact ? 'md' : 'lg'} />
+
+      {/* Re-keying the wrapper restarts the CSS animation on every tap. */}
+      <span
+        key={taps}
+        className={cn(
+          'inline-flex transition-transform duration-200',
+          taps > 0 && 'animate-pop',
+          !isDisabled && 'group-hover:-rotate-3 group-active:scale-90',
+        )}
+      >
+        <ProductArt art={product.art} size={compact ? 'md' : 'lg'} />
+      </span>
+
       <span className="line-clamp-2 text-xs font-extrabold leading-tight text-ink sm:text-sm">
         {product.name}
       </span>

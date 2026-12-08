@@ -13,10 +13,11 @@ Production output is `dist/` only. There is no server-side runtime.
 
 | Original feature | Implementation |
 | --- | --- |
-| 12 products and prices | `src/data/products.ts`, exact names/prices/emoji/cupcake colors |
+| 12 products and prices | `src/data/products.ts`, exact names/prices and cupcake colours |
 | Surprise customers | Store screen creates a random local order |
 | “Tú eres el cliente” manual order | `ManualOrderModal` with 1–3 quantities |
 | Order tiles | `features/orders/OrderTiles.tsx` |
+| Product artwork | `components/ProductIcon.tsx`, hand-drawn local SVGs for the whole menu (cupcakes tinted by flavour) |
 | Cash register and change | `CheckoutModal` with $1/$2/$5/$10, exact payment |
 | Sales history | `sales` table + profile “Ventas” tab + store summary |
 | Bell / success / pop sounds | WebAudio in `services/audio/sounds.ts` |

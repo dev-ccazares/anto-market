@@ -37,7 +37,7 @@ npm run preview
 
 ```
 src/
-  components/          shared UI (Button, Modal, Brand, ProductArt, HomeScreen)
+  components/          shared UI (Button, Modal, Brand, ProductArt, ProductIcon, HomeScreen)
   features/
     catalog/           product cards/grid
     customer/          join, QR scanner, customer menu/cart/orders
@@ -154,6 +154,9 @@ breaking changes.
 - Mobile-first, large tap targets, Spanish copy with correct accents.
 - Prefer small focused modules over new god components.
 - Keep accessibility labels and `aria-live` feedback for actions.
+- Menu artwork is local hand-drawn SVG in `components/ProductIcon.tsx`
+  (`ProductArt` normalises old stored emoji/cupcake shapes). Do not add image
+  files, emoji rendering for new products or external art.
 - Do not add dependencies that require a backend or paid service.
 
 ## Deployment

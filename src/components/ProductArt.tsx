@@ -1,5 +1,6 @@
-import type { ProductArt as ProductArtType } from '../types/catalog'
+import type { ProductArt as ProductArtType, ProductIconName } from '../types/catalog'
 import { cn } from '../utils/cn'
+import { ProductIcon } from './ProductIcon'
 
 interface ProductArtProps {
   art: ProductArtType
@@ -8,6 +9,14 @@ interface ProductArtProps {
 }
 
 const sizeClasses = {
+  xs: 'size-7',
+  sm: 'size-10',
+  md: 'size-16',
+  lg: 'size-24',
+  xl: 'size-32',
+} as const
+
+const emojiSizeClasses = {
   xs: 'size-7 text-2xl',
   sm: 'size-10 text-3xl',
   md: 'size-16 text-5xl',
@@ -15,29 +24,63 @@ const sizeClasses = {
   xl: 'size-32 text-7xl',
 } as const
 
+/**
+ * Old databases and saved orders may still carry an emoji, so map it to the
+ * matching drawing instead of rendering a different picture than the menu.
+ */
+const legacyEmojiIcons: Record<string, ProductIconName> = {
+  '🍪': 'cookie',
+  '🍰': 'cake',
+  '🥚': 'eggs',
+  '🍊': 'orange-juice',
+  '🍚🍳': 'rice-egg',
+  '🍦': 'ice-cream',
+  '🍕': 'pizza',
+  '🥪': 'sandwich',
+  '🥛': 'milk',
+}
+
+type NormalizedArt =
+  | { kind: 'icon'; name: ProductIconName; color?: string }
+  | { kind: 'emoji'; emoji: string }
+
+/** Single place that understands every stored art shape. */
+function normalizeArt(art: ProductArtType): NormalizedArt {
+  switch (art.kind) {
+    case 'icon':
+      return { kind: 'icon', name: art.name, color: art.color }
+    case 'cupcake':
+      return { kind: 'icon', name: 'cupcake', color: art.color }
+    case 'emoji': {
+      const name = legacyEmojiIcons[art.emoji]
+      return name ? { kind: 'icon', name } : { kind: 'emoji', emoji: art.emoji }
+    }
+  }
+}
+
 export function ProductArt({ art, size = 'md', className }: ProductArtProps) {
-  if (art.kind === 'cupcake') {
+  const normalized = normalizeArt(art)
+
+  if (normalized.kind === 'icon') {
     return (
-      <svg
-        viewBox="0 0 80 80"
-        aria-hidden="true"
-        className={cn(sizeClasses[size], 'shrink-0 drop-shadow-[0_3px_2px_rgba(87,54,78,0.12)]', className)}
-      >
-        <path d="M19 45 L26 73 H54 L61 45Z" fill="#e9ae79" />
-        <path d="M29 49 L33 69 M40 49 V69 M51 49 L47 69" stroke="#b87951" strokeWidth="3" />
-        <path
-          d="M15 45 Q7 35 24 30 Q15 20 35 16 Q30 7 43 5 Q58 12 53 22 Q73 24 62 35 Q76 43 63 48 H18Z"
-          fill={art.color}
-        />
-        <circle cx="43" cy="8" r="5" fill="#e84b65" />
-        <path d="M25 35 Q40 40 55 33" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="3" />
-      </svg>
+      <ProductIcon
+        name={normalized.name}
+        color={normalized.color}
+        className={cn(sizeClasses[size], className)}
+      />
     )
   }
 
   return (
-    <span aria-hidden="true" className={cn(sizeClasses[size], 'inline-flex shrink-0 items-center justify-center leading-none', className)}>
-      {art.emoji}
+    <span
+      aria-hidden="true"
+      className={cn(
+        emojiSizeClasses[size],
+        'inline-flex shrink-0 items-center justify-center leading-none',
+        className,
+      )}
+    >
+      {normalized.emoji}
     </span>
   )
 }

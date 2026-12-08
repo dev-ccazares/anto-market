@@ -107,6 +107,27 @@ describe('protocol envelope', () => {
     ).toBeNull()
   })
 
+  it('validates local SVG product art', () => {
+    const menu = [
+      { ...SEED_PRODUCTS[3]!, art: { kind: 'icon' as const, name: 'cookie' as const } },
+      {
+        ...SEED_PRODUCTS[0]!,
+        art: { kind: 'icon' as const, name: 'cupcake' as const, color: '#f48eaa' },
+      },
+    ]
+    expect(parseMessage(makeMessage('MENU_SYNC', { menu }))).not.toBeNull()
+
+    const unknownIcon = [
+      { ...SEED_PRODUCTS[0]!, art: { kind: 'icon', name: 'sushi' } },
+    ] as unknown as typeof menu
+    expect(parseMessage(makeMessage('MENU_SYNC', { menu: unknownIcon }))).toBeNull()
+
+    const badColor = [
+      { ...SEED_PRODUCTS[0]!, art: { kind: 'icon', name: 'cupcake', color: 'x'.repeat(30) } },
+    ] as unknown as typeof menu
+    expect(parseMessage(makeMessage('MENU_SYNC', { menu: badColor }))).toBeNull()
+  })
+
   it('rejects orders with client-invented prices', () => {
     const forged = {
       ...orderResult.order,

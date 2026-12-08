@@ -1,4 +1,4 @@
-import type { OrderLine, PricedOrderLine, Product } from './catalog'
+import { PRODUCT_ICON_NAMES, type OrderLine, type PricedOrderLine, type Product } from './catalog'
 import type { StoreAvailability, StoreClosedReason } from './identity'
 import type { Order, OrderStatus } from './orders'
 
@@ -211,6 +211,13 @@ function isArt(value: unknown): boolean {
   if (!isRecord(value)) return false
   if (value.kind === 'cupcake') return isString(value.color, 20)
   if (value.kind === 'emoji') return isString(value.emoji, 20)
+  if (value.kind === 'icon') {
+    return (
+      typeof value.name === 'string' &&
+      (PRODUCT_ICON_NAMES as readonly string[]).includes(value.name) &&
+      (value.color === undefined || isString(value.color, 20))
+    )
+  }
   return false
 }
 
