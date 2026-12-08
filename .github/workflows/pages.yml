@@ -25,6 +25,7 @@ jobs:
       - uses: actions/configure-pages@v5
         id: pages
       - run: npm ci
+      - run: npm audit --audit-level=moderate
       - run: npm test
       - run: npm run lint
       - run: npm run build -- --base "${PAGES_BASE_PATH}/"

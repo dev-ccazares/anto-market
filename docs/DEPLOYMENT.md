@@ -25,9 +25,14 @@ an existing shop on Hostinger keeps its identity and history on that origin.
 
 ```bash
 npm ci
+npm audit --audit-level=moderate
 npm test
 npm run build
 ```
+
+Pages runs the same audit, including build dependencies. The scoped `glob`
+override in `package.json` keeps Workbox 7.4.1 on a patched matcher; revisit
+it when upgrading Workbox and verify the generated service worker.
 
 Bump `version` in `package.json` before building a release. Vite injects it into
 the app and both profiles display it, which makes it easy to confirm that a

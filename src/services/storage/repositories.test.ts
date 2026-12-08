@@ -14,6 +14,7 @@ import {
   recordSale,
   removeFromOutbox,
   saveCart,
+  saveCustomerOrder,
   saveOrder,
 } from './repositories'
 import { SEED_PRODUCTS } from '../../data/products'
@@ -53,6 +54,21 @@ beforeEach(async () => {
 })
 
 describe('order persistence and idempotency', () => {
+  it('preserves other owners and their outbox entries when IDs coincide', async () => {
+    const pending = makeOrder({ status: 'pending_confirmation' })
+    await saveOrder(pending)
+    await addToOutbox(pending.storeId, 'client-1', pending.id)
+    const other = makeOrder({ storeId: 'B8L3N4' })
+    expect(await saveCustomerOrder(other.storeId, 'client-1', other)).toBe(false)
+    expect(await saveCustomerOrder(pending.storeId, 'client-1', other)).toBe(false)
+    expect(await saveCustomerOrder(pending.storeId, 'client-2', makeOrder({ clientId: 'client-2' }))).toBe(false)
+    expect(await getOrder(pending.id)).toEqual(pending)
+    expect(await getOutboxCount(pending.storeId, 'client-1')).toBe(1)
+    expect(await saveCustomerOrder(pending.storeId, 'client-1', makeOrder())).toBe(true)
+    expect((await getOrder(pending.id))?.status).toBe('received')
+    expect(await getOutboxCount(pending.storeId, 'client-1')).toBe(0)
+  })
+
   it('stores one row when the same Order ID is saved twice', async () => {
     const order = makeOrder()
     await saveOrder(order)
@@ -173,6 +189,14 @@ describe('session authentication', () => {
     name: 'Anto',
     table: 2,
   }
+
+  it('binds only one token when first-time registrations overlap', async () => {
+    const attempts = await Promise.all(['token-a', 'token-b'].map(token =>
+      authenticateClient({ ...input, token }),
+    ))
+    expect(attempts.filter(result => result.ok)).toHaveLength(1)
+    expect(attempts.filter(result => !result.ok)).toEqual([{ ok: false, reason: 'invalid_session' }])
+  })
 
   it('creates a session with an automatic table and resumes it with the same token', async () => {
     const first = await authenticateClient(input)

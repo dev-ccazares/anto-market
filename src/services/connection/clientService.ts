@@ -370,12 +370,18 @@ class ClientService {
 
   private handleData(raw: unknown): void {
     const message = parseMessage(raw)
-    if (!message) return
+    const config = this.config
+    if (!message || !config) return
+    if (!this.welcomeReceived && !['WELCOME', 'SESSION_REJECTED', 'PING', 'PONG', 'ERROR'].includes(message.type)) return
+    const owned = (order: Order) =>
+      order.source === 'remote' && order.storeId === config.storeId && order.clientId === config.clientId
     this.lastMessageAt = Date.now()
     this.heartbeat?.touch()
 
     switch (message.type) {
       case 'WELCOME': {
+        if (message.payload.storeId !== config.storeId || message.payload.session.clientId !== config.clientId ||
+            !message.payload.orders.every(owned)) return
         this.welcomeReceived = true
         this.connectInFlight = false
         this.attempts = 0
@@ -401,7 +407,6 @@ class ClientService {
         })
         this.emitter.emit({ type: 'availability', availability: this.availability })
         this.emitter.emit({ type: 'menu', menu: message.payload.menu })
-        this.emitter.emit({ type: 'orders', orders: message.payload.orders })
         return
       }
       case 'SESSION_REJECTED': {
@@ -443,10 +448,12 @@ class ClientService {
         return
       }
       case 'ORDER_ACK': {
+        if (!owned(message.payload.order)) return
         this.emitter.emit({ type: 'order-ack', order: message.payload.order })
         return
       }
       case 'ORDER_UPDATE': {
+        if (!owned(message.payload.order)) return
         this.emitter.emit({ type: 'order-update', order: message.payload.order })
         return
       }
@@ -467,6 +474,7 @@ class ClientService {
         return
       }
       case 'STATE_SYNC': {
+        if (message.payload.orders && !message.payload.orders.every(owned)) return
         if (message.payload.availability) this.setAvailability(message.payload.availability)
         if (message.payload.menu) this.emitter.emit({ type: 'menu', menu: message.payload.menu })
         if (message.payload.orders) this.emitter.emit({ type: 'orders', orders: message.payload.orders })

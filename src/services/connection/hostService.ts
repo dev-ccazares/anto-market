@@ -582,11 +582,13 @@ class HostService {
     connection: HostConnection,
     payload: MessagePayloads['ORDER_CREATE'],
   ): Promise<void> {
-    if (!this.config || !connection.clientId) return
+    if (!this.config || connection.closed || !connection.clientId ||
+        payload.storeId !== this.config.storeId || payload.clientId !== connection.clientId ||
+        payload.sessionId !== connection.sessionId) return
 
     const existing = await getOrder(payload.orderId)
     if (existing) {
-      if (existing.clientId !== connection.clientId) {
+      if (existing.storeId !== payload.storeId || existing.clientId !== payload.clientId || existing.source !== 'remote') {
         this.send(connection, 'ERROR', {
           code: 'duplicate_order',
           message: 'Ese identificador de pedido ya existe.',
@@ -620,6 +622,14 @@ class HostService {
       return
     }
 
+    if (connection.closed || !this.config.getAvailability().open) {
+      this.send(connection, 'ERROR', {
+        code: 'store_closed',
+        message: 'La tienda está cerrada. Tu pedido se reintentará al abrir.',
+        orderId: payload.orderId,
+      })
+      return
+    }
     // The store recalculates everything with its own menu.
     const priced = priceOrderLines(payload.items, this.config.getMenu())
     if (!priced.ok) {
@@ -634,7 +644,7 @@ class HostService {
       id: payload.orderId,
       storeId: this.config.storeId,
       clientId: connection.clientId,
-      customerName: payload.name || connection.name || 'Amiguito',
+      customerName: connection.name || 'Amiguito',
       table,
       items: payload.items,
       products: this.config.getMenu(),

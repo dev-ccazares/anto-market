@@ -65,6 +65,27 @@ export async function saveOrder(order: Order): Promise<void> {
   await db.orders.put(order)
 }
 
+/** A peer may update only its own remote orders, even when IDs collide in the shared database. */
+export async function saveCustomerOrder(
+  storeId: string, clientId: string, order: Order,
+): Promise<boolean> {
+  const owned = (item: Order) =>
+    item.storeId === storeId && item.clientId === clientId && item.source === 'remote'
+  if (!owned(order)) return false
+  return db.transaction('rw', db.orders, db.outbox, async () => {
+    const previous = await db.orders.get(order.id)
+    if (previous && !owned(previous)) return false
+    await db.orders.put(order)
+    if (order.status !== 'pending_confirmation') {
+      const pending = await db.outbox.get(order.id)
+      if (pending?.storeId === storeId && pending.clientId === clientId) {
+        await db.outbox.delete(order.id)
+      }
+    }
+    return true
+  })
+}
+
 export async function getOrder(orderId: string): Promise<Order | undefined> {
   return db.orders.get(orderId)
 }
@@ -183,16 +204,15 @@ export async function authenticateClient(input: AuthenticateInput): Promise<Auth
     return { ok: false, reason: 'unknown' }
   }
   const key = sessionKey(input.storeId, input.clientId)
-  const existing = await db.sessions.get(key)
-  if (existing && existing.token !== input.token) {
-    return { ok: false, reason: 'invalid_session' }
-  }
 
   const now = Date.now()
   const cleanName = input.name.trim().slice(0, 40) || 'Amiguito'
 
-  const session = await db.transaction('rw', db.sessions, db.clients, db.orders, async () => {
+  return db.transaction('rw', db.sessions, db.clients, db.orders, async (): Promise<AuthResult> => {
     const current = await db.sessions.get(key)
+    if (current && current.token !== input.token) {
+      return { ok: false, reason: 'invalid_session' }
+    }
     const sessions = await db.sessions.where('storeId').equals(input.storeId).toArray()
     const orders = await db.orders.where('storeId').equals(input.storeId).toArray()
 
@@ -252,10 +272,8 @@ export async function authenticateClient(input: AuthenticateInput): Promise<Auth
 
     await db.sessions.put(session)
     await db.clients.put(client)
-    return session
+    return { ok: true, session, resumed: Boolean(current) }
   })
-
-  return { ok: true, session, resumed: Boolean(existing) }
 }
 
 export async function touchSession(storeId: string, clientId: string): Promise<void> {

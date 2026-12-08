@@ -47,7 +47,7 @@ export function useCustomerConnection(): void {
           current.setStoreName(event.storeName)
           current.setAvailability(event.availability)
           current.setMenu(event.menu)
-          current.mergeServerOrders(event.orders)
+          const synced = current.mergeServerOrders(event.orders)
           const bindingNow = current.binding
           if (bindingNow) {
             const next = {
@@ -65,7 +65,9 @@ export function useCustomerConnection(): void {
               table: event.table,
             })
           }
-          void current.resendOutbox()
+          void synced.then(() => {
+            if (useCustomerStore.getState().binding?.storeId === storeId) return current.resendOutbox()
+          })
           if (lastOpen.current === null) {
             lastOpen.current = event.availability.open
             if (event.availability.open) {

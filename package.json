@@ -1,8 +1,13 @@
 {
   "name": "anto-market",
   "private": true,
-  "version": "1.0.26",
+  "version": "1.0.27",
   "type": "module",
+  "overrides": {
+    "workbox-build@7.4.1": {
+      "glob": "14.0.8"
+    }
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

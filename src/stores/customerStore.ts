@@ -20,6 +20,7 @@ import {
   markOutboxAttempt,
   removeFromOutbox,
   saveCart,
+  saveCustomerOrder,
   saveMenuCache,
   saveOrder,
 } from '../services/storage/repositories'
@@ -62,8 +63,8 @@ interface CustomerState {
   setAvailability: (availability: StoreAvailability) => void
   setStoreName: (name: string) => void
   setMenu: (menu: Product[]) => void
-  mergeServerOrders: (orders: Order[]) => void
-  applyOrder: (order: Order) => void
+  mergeServerOrders: (orders: Order[]) => Promise<void>
+  applyOrder: (order: Order) => Promise<void>
   applyOrderStatus: (orderId: string, status: OrderStatus) => void
   applyOrderCancelled: (orderId: string) => void
   addToCart: (productId: string, delta?: number) => void
@@ -216,48 +217,38 @@ export const useCustomerStore = create<CustomerState>((set, get) => ({
     const binding = get().binding
     if (binding) void saveMenuCache(binding.storeId, menu)
   },
-  mergeServerOrders: (serverOrders) => {
+  mergeServerOrders: async (serverOrders) => {
+    const { binding, identity } = get()
+    if (!binding) return
+    const results = await Promise.all(serverOrders.map(order => saveCustomerOrder(binding.storeId, identity.id, order)))
+    if (get().binding?.storeId !== binding.storeId) return
+    const accepted = serverOrders.filter((_, i) => results[i])
     const pending = get().orders.filter(
       (order) =>
         order.status === 'pending_confirmation' &&
-        !serverOrders.some((server) => server.id === order.id),
+        !accepted.some((server) => server.id === order.id),
     )
-    const merged = [...serverOrders, ...pending].sort((a, b) => b.createdAt - a.createdAt)
+    const merged = [...accepted, ...pending].sort((a, b) => b.createdAt - a.createdAt)
     set({ orders: merged })
-    void Promise.all(serverOrders.map((order) => saveOrder(order)))
+    const outboxCount = await getOutboxCount(binding.storeId, identity.id)
+    if (get().binding?.storeId === binding.storeId) set({ outboxCount })
   },
-  applyOrder: (order) => {
+  applyOrder: async (order) => {
+    const { binding, identity } = get()
+    if (!binding || !await saveCustomerOrder(binding.storeId, identity.id, order)) return
+    if (get().binding?.storeId !== binding.storeId) return
     const orders = [order, ...get().orders.filter((existing) => existing.id !== order.id)].sort(
       (a, b) => b.createdAt - a.createdAt,
     )
     set({ orders })
-    void saveOrder(order)
     if (order.status !== 'pending_confirmation') {
-      void removeFromOutbox(order.id).then(() => {
-        const binding = get().binding
-        if (!binding) return
-        void getOutboxCount(binding.storeId, get().identity.id).then((outboxCount) =>
-          set({ outboxCount }),
-        )
-      })
+      const outboxCount = await getOutboxCount(binding.storeId, identity.id)
+      if (get().binding?.storeId === binding.storeId) set({ outboxCount })
     }
   },
   applyOrderStatus: (orderId, status) => {
-    const orders = get().orders.map((order) =>
-      order.id === orderId ? { ...order, status, updatedAt: Date.now() } : order,
-    )
-    set({ orders })
-    const updated = orders.find((order) => order.id === orderId)
-    if (updated) void saveOrder(updated)
-    if (status !== 'pending_confirmation') {
-      void removeFromOutbox(orderId).then(() => {
-        const binding = get().binding
-        if (!binding) return
-        void getOutboxCount(binding.storeId, get().identity.id).then((outboxCount) =>
-          set({ outboxCount }),
-        )
-      })
-    }
+    const current = get().orders.find(order => order.id === orderId)
+    if (current) void get().applyOrder({ ...current, status, updatedAt: Date.now() })
   },
   applyOrderCancelled: (orderId) => {
     get().applyOrderStatus(orderId, 'cancelled')
