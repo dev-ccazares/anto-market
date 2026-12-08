@@ -1,6 +1,7 @@
 import { Heart, ShoppingBag, Store } from 'lucide-react'
 import { BrandMark, BrandTitle } from './Brand'
 import { InstallCard } from './InstallCard'
+import { HomeTutorial } from './HomeTutorial'
 import { useAppStore } from '../stores/appStore'
 import { speechService } from '../services/audio/speech'
 import { unlockAudio } from '../services/audio/sounds'
@@ -58,6 +59,7 @@ export function HomeScreen() {
       </div>
 
       <footer className="flex w-full shrink-0 flex-col items-center gap-1.5">
+        <HomeTutorial />
         <p className="flex items-center justify-center gap-1 text-center text-[clamp(0.65rem,2.2vw,0.9rem)] font-bold text-ink-soft">
           Hecho con amor para Anto <Heart size={14} className="text-rose" aria-hidden="true" />
         </p>
