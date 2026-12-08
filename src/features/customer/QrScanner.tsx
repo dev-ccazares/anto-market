@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Camera, Keyboard } from 'lucide-react'
+import { Keyboard, X } from 'lucide-react'
 import { Button } from '../../components/Button'
 import { Modal } from '../../components/Modal'
 import { parseStoreCodeInput } from '../../utils/ids'
@@ -155,7 +155,7 @@ export function QrScanner({ open, onClose, onResult }: QrScannerProps) {
           <Button variant="soft" block onClick={onClose} icon={<Keyboard size={20} />}>
             Escribir el código
           </Button>
-          <Button variant="ghost" block onClick={onClose} icon={<Camera size={20} />}>
+          <Button variant="ghost" block onClick={onClose} icon={<X size={20} />}>
             Cancelar
           </Button>
         </div>

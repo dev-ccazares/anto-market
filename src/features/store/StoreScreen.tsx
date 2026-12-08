@@ -30,7 +30,7 @@ import { CheckoutModal } from './CheckoutModal'
 import { ManualOrderModal } from './ManualOrderModal'
 import { RemoteBar } from './RemoteBar'
 import { StoreHeader } from './StoreHeader'
-import { StoreProfile } from '../profile/StoreProfile'
+import { StoreProfile, type ProfileTab } from '../profile/StoreProfile'
 import { useHostConnection } from '../../hooks/useHostConnection'
 import { useWakeLock } from '../../hooks/useWakeLock'
 import { useCatalogStore } from '../../stores/catalogStore'
@@ -92,6 +92,7 @@ export function StoreScreen() {
   const [cart, setCart] = useState<Record<string, number>>({})
   const [mode, setMode] = useState<'surprise' | 'manual'>('surprise')
   const [profileOpen, setProfileOpen] = useState(false)
+  const [profileTab, setProfileTab] = useState<ProfileTab | undefined>(undefined)
   const [manualOpen, setManualOpen] = useState(false)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [cancelOpen, setCancelOpen] = useState(false)
@@ -236,6 +237,11 @@ export function StoreScreen() {
     })
   }
 
+  function openProfile(tab?: ProfileTab) {
+    setProfileTab(tab)
+    setProfileOpen(true)
+  }
+
   function handleCheckout() {
     if (!currentOrder) {
       setMessage('Primero elige un cliente.')
@@ -295,14 +301,14 @@ export function StoreScreen() {
 
   return (
     <div className="min-h-svh pb-6">
-      <StoreHeader onOpenProfile={() => setProfileOpen(true)} />
+      <StoreHeader onOpenProfile={() => openProfile()} />
 
       <main className="mx-auto max-w-7xl px-3 pt-3 sm:px-5">
         <RemoteBar
           queueCount={queue.length}
           salesCount={summary.count}
           earned={summary.total}
-          onOpenProfile={() => setProfileOpen(true)}
+          onOpenProfile={() => openProfile('share')}
         />
 
         {!storeOpen && (
@@ -347,6 +353,7 @@ export function StoreScreen() {
                     block
                     className="mt-2"
                     onClick={() => setCancelOpen(true)}
+                    icon={<Trash2 size={18} />}
                   >
                     Cancelar pedido
                   </Button>
@@ -518,7 +525,13 @@ export function StoreScreen() {
           El cliente tendrá que pedir de nuevo. Esta acción no se puede deshacer.
         </p>
         <div className="mt-4 grid gap-2">
-          <Button variant="danger" size="lg" block onClick={() => void handleCancel()}>
+          <Button
+            variant="danger"
+            size="lg"
+            block
+            onClick={() => void handleCancel()}
+            icon={<Trash2 size={22} />}
+          >
             Sí, cancelar pedido
           </Button>
           <Button variant="soft" block onClick={() => setCancelOpen(false)}>
@@ -526,7 +539,11 @@ export function StoreScreen() {
           </Button>
         </div>
       </Modal>
-      <StoreProfile open={profileOpen} onClose={() => setProfileOpen(false)} />
+      <StoreProfile
+        open={profileOpen}
+        onClose={() => setProfileOpen(false)}
+        initialTab={profileTab}
+      />
 
       {celebrating && (
         <div className="pointer-events-none fixed inset-0 z-40 grid place-items-center bg-[#56364e]/35 p-4">

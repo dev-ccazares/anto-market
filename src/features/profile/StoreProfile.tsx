@@ -31,6 +31,8 @@ import { cn } from '../../utils/cn'
 
 type ProfileTab = 'shop' | 'share' | 'clients' | 'sales' | 'products'
 
+export type { ProfileTab }
+
 const tabs: Array<{ id: ProfileTab; label: string; icon: typeof Settings }> = [
   { id: 'shop', label: 'Tienda', icon: Settings },
   { id: 'share', label: 'Compartir', icon: QrCode },
@@ -39,7 +41,14 @@ const tabs: Array<{ id: ProfileTab; label: string; icon: typeof Settings }> = [
   { id: 'products', label: 'Productos', icon: CakeSlice },
 ]
 
-export function StoreProfile({ open, onClose }: { open: boolean; onClose: () => void }) {
+interface StoreProfileProps {
+  open: boolean
+  onClose: () => void
+  /** Tab to show when the modal opens. Omit to keep the last visited tab. */
+  initialTab?: ProfileTab
+}
+
+export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
   const identity = useStoreStore((state) => state.identity)
   const openStore = useStoreStore((state) => state.open)
   const availability = useStoreStore((state) => state.availability)
@@ -95,6 +104,13 @@ export function StoreProfile({ open, onClose }: { open: boolean; onClose: () => 
       void loadKnownClients()
     }
   }, [open, identity.name, loadKnownClients, resetUpdateCheck])
+
+  useEffect(() => {
+    if (open && initialTab) {
+      // oxlint-disable-next-line react/set-state-in-effect
+      setTab(initialTab)
+    }
+  }, [open, initialTab])
 
   useEffect(() => {
     if (open && tab === 'sales') void refreshSales()
@@ -254,6 +270,7 @@ export function StoreProfile({ open, onClose }: { open: boolean; onClose: () => 
                 size="sm"
                 className="mt-3"
                 onClick={() => setConfirmRefresh(true)}
+                icon={<RefreshCw size={16} />}
               >
                 Refrescar ID de tienda
               </Button>
@@ -273,6 +290,7 @@ export function StoreProfile({ open, onClose }: { open: boolean; onClose: () => 
                       setConfirmRefresh(false)
                       setNotice(`Nuevo código: ${next.id}`)
                     }}
+                    icon={<RefreshCw size={16} />}
                   >
                     Sí, cambiar el código
                   </Button>

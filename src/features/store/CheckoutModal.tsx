@@ -47,6 +47,16 @@ export function CheckoutModal({ open, order, onClose, onFinish }: CheckoutModalP
         <div className="mt-4 rounded-2xl bg-cream px-4 py-3">
           <p className="text-sm font-black text-ink-soft">Dinero recibido</p>
           <p className="text-3xl font-black text-ink">{formatMoney(received)}</p>
+          <p
+            className={`mt-1 min-h-5 text-sm font-black ${
+              canFinish ? 'text-[#236d48]' : 'text-[#8a2f2f]'
+            }`}
+            aria-live="polite"
+          >
+            {canFinish
+              ? `Cambio: ${formatMoney(change)}`
+              : `Faltan ${formatMoney(Math.max(0, due - received))}`}
+          </p>
         </div>
 
         <div className="mt-3 flex flex-wrap justify-center gap-2">
@@ -62,21 +72,6 @@ export function CheckoutModal({ open, order, onClose, onFinish }: CheckoutModalP
             </Button>
           ))}
         </div>
-
-        <p
-          className={`mt-4 flex min-h-12 items-center justify-center gap-1.5 rounded-2xl px-3 py-2 text-xl font-black ${
-            canFinish ? 'bg-mint text-[#236d48]' : 'bg-[#ffe1e1] text-[#8a2f2f]'
-          }`}
-          aria-live="polite"
-        >
-          {canFinish ? (
-            <>
-              <CheckCircle2 size={22} aria-hidden="true" /> Cambio: {formatMoney(change)}
-            </>
-          ) : (
-            `Faltan ${formatMoney(Math.max(0, due - received))}`
-          )}
-        </p>
 
         <div className="mt-4 space-y-2">
           <Button

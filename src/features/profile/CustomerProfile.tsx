@@ -146,6 +146,7 @@ export function CustomerProfile({ open, onClose }: { open: boolean; onClose: () 
                     switchStore()
                     onClose()
                   }}
+                  icon={<LogOut size={16} />}
                 >
                   Sí, cambiar
                 </Button>

@@ -150,7 +150,13 @@ export function CustomerScreen() {
         {connectionStatus === 'rejected' && (
           <div className="mt-3 rounded-3xl border-2 border-white bg-[#ffe1e1] px-4 py-3 text-center text-sm font-black text-[#8a2f2f]">
             <p>No pudimos reconocer tu sesión en esta tienda.</p>
-            <Button variant="danger" size="sm" className="mt-2" onClick={switchStore}>
+            <Button
+              variant="danger"
+              size="sm"
+              className="mt-2"
+              onClick={switchStore}
+              icon={<RefreshCw size={16} />}
+            >
               Vincular de nuevo
             </Button>
           </div>
