@@ -11,8 +11,9 @@ let bootstrapped = false
 
 /**
  * Loads the database, seeds the menu and restores permanent identities before
- * the first screen is shown. A `?store=` link connects the customer
- * automatically with their previous name; the store assigns the table.
+ * the first screen is shown. A `?store=` link reconnects a device already bound
+ * to that store; otherwise it opens the join form with the code filled so the
+ * customer writes their name. The store assigns the table.
  */
 export function useBootstrap(): boolean {
   const [ready, setReady] = useState(bootstrapped)
@@ -34,13 +35,16 @@ export function useBootstrap(): boolean {
         if (code) {
           const previous = getClientBinding()
           useAppStore.getState().setScreen('customer')
-          if (!previous || previous.storeId !== code) {
-            await useCustomerStore.getState().joinStore({
-              storeId: code,
-              name: previous?.name ?? 'Amiguito',
-            })
+          if (previous && previous.storeId === code) {
+            // This device already knows this store: reconnect with its name.
+            clearStoreParam()
+          } else if (previous) {
+            // A link to another store: drop the old binding so the join form
+            // can ask for the name. Its cart and orders stay in IndexedDB.
+            useCustomerStore.getState().switchStore()
           }
-          clearStoreParam()
+          // Without a previous binding the `?store=` code is kept so the join
+          // form can fill it and ask for the name instead of joining silently.
         }
       } catch (error) {
         console.error('[anto-market] initialization failed', error)

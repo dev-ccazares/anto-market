@@ -106,6 +106,9 @@ src/
     active order or outbox item exists; wait and apply as soon as the last order
     is delivered or cancelled. Bump `version` in `package.json` when releasing.
 13. Wake Lock is held only while the store is open and visible.
+14. A `?store=` share link fills the store code and asks for the customer’s name
+    before joining. Only a device already bound to that same store reconnects
+    automatically with its saved name.
 
 ## Persistence rules
 

@@ -1,21 +1,28 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, Bell, Camera, Link2, QrCode } from 'lucide-react'
 import { BrandMark, BrandTitle } from '../../components/Brand'
 import { Button } from '../../components/Button'
 import { QrScanner } from './QrScanner'
 import { useAppStore } from '../../stores/appStore'
 import { useCustomerStore } from '../../stores/customerStore'
-import { normalizeStoreCode, parseStoreCodeInput } from '../../utils/ids'
+import { normalizeStoreCode, parseStoreCodeInput, readStoreParam } from '../../utils/ids'
 
 export function JoinStore() {
   const joinStore = useCustomerStore((state) => state.joinStore)
   const setScreen = useAppStore((state) => state.setScreen)
 
-  const [code, setCode] = useState('')
+  // The shared link already fills the store code; the child only writes a name.
+  const [linkedCode] = useState(() => readStoreParam())
+  const [code, setCode] = useState(linkedCode ?? '')
   const [name, setName] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [scannerOpen, setScannerOpen] = useState(false)
+  const nameRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (linkedCode) nameRef.current?.focus()
+  }, [linkedCode])
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -24,12 +31,18 @@ export function JoinStore() {
       setError('Escribe los 6 caracteres del código de la tienda.')
       return
     }
+    const trimmedName = name.trim()
+    if (linkedCode && !trimmedName) {
+      setError('Escribe tu nombre para que la chef Anto sepa quién eres.')
+      nameRef.current?.focus()
+      return
+    }
     setBusy(true)
     setError(null)
     try {
       await joinStore({
         storeId,
-        name: name.trim() || 'Amiguito',
+        name: trimmedName || 'Amiguito',
       })
     } catch {
       setError('No pudimos guardar la vinculación. Inténtalo otra vez.')
@@ -49,9 +62,13 @@ export function JoinStore() {
         onSubmit={(event) => void submit(event)}
         className="mt-5 w-full rounded-[2rem] border-4 border-white bg-white/85 p-4 shadow-[0_8px_0_#eed8d0] sm:p-6"
       >
-        <h2 className="text-center text-2xl font-black text-berry">Conecta con la tienda</h2>
+        <h2 className="text-center text-2xl font-black text-berry">
+          {linkedCode ? '¡Hola! ¿Cómo te llamas?' : 'Conecta con la tienda'}
+        </h2>
         <p className="mt-1 text-center text-sm font-bold text-ink-soft">
-          Pídele a la chef Anto el código de 6 caracteres o escanea su QR.
+          {linkedCode
+            ? 'Ya encontramos la tienda. Escribe tu nombre para que la chef Anto sepa quién eres.'
+            : 'Pídele a la chef Anto el código de 6 caracteres o escanea su QR.'}
         </p>
 
         <label htmlFor="join-code" className="mt-4 block text-sm font-black text-ink-soft">
@@ -96,9 +113,10 @@ export function JoinStore() {
           </label>
           <input
             id="join-name"
+            ref={nameRef}
             value={name}
             onChange={(event) => setName(event.target.value.slice(0, 40))}
-            placeholder="Amiguito"
+            placeholder={linkedCode ? 'Escribe tu nombre' : 'Amiguito'}
             autoComplete="given-name"
             className="mt-1 min-h-14 w-full rounded-2xl border-2 border-blush-deep bg-cream px-3 py-2 text-lg font-extrabold outline-none placeholder:text-ink-soft/50 focus:border-[#8c54bd]"
           />
@@ -146,7 +164,9 @@ export function JoinStore() {
 
         <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs font-bold text-ink-soft">
           <Link2 size={14} />
-          También puedes abrir el enlace de la tienda y conectarte automáticamente.
+          {linkedCode
+            ? 'El enlace de la tienda ya llenó el código.'
+            : 'También puedes abrir el enlace de la tienda: el código se llena solo.'}
         </p>
       </form>
 
