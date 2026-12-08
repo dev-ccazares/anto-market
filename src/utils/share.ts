@@ -25,22 +25,16 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
-export async function shareStoreLink(
-  storeId: string,
-  storeName: string,
-): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
+export async function shareStoreLink(storeId: string): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
   const url = storeUrl(storeId)
-  const data: ShareData = {
-    title: `${storeName} · Anto Market`,
-    text: `¡Juega conmigo en ${storeName}! Mi código es ${storeId}`,
-    url,
-  }
   if (typeof navigator.share === 'function') {
     try {
-      await navigator.share(data)
+      // Share a single link item, including for the native sheet's Copy action.
+      await navigator.share({ url })
       return 'shared'
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled'
+      return 'failed'
     }
   }
   return (await copyText(url)) ? 'copied' : 'failed'

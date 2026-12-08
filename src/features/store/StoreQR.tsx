@@ -43,10 +43,10 @@ export function StoreQR({ storeId, storeName }: StoreQRProps) {
   }
 
   const share = async () => {
-    const result = await shareStoreLink(storeId, storeName)
+    const result = await shareStoreLink(storeId)
     if (result === 'shared') setNotice('¡Enlace compartido!')
     if (result === 'copied') setNotice('Enlace copiado para compartir.')
-    if (result === 'failed') setNotice('No se pudo compartir. Escribe el código.')
+    if (result === 'failed') setNotice('No se pudo compartir. Prueba con «Copiar enlace».')
   }
 
   return (
