@@ -91,10 +91,15 @@ src/
 10. Speech uses the device’s Spanish voice via `SpeechSynthesis`; never select a
     voice manually, never fall back to robotic audio, never overlap utterances.
     Safari/iOS needs a silent primer spoken inside the first user gesture; keep
-    that priming and the interrupt/watchdog handling in `speech.ts`.
-11. PWA updates are prompted. Never force a reload while an active order or
+    that priming and the interrupt/watchdog handling in `speech.ts`. Messages
+    that arrive before the first gesture must be retained and spoken when it
+    happens (QR/customer flow), never silently dropped.
+11. The store names customers as “Mesa 2 Papi” (or “Mesa 4” without a name) and
+    reads a newly promoted order out loud automatically. “Escuchar” only
+    replays it; do not require it for the first reading.
+12. PWA updates are prompted. Never force a reload while an active order or
     outbox item exists.
-12. Wake Lock is held only while the store is open and visible.
+13. Wake Lock is held only while the store is open and visible.
 
 ## Persistence rules
 

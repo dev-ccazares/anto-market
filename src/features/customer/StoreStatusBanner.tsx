@@ -19,30 +19,29 @@ export function StoreStatusBanner({
 
   if (open) {
     return (
-      <section className="rounded-[2rem] border-4 border-white bg-gradient-to-r from-[#d9f4e7] to-[#bcebc9] px-4 py-4 text-center shadow-[0_6px_0_#86c99b] sm:px-6">
-        <div className="mx-auto mb-1 grid size-12 place-items-center rounded-full bg-white/80 text-[#236d48]">
-          <Sun size={28} strokeWidth={2.6} />
-        </div>
-        <h2 className="text-xl font-black text-[#236d48] sm:text-2xl">
-          ¡Bienvenido a Anto Market!
-        </h2>
-        <p className="font-extrabold text-[#4b7c62]">Estamos listos para atenderte.</p>
-        <ConnectionBadge tone="online" label="Tienda abierta" className="mt-2" />
+      <section className="flex items-center justify-center gap-2 rounded-2xl border-2 border-white bg-gradient-to-r from-[#d9f4e7] to-[#bcebc9] px-3 py-2 text-center shadow-[0_4px_0_#86c99b] sm:px-4">
+        <Sun size={18} className="shrink-0 text-[#236d48]" strokeWidth={2.6} />
+        <p className="text-sm font-black leading-tight text-[#236d48] sm:text-base">
+          ¡Bienvenido a Anto Market!{' '}
+          <span className="font-extrabold text-[#4b7c62]">Estamos listos para atenderte.</span>
+        </p>
       </section>
     )
   }
 
   return (
-    <section className="rounded-[2rem] border-4 border-white bg-gradient-to-r from-[#eae1ff] to-[#ffe1ee] px-4 py-4 text-center shadow-[0_6px_0_#d6c8f2] sm:px-6">
-      <div className="mx-auto mb-1 grid size-12 place-items-center rounded-full bg-white/80 text-[#5b3f8a]">
-        <Store size={28} strokeWidth={2.6} />
+    <section className="rounded-2xl border-2 border-white bg-gradient-to-r from-[#eae1ff] to-[#ffe1ee] px-3 py-3 text-center shadow-[0_4px_0_#d6c8f2] sm:px-4">
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <span className="grid size-9 place-items-center rounded-full bg-white/80 text-[#5b3f8a]">
+          <Store size={20} strokeWidth={2.6} />
+        </span>
+        <h2 className="text-base font-black text-[#5b3f8a] sm:text-lg">¡Volveremos pronto!</h2>
       </div>
-      <h2 className="text-xl font-black text-[#5b3f8a] sm:text-2xl">¡Volveremos pronto!</h2>
-      <p className="font-extrabold text-[#6d568c]">Nuestra chef está descansando.</p>
-      <p className="mx-auto mt-1 max-w-md text-sm font-bold text-[#6d568c]/80">
+      <p className="mt-1 text-sm font-extrabold text-[#6d568c]">Nuestra chef está descansando.</p>
+      <p className="mx-auto mt-1 max-w-md text-xs font-bold text-[#6d568c]/80">
         Puedes mirar el menú y guardar tu carrito. Intentaremos reconectar automáticamente.
       </p>
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
         <ConnectionBadge
           tone={connecting ? 'connecting' : connectionStatus === 'offline' ? 'offline' : 'closed'}
           label={

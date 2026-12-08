@@ -9,9 +9,16 @@ export function useAudioUnlock(): void {
       speechService.unlock()
       unlockAudio()
     }
-    // Older iOS versions only treat touchend/click as an audio activation.
-    // unlock() is idempotent, so whichever event arrives first primes speech.
-    const events: (keyof WindowEventMap)[] = ['pointerdown', 'touchend', 'click', 'keydown']
+    // Older iOS versions only treat touchstart/touchend/click as an audio
+    // activation. unlock() is idempotent, so whichever event arrives first
+    // primes speech and resumes WebAudio.
+    const events: (keyof WindowEventMap)[] = [
+      'pointerdown',
+      'touchstart',
+      'touchend',
+      'click',
+      'keydown',
+    ]
     for (const event of events) {
       window.addEventListener(event, unlock, { once: true, passive: true })
     }

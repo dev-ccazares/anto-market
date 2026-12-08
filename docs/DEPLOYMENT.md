@@ -119,7 +119,11 @@ automated test suite.
 - [ ] Customer tab joins with the 6-character code and receives a table
       automatically (no table field to type).
 - [ ] A second customer gets a different table.
+- [ ] When a customer joins, the store says “Mesa 2 Papi” (or just “Mesa 4”
+      without a name).
 - [ ] Customer sends an order; store receives it once with the correct total.
+- [ ] When the order starts being prepared, the store reads what was ordered
+      automatically, without pressing “Escuchar”.
 - [ ] While that order is open, “Enviar mi pedido” stays disabled and a second
       order is not created.
 - [ ] After delivery/cancel, the same table can order again.
@@ -154,6 +158,9 @@ automated test suite.
 
 - [ ] Speech unlocks after the first tap and uses a Spanish voice (the silent
       primer must run on that first gesture).
+- [ ] Opening a `?store=CODE` QR link as a customer and tapping once speaks the
+      welcome (the pre-gesture message must not be lost).
+- [ ] Home fits the screen without scrolling in portrait and landscape.
 - [ ] Camera QR scanning works over HTTPS.
 - [ ] Add to Home Screen uses the Apple touch icon.
 - [ ] Returning from background reconnects or resyncs.

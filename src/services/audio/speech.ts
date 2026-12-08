@@ -22,6 +22,12 @@ class SpeechService {
   private watchdog: ReturnType<typeof setTimeout> | null = null
   private primerTimer: ReturnType<typeof setTimeout> | null = null
   private priming = false
+  /**
+   * A message that arrived before the first user gesture. iOS silently drops
+   * speech that was not unlocked, so we keep the newest message and speak it
+   * inside the gesture that unlocks the engine (typical QR/customer flow).
+   */
+  private pending: string | null = null
 
   constructor() {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
@@ -64,11 +70,24 @@ class SpeechService {
     } catch {
       // Ignore engines without getVoices.
     }
+
+    const pending = this.pending
+    this.pending = null
+    if (pending) {
+      // Speak the queued message synchronously inside the gesture. This both
+      // unlocks Safari and delivers the welcome/order that arrived before the
+      // customer touched the screen (for example after opening a QR link).
+      this.queue = [pending]
+      this.processQueue()
+      return
+    }
+
     try {
       // A silent utterance inside the gesture unlocks Safari speech. Without
       // it, the first automatic message (a remote order, a welcome) is
-      // silently ignored on iPhone/iPad.
-      const primer = new SpeechSynthesisUtterance(' ')
+      // silently ignored on iPhone/iPad. A real word is used because some
+      // engines ignore a whitespace-only utterance.
+      const primer = new SpeechSynthesisUtterance('Hola')
       primer.volume = 0
       primer.rate = 1
       primer.lang = 'es'
@@ -95,8 +114,13 @@ class SpeechService {
   speak(text: string, options: { interrupt?: boolean } = {}): void {
     if (!this.enabled || !text.trim()) return
     if (!this.isSupported()) return
-    if (!this.unlocked) return
     const clean = text.trim().slice(0, 400)
+    if (!this.unlocked) {
+      // Keep only the newest message: it is what the customer hears on the
+      // first tap after landing on the app from a QR/link.
+      this.pending = clean
+      return
+    }
     if (options.interrupt) {
       this.queue = []
       // Never cancel the silent primer: Safari uses it to unlock the engine.
@@ -108,6 +132,7 @@ class SpeechService {
   }
 
   cancel(): void {
+    this.pending = null
     this.queue = []
     this.clearProcessTimer()
     this.cancelCurrent()

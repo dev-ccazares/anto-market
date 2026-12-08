@@ -176,14 +176,22 @@ persisted.
   an external TTS service.
 - Safari/iOS only allows the first `speak()` inside a user gesture. `unlock()`
   therefore speaks a silent priming utterance (volume 0) on the first
-  pointer/key gesture, calls `getVoices()` to start voice loading, and resumes
-  the engine on `visibilitychange`/`pageshow`.
+  pointer/touch/click/key gesture, calls `getVoices()` to start voice loading,
+  and resumes the engine on `visibilitychange`/`pageshow`.
+- Messages that arrive before the first gesture (for example the welcome after
+  opening a `?store=CODE` QR link) are not dropped: the newest one is kept and
+  spoken synchronously inside the gesture that unlocks the engine. This is what
+  makes the customer screen audible on iPhone/iPad.
 - Interrupting a message waits one tick after `cancel()` before speaking the
   replacement (Safari drops an immediate replacement), and a per-utterance
   watchdog recovers the queue if the engine never fires `onend`.
 - `sounds.ts` synthesizes bell, success and pop tones with WebAudio; the audio
-  context is unlocked on the first gesture.
+  context is unlocked on the first gesture and resumed before each tone.
 - Sound can be muted from the header; the choice persists.
+- The store announces customers and orders out loud: a new customer is named as
+  `Mesa 2 Papi` (or `Mesa 4` when no name was typed), and as soon as an order
+  becomes the one being prepared it is read automatically
+  (`Mesa 2 Papi quiere 2 cupcakes y 1 jugo`). “Escuchar” remains a manual replay.
 
 ## Wake Lock
 
@@ -216,7 +224,9 @@ Executed with `npm test` (Vitest, Node, fake-indexeddb):
 - Automatic table assignment, table reuse and open-order table conflicts.
 - One-order-per-table lookup (own order, same table, retry exclusion, local
   orders ignored).
-- Safari speech priming, queuing, interrupt delay and watchdog recovery.
+- Safari speech priming, pre-gesture message retention, queuing, interrupt delay
+  and watchdog recovery.
+- Customer labels: `Mesa 2 Papi` with a name, `Mesa 4` without one.
 
 **Not executed automatically** (requires physical devices / real WebRTC):
 

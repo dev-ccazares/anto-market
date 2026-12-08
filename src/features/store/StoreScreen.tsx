@@ -23,6 +23,7 @@ import { orderMatchesItems, orderTotalFromCart } from '../../services/orders/ord
 import type { Order } from '../../types/orders'
 import type { OrderLine } from '../../types/catalog'
 import { formatMoney } from '../../utils/format'
+import { customerLabel } from '../../utils/labels'
 
 const animals = ['🐻', '🐰', '🐱', '🐶', '🦊', '🐼']
 
@@ -31,6 +32,24 @@ function faceFor(order: Order): string {
   if (order.source === 'manual') return '👩‍👧'
   const index = order.id.charCodeAt(0) % animals.length
   return animals[index] ?? '🐻'
+}
+
+/**
+ * Reads the order out loud by itself. Remote orders are introduced with the
+ * table and the customer name ("Mesa 2 Papi quiere…"); local orders keep the
+ * original playful phrasing.
+ */
+function speakOrder(order: Order): void {
+  if (!useAppStore.getState().soundEnabled) return
+  const parts = order.pricedItems.map((item) => {
+    const name = item.quantity === 1 ? item.name : item.plural
+    return `${item.quantity} ${name}`
+  })
+  const label = customerLabel(order)
+  const phrase = order.table
+    ? `${label} quiere ${parts.join(' y ')}, por favor.`
+    : `Hola Anto, quisiera ${parts.join(' y ')}, por favor.`
+  speechService.speak(phrase, { interrupt: true })
 }
 
 export function StoreScreen() {
@@ -58,6 +77,7 @@ export function StoreScreen() {
   const creating = useRef(false)
   const autoNextBusy = useRef(false)
   const welcomed = useRef(false)
+  const lastSpokenOrder = useRef<string | null>(null)
   const celebrationTimer = useRef<number | null>(null)
 
   useHostConnection(true)
@@ -77,6 +97,19 @@ export function StoreScreen() {
     setMessage('')
     setCheckoutOpen(false)
   }, [currentOrder?.id])
+
+  useEffect(() => {
+    // As soon as an order becomes the one being prepared, read it out loud.
+    // This covers surprise, manual and remote orders without pressing
+    // "Escuchar"; the button remains as a manual replay.
+    if (!currentOrder) {
+      lastSpokenOrder.current = null
+      return
+    }
+    if (lastSpokenOrder.current === currentOrder.id) return
+    lastSpokenOrder.current = currentOrder.id
+    speakOrder(currentOrder)
+  }, [currentOrder])
 
   useEffect(() => {
     return () => {
@@ -131,21 +164,11 @@ export function StoreScreen() {
       const order = await createLocalOrder(items, 'surprise')
       if (order) {
         setMode('surprise')
-        speakOrder(order)
         setMessage('¡Llegó un cliente sorpresa!')
       }
     } finally {
       creating.current = false
     }
-  }
-
-  function speakOrder(order: Order) {
-    if (!useAppStore.getState().soundEnabled) return
-    const parts = order.pricedItems.map((item) => {
-      const name = item.quantity === 1 ? item.name : item.plural
-      return `${item.quantity} ${name}`
-    })
-    speechService.speak(`Hola Anto, quisiera ${parts.join(' y ')}, por favor.`, { interrupt: true })
   }
 
   async function handleManualSend(items: OrderLine[]) {
@@ -158,7 +181,6 @@ export function StoreScreen() {
     if (order) {
       setManualOpen(false)
       setMode('manual')
-      speakOrder(order)
       setMessage('Pedido elegido. ¡A cocinar!')
     } else {
       setMessage('No pudimos crear el pedido.')
@@ -260,9 +282,7 @@ export function StoreScreen() {
               setMessage('Primero termina el pedido actual.')
               return
             }
-            void nextRemote().then((order) => {
-              if (order) speakOrder(order)
-            })
+            void nextRemote()
           }}
           onOpenProfile={() => setProfileOpen(true)}
           nextDisabled={Boolean(currentOrder)}

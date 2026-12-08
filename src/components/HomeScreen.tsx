@@ -15,44 +15,56 @@ export function HomeScreen() {
   }
 
   return (
-    <main className="safe-top safe-bottom flex min-h-svh flex-col items-center justify-center px-4 py-8">
-      <div className="animate-float">
-        <BrandMark size="lg" />
-      </div>
-      <div className="mt-4">
+    <main className="safe-top safe-bottom flex h-svh max-h-svh w-full flex-col items-center justify-center gap-2 overflow-hidden px-3 sm:gap-3 sm:px-4">
+      <header className="flex shrink-0 flex-col items-center gap-1">
+        <div className="animate-float">
+          <BrandMark size="md" className="size-14 sm:size-20" />
+        </div>
         <BrandTitle />
-      </div>
+      </header>
 
-      <div className="mt-8 grid w-full max-w-4xl gap-4 sm:grid-cols-2 sm:gap-6">
+      <div className="grid min-h-0 w-full max-w-4xl flex-1 grid-cols-2 gap-2.5 sm:max-h-[26rem] sm:gap-5">
         <button
           type="button"
           onClick={() => enter('store')}
-          className="group flex min-h-60 flex-col items-center justify-center gap-3 rounded-[2rem] border-4 border-white bg-gradient-to-b from-[#ffe1ee] to-[#ffd0e5] px-6 py-8 text-center shadow-[0_8px_0_#e4b9cf] transition-transform active:translate-y-1.5 active:shadow-none"
+          className="group flex h-full min-h-0 flex-col items-center justify-center gap-1.5 rounded-[1.75rem] border-4 border-white bg-gradient-to-b from-[#ffe1ee] to-[#ffd0e5] px-2 py-2 text-center shadow-[0_6px_0_#e4b9cf] transition-transform active:translate-y-1.5 active:shadow-none sm:gap-3 sm:rounded-[2rem] sm:px-6 sm:py-6"
         >
-          <span className="grid size-28 place-items-center rounded-full bg-white/80 text-berry shadow-[0_5px_0_#f3b6d1] transition-transform group-hover:scale-105">
-            <Store size={64} strokeWidth={2.2} aria-hidden="true" />
+          <span className="grid aspect-square w-[34%] min-w-12 max-w-24 place-items-center rounded-full bg-white/80 text-berry shadow-[0_4px_0_#f3b6d1] transition-transform group-hover:scale-105 sm:shadow-[0_5px_0_#f3b6d1]">
+            <Store className="h-[55%] w-[55%]" strokeWidth={2.2} aria-hidden="true" />
           </span>
-          <span className="text-4xl font-black text-berry">Tienda</span>
-          <span className="text-lg font-extrabold text-ink-soft">¡Bienvenida, chef Anto!</span>
+          <span className="text-[clamp(1.35rem,5.5vw,2.5rem)] font-black leading-none text-berry">
+            Tienda
+          </span>
+          <span className="text-[clamp(0.65rem,2.4vw,1.125rem)] font-extrabold leading-tight text-ink-soft">
+            ¡Bienvenida, chef Anto!
+          </span>
         </button>
 
         <button
           type="button"
           onClick={() => enter('customer')}
-          className="group flex min-h-60 flex-col items-center justify-center gap-3 rounded-[2rem] border-4 border-white bg-gradient-to-b from-[#d9f4e7] to-[#bcebc9] px-6 py-8 text-center shadow-[0_8px_0_#86c99b] transition-transform active:translate-y-1.5 active:shadow-none"
+          className="group flex h-full min-h-0 flex-col items-center justify-center gap-1.5 rounded-[1.75rem] border-4 border-white bg-gradient-to-b from-[#d9f4e7] to-[#bcebc9] px-2 py-2 text-center shadow-[0_6px_0_#86c99b] transition-transform active:translate-y-1.5 active:shadow-none sm:gap-3 sm:rounded-[2rem] sm:px-6 sm:py-6"
         >
-          <span className="grid size-28 place-items-center rounded-full bg-white/80 text-[#236d48] shadow-[0_5px_0_#9bd8ae] transition-transform group-hover:scale-105">
-            <ShoppingBag size={64} strokeWidth={2.2} aria-hidden="true" />
+          <span className="grid aspect-square w-[34%] min-w-12 max-w-24 place-items-center rounded-full bg-white/80 text-[#236d48] shadow-[0_4px_0_#9bd8ae] transition-transform group-hover:scale-105 sm:shadow-[0_5px_0_#9bd8ae]">
+            <ShoppingBag className="h-[55%] w-[55%]" strokeWidth={2.2} aria-hidden="true" />
           </span>
-          <span className="text-4xl font-black text-[#236d48]">Cliente</span>
-          <span className="text-lg font-extrabold text-[#4b7c62]">¡Elige tus delicias favoritas!</span>
+          <span className="text-[clamp(1.35rem,5.5vw,2.5rem)] font-black leading-none text-[#236d48]">
+            Cliente
+          </span>
+          <span className="text-[clamp(0.65rem,2.4vw,1.125rem)] font-extrabold leading-tight text-[#4b7c62]">
+            ¡Elige tus delicias favoritas!
+          </span>
         </button>
       </div>
 
-      <p className="mt-8 text-center text-sm font-bold text-ink-soft">
-        Hecho con amor para Anto 💗
-      </p>
-      <InstallCard />
+      <footer className="flex w-full shrink-0 flex-col items-center gap-1.5">
+        <p className="text-center text-[clamp(0.65rem,2.2vw,0.9rem)] font-bold text-ink-soft">
+          Hecho con amor para Anto 💗
+        </p>
+        <div className="w-full [@media(max-height:600px)]:hidden">
+          <InstallCard />
+        </div>
+      </footer>
     </main>
   )
 }

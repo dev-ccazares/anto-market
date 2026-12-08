@@ -62,12 +62,23 @@ describe('speech service', () => {
     expect(synth.speak).not.toHaveBeenCalled()
   })
 
+  it('speaks the message that arrived before the gesture inside unlock', () => {
+    speechService.speak('¡Bienvenido a Anto Market!')
+    expect(synth.speak).not.toHaveBeenCalled()
+
+    speechService.unlock()
+    expect(synth.resume).toHaveBeenCalled()
+    expect(synth.spoken).toHaveLength(1)
+    expect(synth.spoken[0]?.text).toBe('¡Bienvenido a Anto Market!')
+    expect(synth.spoken[0]?.lang).toBe('es')
+  })
+
   it('primes Safari with a silent utterance inside unlock', () => {
     speechService.unlock()
     expect(synth.resume).toHaveBeenCalled()
     expect(synth.getVoices).toHaveBeenCalled()
     expect(synth.spoken).toHaveLength(1)
-    expect(synth.spoken[0]?.text).toBe(' ')
+    expect(synth.spoken[0]?.text).toBe('Hola')
     expect(synth.spoken[0]?.volume).toBe(0)
 
     // The primer finishes before real messages start.
