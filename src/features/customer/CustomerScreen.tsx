@@ -225,7 +225,7 @@ export function CustomerScreen() {
                   {sending ? 'Enviando…' : '🛎️ Enviar mi pedido'}
                 </Button>
                 <Button
-                  variant="ghost"
+                  variant="danger"
                   size="sm"
                   block
                   onClick={() => {
