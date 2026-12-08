@@ -88,16 +88,21 @@ function watchRegistration(target: ServiceWorkerRegistration): void {
 
 /**
  * Reuses the registration already installed on the device. When there is none
- * (first visit), registers the current build with a versioned URL. Keeping an
+ * (first visit), registers the published build directly, so a first load never
+ * installs the current version and then races to replace it. Keeping an
  * existing registration avoids installing the same worker twice on boot.
  */
-async function ensureRegistration(): Promise<ServiceWorkerRegistration | null> {
+async function ensureRegistration(
+  preferredVersion?: string,
+): Promise<ServiceWorkerRegistration | null> {
   if (registration) return registration
 
   const existing = await navigator.serviceWorker.getRegistration(import.meta.env.BASE_URL)
+  const version =
+    preferredVersion && preferredVersion !== APP_VERSION ? preferredVersion : APP_VERSION
   const target =
     existing ??
-    (await navigator.serviceWorker.register(workerUrl(APP_VERSION), {
+    (await navigator.serviceWorker.register(workerUrl(version), {
       scope: import.meta.env.BASE_URL,
       updateViaCache: 'none',
     }))
@@ -112,20 +117,44 @@ function isControllingVersion(version: string): boolean {
   return Boolean(controller && controller.scriptURL === workerUrl(version))
 }
 
+function isTargetVersion(target: ServiceWorkerRegistration, version: string): boolean {
+  const url = workerUrl(version)
+  return [target.active, target.waiting, target.installing].some(
+    (worker) => worker?.scriptURL === url,
+  )
+}
+
+/**
+ * True when the version's worker is already installed. This happens when the
+ * page was not controlled yet: the new worker activates immediately instead of
+ * staying in `waiting`, so there is no waiting worker to detect. The app still
+ * needs one reload to run the new code.
+ */
+function isInstalledVersion(target: ServiceWorkerRegistration, version: string): boolean {
+  const url = workerUrl(version)
+  return target.active?.scriptURL === url || target.waiting?.scriptURL === url
+}
+
 /** Registers the worker for a published version and waits for it to install. */
 async function installVersion(version: string): Promise<boolean> {
   // The new worker is already controlling this page; only a reload is missing.
   if (isControllingVersion(version)) return true
 
-  const target = await navigator.serviceWorker.register(workerUrl(version), {
-    scope: import.meta.env.BASE_URL,
-    updateViaCache: 'none',
-  })
-  registration = target
+  let target = registration
+  if (!target || !isTargetVersion(target, version)) {
+    target = await navigator.serviceWorker.register(workerUrl(version), {
+      scope: import.meta.env.BASE_URL,
+      updateViaCache: 'none',
+    })
+    registration = target
+  }
   watchRegistration(target)
 
-  if (target.waiting) return true
-  return waitForWaitingWorker(target)
+  if (isInstalledVersion(target, version)) return true
+  if (await waitForWaitingWorker(target)) return true
+
+  // The page was uncontrolled and the worker activated straight away.
+  return isInstalledVersion(target, version)
 }
 
 function startPeriodicChecks(): void {
@@ -152,20 +181,28 @@ async function checkForUpdate(): Promise<void> {
   checking = true
 
   try {
-    const target = await ensureRegistration()
+    const published = await readPublishedVersion()
+    const publishedIsNewer = published.ok && published.version !== APP_VERSION
+    const target = await ensureRegistration(
+      publishedIsNewer ? published.version : undefined,
+    )
     if (!target) return
 
     if (target.waiting) {
       markRefresh(target)
       return
     }
-    if (target.installing) return
 
-    const published = await readPublishedVersion()
-    if (published.ok && published.version !== APP_VERSION) {
+    if (publishedIsNewer) {
+      if (isInstalledVersion(target, published.version)) {
+        markRefresh(target)
+        return
+      }
       if (await installVersion(published.version)) markRefresh(registration ?? target)
       return
     }
+
+    if (target.installing) return
 
     await target.update()
     if (target.waiting) markRefresh(target)
@@ -275,8 +312,11 @@ export async function checkForPwaUpdateNow(): Promise<ManualUpdateResult> {
   }
 
   let target: ServiceWorkerRegistration | null = null
+  const published = await readPublishedVersion()
+  const publishedIsNewer = published.ok && published.version !== APP_VERSION
+
   try {
-    target = await ensureRegistration()
+    target = await ensureRegistration(publishedIsNewer ? published.version : undefined)
   } catch {
     target = null
   }
@@ -288,9 +328,12 @@ export async function checkForPwaUpdateNow(): Promise<ManualUpdateResult> {
     }
   }
 
-  const published = await readPublishedVersion()
+  if (publishedIsNewer) {
+    if (isInstalledVersion(target, published.version)) {
+      markRefresh(target)
+      return { status: 'update-available', version: published.version }
+    }
 
-  if (published.ok && published.version !== APP_VERSION) {
     let installed = false
     try {
       installed = await installVersion(published.version)
@@ -301,6 +344,15 @@ export async function checkForPwaUpdateNow(): Promise<ManualUpdateResult> {
     if (installed) {
       markRefresh(registration ?? target)
       return { status: 'update-available', version: published.version }
+    }
+
+    const current = registration ?? target
+    if (isTargetVersion(current, published.version)) {
+      return {
+        status: 'error',
+        message:
+          'La versión nueva se está descargando. Espera unos segundos y vuelve a intentarlo.',
+      }
     }
 
     return {
