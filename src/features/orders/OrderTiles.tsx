@@ -31,20 +31,20 @@ export function OrderTiles({ order, large = false }: { order: Order; large?: boo
         <button
           type="button"
           onClick={() => setExpanded(true)}
-          className="mt-2 w-full rounded-2xl bg-blush-deep text-white/90 text-xs font-black uppercase tracking-[0.15em] hover:bg-blush active:bg-white/90"
+          className="mt-2 w-full rounded-xl border-blush-deep/30 bg-white/90 text-berry text-xs font-medium uppercase tracking-wider transition-colors duration-200 focus-visible:outline-berry focus-visible:ring-2 focus-visible:ring-offset-bertaria"
           aria-label="Ver más productos"
         >
-          Ver más <ChevronDown size={12} className="inline-block ml-1" aria-hidden="true" />
+          Ver más <ChevronDown size={12} className="inline-block ml-1 opacity-90 transition-transform duration-200" aria-hidden="true" />
         </button>
       )}
       {showMore && expanded && (
         <button
           type="button"
           onClick={() => setExpanded(false)}
-          className="mt-2 w-full rounded-2xl bg-blush-deep text-white/90 text-xs font-black uppercase tracking-[0.15em] hover:bg-blush active:bg-white/90"
+          className="mt-2 w-full rounded-xl border-blush-deep/30 bg-white/90 text-berry/80 text-xs font-medium uppercase tracking-wider transition-colors duration-200 focus-visible:outline-berry focus-visible:ring-2 focus-visible:ring-offset-bertaria"
           aria-label="Ver menos productos"
         >
-          Ver menos <ChevronUp size={12} className="inline-block ml-1" aria-hidden="true" />
+          Ver menos <ChevronUp size={12} className="inline-block ml-1 opacity-90 transition-transform duration-200" aria-hidden="true" />
         </button>
       )}
     </div>
