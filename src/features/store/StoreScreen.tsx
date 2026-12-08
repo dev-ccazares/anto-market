@@ -14,7 +14,6 @@ import {
   QrCode,
   Rabbit,
   ShoppingCart,
-  Sparkles,
   Squirrel,
   Star,
   Trash2,
@@ -91,7 +90,6 @@ export function StoreScreen() {
   const cancelCurrent = useOrdersStore((state) => state.cancelCurrent)
 
   const [cart, setCart] = useState<Record<string, number>>({})
-  const [mode, setMode] = useState<'surprise' | 'manual' | null>(null)
   const [profileOpen, setProfileOpen] = useState(false)
   const [profileTab, setProfileTab] = useState<ProfileTab | undefined>(undefined)
   const [manualOpen, setManualOpen] = useState(false)
@@ -177,7 +175,6 @@ export function StoreScreen() {
       }
       const order = await createLocalOrder(items, 'surprise')
       if (order) {
-        setMode('surprise')
         setMessage('¡Llegó un cliente sorpresa!')
       }
     } finally {
@@ -194,7 +191,6 @@ export function StoreScreen() {
     const order = await createLocalOrder(items, 'manual')
     if (order) {
       setManualOpen(false)
-      setMode('manual')
       setMessage('Pedido elegido. ¡A cocinar!')
     } else {
       setMessage('No pudimos crear el pedido.')
@@ -286,6 +282,28 @@ export function StoreScreen() {
 
   const cartTotal = orderTotalFromCart(cart, products)
   const orderReadyToPay = currentOrder ? orderMatchesItems(currentOrder, cart) : false
+  const customerChoices = (
+    <>
+      <Button
+        variant="green"
+        disabled={!!currentOrder}
+        className={currentOrder?.source === 'surprise' ? 'ring-2 ring-berry' : undefined}
+        onClick={() => void createSurprise()}
+        icon={<Panda size={20} aria-hidden="true" />}
+      >
+        Cliente sorpresa
+      </Button>
+      <Button
+        variant="lilac"
+        disabled={!!currentOrder}
+        className={currentOrder?.source === 'manual' ? 'ring-2 ring-berry' : undefined}
+        onClick={() => setManualOpen(true)}
+        icon={<Heart size={20} aria-hidden="true" />}
+      >
+        Yo soy el cliente
+      </Button>
+    </>
+  )
 
   return (
     <div className="min-h-svh pb-6">
@@ -357,19 +375,7 @@ export function StoreScreen() {
                   >
                     Invita a un cliente
                   </Button>
-                  <Button variant="primary" onClick={() => void createSurprise()} icon={<Sparkles size={22} />}>
-                    Cliente sorpresa
-                  </Button>
-                  <Button
-                    variant="lilac"
-                    onClick={() => {
-                      setMode('manual')
-                      setManualOpen(true)
-                    }}
-                    icon={<ChefHat size={22} />}
-                  >
-                    Yo escojo
-                  </Button>
+                  {customerChoices}
                 </div>
               )}
             </section>
@@ -445,35 +451,8 @@ export function StoreScreen() {
               <h2 className="flex items-center gap-1.5 text-xl font-black text-berry sm:text-2xl">
                 <UtensilsCrossed size={22} aria-hidden="true" /> Delicias de Anto
               </h2>
-              <div className="flex gap-1 rounded-2xl bg-cream p-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('surprise')
-                    if (!currentOrder) void createSurprise()
-                  }}
-                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-black transition sm:text-sm ${
-                    mode === 'surprise' ? 'bg-mint text-[#236d48] shadow-[0_3px_0_#9bd8ae]' : 'text-ink-soft'
-                  }`}
-                >
-                  <Panda size={16} aria-hidden="true" /> Sorpresa
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (currentOrder) {
-                      setMessage('Termina el pedido actual para cambiar de modo.')
-                      return
-                    }
-                    setMode('manual')
-                    setManualOpen(true)
-                  }}
-                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-black transition sm:text-sm ${
-                    mode === 'manual' ? 'bg-lilac text-[#5b3f8a] shadow-[0_3px_0_#cbbcf0]' : 'text-ink-soft'
-                  }`}
-                >
-                  <Heart size={16} aria-hidden="true" /> Yo soy el cliente
-                </button>
+              <div className="grid w-full gap-2 sm:w-auto sm:grid-cols-2">
+                {customerChoices}
               </div>
             </div>
             {!currentOrder && (
