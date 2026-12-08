@@ -113,12 +113,12 @@ Expected:
    `Cache-Control: public, max-age=604800` even when `.htaccess` asks for
    no-cache. The app now registers `sw.js?v=<version>` so each release has a
    fresh cache key, but purging makes the update immediate.
-5. Users with the app open receive the “¡Tenemos novedades!” prompt.
+5. Users with the app open see “Actualizando…” and the app reloads on its own.
 6. If there is an active order or outbox item, the reload waits until it is
    finished; the app never force-reloads during an order.
-7. After the user taps **Actualizar**, the new service worker activates and the
-   page reloads once. Store ID, Client ID, sessions, carts, orders and sales
-   stay in IndexedDB/localStorage.
+7. When it is safe, the new service worker activates and the page reloads once.
+   Store ID, Client ID, sessions, carts, orders and sales stay in
+   IndexedDB/localStorage.
 
 If a device is still on a build older than the versioned-worker change, the
 only way to get the first update is to purge the CDN cache (or unregister the
@@ -173,13 +173,12 @@ automated test suite.
 - [ ] Install prompt / “Añadir a pantalla de inicio” works.
 - [ ] Installed app opens standalone with the correct icon and splash color.
 - [ ] After one load, airplane mode still opens the app shell and cached menu.
-- [ ] Updating the build shows “¡Tenemos novedades!” with “Actualizar ahora”.
+- [ ] Updating the build shows “Actualizando…” and reloads automatically.
 - [ ] Store profile → “Buscar actualizaciones” shows the current version when the
       deployed `version.json` matches and does not reload.
-- [ ] With a published newer build, the same button updates and reloads; with an
-      open order it waits until delivery/cancel.
+- [ ] With a published newer build, the check installs it and the app reloads;
+      with an open order the reload waits until delivery/cancel.
 - [ ] `/version.json` is requested from the network (no HTTP/SW cache).
-- [ ] With an open order, the reload waits and happens after delivery/cancel.
 - [ ] IndexedDB, Store ID, sessions, cart and orders survive the update.
 - [ ] Store and customer profiles show the current `package.json` version.
 - [ ] `index.html`, `sw.js`, `version.json` and `manifest.webmanifest` are not

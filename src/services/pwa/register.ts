@@ -304,6 +304,8 @@ async function readPublishedVersion(): Promise<PublishedVersion> {
  * the caller decides when it is safe.
  */
 export async function checkForPwaUpdateNow(): Promise<ManualUpdateResult> {
+  clearUpdateAttempt()
+
   if (!pwaSupported()) {
     return {
       status: 'error',
@@ -385,6 +387,34 @@ export async function checkForPwaUpdateNow(): Promise<ManualUpdateResult> {
   }
 }
 
+const UPDATE_ATTEMPT_KEY = 'anto-market:update-attempt'
+
+/** True when this build already tried to update and reloaded once. */
+export function updateAlreadyAttempted(): boolean {
+  try {
+    return window.sessionStorage.getItem(UPDATE_ATTEMPT_KEY) === APP_VERSION
+  } catch {
+    return false
+  }
+}
+
+/** Manual checks are an explicit retry, so they clear the one-shot guard. */
+export function clearUpdateAttempt(): void {
+  try {
+    window.sessionStorage.removeItem(UPDATE_ATTEMPT_KEY)
+  } catch {
+    // Private mode or blocked storage: updating still works without the guard.
+  }
+}
+
+function markUpdateAttempt(): void {
+  try {
+    window.sessionStorage.setItem(UPDATE_ATTEMPT_KEY, APP_VERSION)
+  } catch {
+    // Ignore storage failures; the update itself does not depend on this.
+  }
+}
+
 /** True when a new worker is waiting or `onNeedRefresh` already fired. */
 export function hasPendingPwaUpdate(): boolean {
   return refreshPending || Boolean(registration?.waiting)
@@ -420,6 +450,7 @@ export function subscribePwa(listener: (event: PwaEvent) => void): () => void {
 }
 
 export function applyPwaUpdate(): void {
+  markUpdateAttempt()
   reloadRequested = true
   const waiting = registration?.waiting
 

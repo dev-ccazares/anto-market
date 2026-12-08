@@ -1,7 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { Sparkles } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { BrandMark } from './components/Brand'
-import { Button } from './components/Button'
 import { HomeScreen } from './components/HomeScreen'
 import { StoreScreen } from './features/store/StoreScreen'
 import { CustomerScreen } from './features/customer/CustomerScreen'
@@ -10,7 +8,7 @@ import { useAudioUnlock } from './hooks/useAudioUnlock'
 import { useHasActiveOrders } from './hooks/useHasActiveOrders'
 import { useAppStore } from './stores/appStore'
 import { usePwaStore } from './stores/pwaStore'
-import { applyPwaUpdate } from './services/pwa/register'
+import { applyPwaUpdate, updateAlreadyAttempted } from './services/pwa/register'
 
 export default function App() {
   const ready = useBootstrap()
@@ -18,11 +16,11 @@ export default function App() {
   const initializePwa = usePwaStore((state) => state.initialize)
   const needRefresh = usePwaStore((state) => state.needRefresh)
   const offlineReady = usePwaStore((state) => state.offlineReady)
-  const updateRequested = usePwaStore((state) => state.updateRequested)
-  const requestUpdate = usePwaStore((state) => state.requestUpdate)
+  const retryToken = usePwaStore((state) => state.retryToken)
   const hasActiveOrders = useHasActiveOrders()
   const [showOfflineReady, setShowOfflineReady] = useState(false)
-  const applyingUpdate = useRef(false)
+  const [updating, setUpdating] = useState(false)
+  const updateBlocked = needRefresh && !hasActiveOrders && updateAlreadyAttempted()
 
   useAudioUnlock()
 
@@ -39,16 +37,25 @@ export default function App() {
   }, [offlineReady])
 
   /**
-   * Never reload the app while an order is in flight. If the adult pressed
-   * "Actualizar ahora" (or used "Buscar actualizaciones"), the update is
-   * applied on its own as soon as the last order is delivered or cancelled.
+   * Apply a detected update on its own. While an order is in flight the reload
+   * waits, and it is applied automatically as soon as the last order is
+   * delivered or cancelled. The short delay lets "Actualizando…" paint before
+   * the page reloads.
    */
   useEffect(() => {
-    if (!needRefresh || !updateRequested || hasActiveOrders) return
-    if (applyingUpdate.current) return
-    applyingUpdate.current = true
-    applyPwaUpdate()
-  }, [needRefresh, updateRequested, hasActiveOrders])
+    if (!needRefresh || hasActiveOrders || updateAlreadyAttempted()) {
+      if (needRefresh) {
+        // oxlint-disable-next-line react/set-state-in-effect
+        setUpdating(false)
+      }
+      return
+    }
+
+    // oxlint-disable-next-line react/set-state-in-effect
+    setUpdating(true)
+    const timer = window.setTimeout(() => applyPwaUpdate(), 500)
+    return () => window.clearTimeout(timer)
+  }, [needRefresh, hasActiveOrders, retryToken])
 
   if (!ready) {
     return (
@@ -68,30 +75,39 @@ export default function App() {
       {screen === 'store' && <StoreScreen />}
       {screen === 'customer' && <CustomerScreen />}
 
-      {(needRefresh || showOfflineReady) && (
+      {updating && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="safe-top safe-bottom fixed inset-0 z-[100] flex flex-col items-center justify-center gap-4 bg-cream px-4"
+        >
+          <BrandMark size="lg" className="animate-float" />
+          <p className="text-xl font-black text-berry">Actualizando…</p>
+          <div className="h-3 w-48 overflow-hidden rounded-full bg-white">
+            <div className="h-full w-full animate-pulse rounded-full bg-rose" />
+          </div>
+        </div>
+      )}
+
+      {(showOfflineReady || (needRefresh && hasActiveOrders) || updateBlocked) && (
         <div className="fixed bottom-3 left-1/2 z-50 flex w-[min(94vw,560px)] -translate-x-1/2 flex-col gap-2">
-          {needRefresh && (
+          {needRefresh && hasActiveOrders && (
             <div
               role="status"
               aria-live="polite"
-              className="flex flex-wrap items-center gap-2 rounded-2xl border-2 border-white bg-white/95 px-3 py-2 shadow-[0_8px_30px_rgba(87,54,78,0.25)] backdrop-blur"
+              className="rounded-2xl border-2 border-white bg-white/95 px-3 py-2 text-center text-sm font-black text-ink shadow-[0_8px_30px_rgba(87,54,78,0.25)] backdrop-blur"
             >
-              <Sparkles size={22} className="shrink-0 text-berry" aria-hidden="true" />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-black text-berry">¡Tenemos novedades!</p>
-                <p className="text-xs font-bold text-ink-soft">
-                  {hasActiveOrders
-                    ? updateRequested
-                      ? 'Actualizaremos solitos cuando termines los pedidos.'
-                      : 'Termina los pedidos para actualizar sin perder nada.'
-                    : 'Hay una versión nueva de Anto Market.'}
-                </p>
-              </div>
-              {!updateRequested && (
-                <Button variant="green" size="sm" onClick={requestUpdate}>
-                  Actualizar ahora
-                </Button>
-              )}
+              Hay una versión nueva. Actualizaremos al terminar los pedidos.
+            </div>
+          )}
+
+          {updateBlocked && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-2xl border-2 border-white bg-white/95 px-3 py-2 text-center text-sm font-black text-ink shadow-[0_8px_30px_rgba(87,54,78,0.25)] backdrop-blur"
+            >
+              No se pudo completar la actualización. Usa “Buscar actualizaciones” en el perfil.
             </div>
           )}
 

@@ -171,20 +171,23 @@ persisted.
   The interval stops while the tab is hidden. Each check reads the uncached
   `version.json`; when it differs from `__APP_VERSION__` the new versioned
   worker is registered directly instead of relying on `/sw.js` revalidation.
-- A waiting build shows “¡Tenemos novedades!” with “Actualizar ahora”. If an
-  open order or outbox item exists, the reload waits; pressing the button
-  records the request and the update is applied as soon as the last order is
-  delivered or cancelled. A reload keeps IndexedDB/localStorage (Store ID,
-  Client ID, sessions and carts) and the store/customer hooks restore their
-  PeerJS/WebRTC connections on boot.
+- When a new build is ready, the app shows an “Actualizando…” splash and
+  reloads automatically. If an open order or outbox item exists, the reload
+  waits and is applied as soon as the last order is delivered or cancelled. A
+  reload keeps IndexedDB/localStorage (Store ID, Client ID, sessions and carts)
+  and the store/customer hooks restore their PeerJS/WebRTC connections on boot.
+- A one-shot sessionStorage guard (`anto-market:update-attempt`) prevents a
+  reload loop if a deployment is incomplete; “Buscar actualizaciones” clears it
+  for an explicit retry.
 - The store profile has “Buscar actualizaciones”. It fetches `version.json`
   with `cache: 'no-store'` (the file is emitted at build time and is not
   precached), compares it with the running `__APP_VERSION__`, and registers
   `sw.js?v=<published version>` when they differ. That bypasses both the
   browser cache and Hostinger's CDN cache of `/sw.js`. It waits for the waiting
-  worker and reuses the same deferred reload: immediate when there are no open
-  orders, otherwise as soon as they finish. “Ya tienes la última versión
-  (x.y.z)” is shown when both versions match.
+  worker and reuses the same automatic reload: immediate when there are no open
+  orders, otherwise as soon as they finish. If the page had no controller yet
+  and the worker activates immediately, the app detects it anyway and reloads.
+  “Ya tienes la última versión (x.y.z)” is shown when both versions match.
 - `__APP_VERSION__` is injected from `package.json` at build time and shown in
   the store and customer profiles.
 - Static assets are precached; `sw.js`, `index.html`, `version.json` and

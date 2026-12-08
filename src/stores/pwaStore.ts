@@ -11,10 +11,9 @@ interface PwaState {
   offlineReady: boolean
   checking: boolean
   checkResult: ManualUpdateResult | null
-  updateRequested: boolean
+  retryToken: number
   initialize: () => void
   checkNow: () => Promise<ManualUpdateResult>
-  requestUpdate: () => void
   resetCheckResult: () => void
 }
 
@@ -25,7 +24,7 @@ export const usePwaStore = create<PwaState>((set, get) => ({
   offlineReady: false,
   checking: false,
   checkResult: null,
-  updateRequested: false,
+  retryToken: 0,
 
   initialize: () => {
     if (initialized) return
@@ -34,8 +33,7 @@ export const usePwaStore = create<PwaState>((set, get) => ({
       if (event.type === 'need-refresh') set({ needRefresh: true })
       if (event.type === 'offline-ready') set({ offlineReady: true })
     })
-    // `onNeedRefresh` may have fired before this subscription (for example a
-    // worker already waiting when the page loaded).
+    // A worker may already be waiting when the page loads.
     if (hasPendingPwaUpdate()) set({ needRefresh: true })
   },
 
@@ -57,8 +55,14 @@ export const usePwaStore = create<PwaState>((set, get) => ({
     }
 
     if (result.status === 'update-available') {
-      // The App defers the reload while an order is still open.
-      set({ checking: false, checkResult: result, needRefresh: true, updateRequested: true })
+      // The App applies it automatically unless an order is still open. The
+      // token makes it retry even when needRefresh was already true.
+      set((state) => ({
+        checking: false,
+        checkResult: result,
+        needRefresh: true,
+        retryToken: state.retryToken + 1,
+      }))
     } else {
       set({ checking: false, checkResult: result })
     }
@@ -66,6 +70,5 @@ export const usePwaStore = create<PwaState>((set, get) => ({
     return result
   },
 
-  requestUpdate: () => set({ updateRequested: true }),
   resetCheckResult: () => set({ checkResult: null }),
 }))
