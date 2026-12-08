@@ -1,4 +1,5 @@
-import type { ButtonHTMLAttributes, ReactElement } from 'react'
+import type { ButtonHTMLAttributes, MouseEvent, ReactElement } from 'react'
+import { useToastStore } from '../stores/toastStore'
 import { cn } from '../utils/cn'
 
 export type ButtonVariant =
@@ -17,6 +18,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: ButtonSize
   block?: boolean
   icon: ReactElement
+  successMessage?: string
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
@@ -44,8 +46,18 @@ export function Button({
   className,
   children,
   type = 'button',
+  onClick,
+  successMessage,
   ...props
 }: ButtonProps) {
+  const handleClick = successMessage
+    ? async (event: MouseEvent<HTMLButtonElement>) => {
+        await onClick?.(event)
+        if (event.defaultPrevented) return
+        useToastStore.getState().showToast(successMessage, icon)
+      }
+    : onClick
+
   return (
     <button
       type={type}
@@ -57,6 +69,7 @@ export function Button({
         className,
       )}
       {...props}
+      onClick={handleClick}
     >
       <span className="inline-flex shrink-0" aria-hidden="true">{icon}</span>
       {children}

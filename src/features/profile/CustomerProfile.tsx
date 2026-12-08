@@ -4,7 +4,6 @@ import { Button } from '../../components/Button'
 import { ConnectionBadge } from '../../components/ConnectionBadge'
 import { Modal } from '../../components/Modal'
 import { useCustomerStore } from '../../stores/customerStore'
-import { useToastStore } from '../../stores/toastStore'
 import { clearStoreParam } from '../../utils/ids'
 import { APP_VERSION } from '../../utils/version'
 
@@ -16,7 +15,6 @@ export function CustomerProfile({ open, onClose }: { open: boolean; onClose: () 
   const updateProfile = useCustomerStore((state) => state.updateProfile)
   const switchStore = useCustomerStore((state) => state.switchStore)
   const manualReconnect = useCustomerStore((state) => state.manualReconnect)
-  const showToast = useToastStore((state) => state.showToast)
 
   const [name, setName] = useState(binding?.name ?? 'Amiguito')
   const [confirmSwitch, setConfirmSwitch] = useState(false)
@@ -53,10 +51,8 @@ export function CustomerProfile({ open, onClose }: { open: boolean; onClose: () 
           <Button
             variant="green"
             className="mt-3"
-            onClick={() => {
-              updateProfile(name)
-              showToast('Perfil guardado.', Save)
-            }}
+            onClick={() => updateProfile(name)}
+            successMessage="Perfil guardado."
             icon={<Save size={18} />}
           >
             Guardar

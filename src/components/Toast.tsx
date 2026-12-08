@@ -4,7 +4,6 @@ import { TOAST_DURATION_MS, useToastStore } from '../stores/toastStore'
 export function Toast() {
   const toast = useToastStore((state) => state.toast)
   const dismissToast = useToastStore((state) => state.dismissToast)
-  const Icon = toast?.icon
 
   return (
     <div className="pointer-events-none fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[60] flex justify-center lg:bottom-[max(1rem,env(safe-area-inset-bottom))]">
@@ -14,7 +13,9 @@ export function Toast() {
             key={toast.id}
             className="toast-glass pointer-events-auto relative flex animate-fade-up items-center gap-3 overflow-hidden rounded-[1.6rem] border border-white/70 px-3 py-2 text-ink sm:px-4"
           >
-            {Icon && <Icon size={20} className="shrink-0" aria-hidden="true" />}
+            {toast.icon && (
+              <span className="inline-flex shrink-0" aria-hidden="true">{toast.icon}</span>
+            )}
             <p className="min-w-0 flex-1 text-sm font-extrabold leading-snug">{toast.message}</p>
             <button
               type="button"

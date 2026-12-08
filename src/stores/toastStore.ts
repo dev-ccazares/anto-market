@@ -1,11 +1,11 @@
 import { create } from 'zustand'
-import type { LucideIcon } from 'lucide-react'
+import type { ReactElement } from 'react'
 
 export const TOAST_DURATION_MS = 3000
 
 interface ToastState {
-  toast: { id: number; message: string; icon?: LucideIcon } | null
-  showToast: (message: string, icon?: LucideIcon) => void
+  toast: { id: number; message: string; icon?: ReactElement } | null
+  showToast: (message: string, icon?: ReactElement) => void
   dismissToast: () => void
 }
 

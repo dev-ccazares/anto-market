@@ -14,7 +14,6 @@ import { StoreStatusBanner } from './StoreStatusBanner'
 import { useCustomerConnection } from '../../hooks/useCustomerConnection'
 import { useAppStore } from '../../stores/appStore'
 import { useCustomerStore } from '../../stores/customerStore'
-import { useToastStore } from '../../stores/toastStore'
 import { isOpenOrder } from '../../types/orders'
 import { orderTotalFromCart } from '../../services/orders/orderLogic'
 import { playPop } from '../../services/audio/sounds'
@@ -40,7 +39,6 @@ export function CustomerScreen() {
   const sendCart = useCustomerStore((state) => state.sendCart)
   const manualReconnect = useCustomerStore((state) => state.manualReconnect)
   const switchStore = useCustomerStore((state) => state.switchStore)
-  const showToast = useToastStore((state) => state.showToast)
 
   const [profileOpen, setProfileOpen] = useState(false)
   const [sendError, setSendError] = useState('')
@@ -219,8 +217,8 @@ export function CustomerScreen() {
                   onClick={() => {
                     clearCart()
                     setSendError('')
-                    showToast('Carrito vaciado.', Trash2)
                   }}
+                  successMessage="Carrito vaciado."
                   disabled={cartEntries.length === 0}
                   icon={<Trash2 size={16} />}
                 >

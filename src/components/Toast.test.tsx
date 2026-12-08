@@ -1,11 +1,12 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { Save, Trash2, type LucideIcon } from 'lucide-react'
+import { Save, Trash2 } from 'lucide-react'
+import type { ReactElement } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { TOAST_DURATION_MS } from '../stores/toastStore'
 import { Toast } from './Toast'
 
 const toastState = vi.hoisted(() => ({
-  toast: null as { id: number; message: string; icon?: LucideIcon } | null,
+  toast: null as { id: number; message: string; icon?: ReactElement } | null,
   dismissToast: vi.fn(),
 }))
 
@@ -51,16 +52,14 @@ describe('glass toast', () => {
   })
 
   it.each([
-    { message: 'Carrito vaciado.', Icon: Trash2 },
-    { message: 'Perfil guardado.', Icon: Save },
-  ])('uses the action icon for "$message" without a colored badge', ({ message, Icon }) => {
-    toastState.toast = { id: 1, message, icon: Icon }
+    { message: 'Carrito vaciado.', icon: <Trash2 size={16} /> },
+    { message: 'Perfil guardado.', icon: <Save size={18} /> },
+  ])('uses the action icon for "$message" without a colored badge', ({ message, icon }) => {
+    toastState.toast = { id: 1, message, icon }
     const html = renderToStaticMarkup(<Toast />)
-    const iconHtml = renderToStaticMarkup(
-      <Icon size={20} className="shrink-0" aria-hidden="true" />,
-    )
+    const iconHtml = renderToStaticMarkup(icon)
 
-    expect(html).toContain(iconHtml)
+    expect(html).toContain(`<span class="inline-flex shrink-0" aria-hidden="true">${iconHtml}</span>`)
     expect(html).toContain(message)
     expect(html.match(/<svg\b/g)).toHaveLength(2)
     expect(html).toContain('text-ink')
