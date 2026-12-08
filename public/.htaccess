@@ -9,6 +9,11 @@
   RewriteRule . /index.html [L]
 </IfModule>
 
+# Serve the web app manifest with its standard media type.
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+</IfModule>
+
 # The app shell must never be cached: it points at the current hashed assets
 # and a stale copy would keep users on an old version.
 <Files "index.html">

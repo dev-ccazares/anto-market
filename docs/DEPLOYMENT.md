@@ -105,13 +105,25 @@ Expected:
 
 ## 6. Updating
 
-1. Build locally.
-2. Upload the new `dist/` contents, replacing hashed assets.
-3. Users with the app open receive the “Hay una nueva versión” prompt.
-4. If there is an active order or outbox item, the update button is hidden until
-   it is finished; the app never force-reloads during an order.
-5. After the user taps **Actualizar**, the new service worker activates and the
-   page reloads once.
+1. Bump `version` in `package.json` (for example `npm version patch --no-git-tag-version`).
+2. Build locally (`npm run build`).
+3. Upload the new `dist/` contents, replacing hashed assets.
+4. Purge the Hostinger CDN cache (hPanel → rendimiento/CDN → borrar caché,
+   depending on the plan). Hostinger can serve `/sw.js` with
+   `Cache-Control: public, max-age=604800` even when `.htaccess` asks for
+   no-cache. The app now registers `sw.js?v=<version>` so each release has a
+   fresh cache key, but purging makes the update immediate.
+5. Users with the app open receive the “¡Tenemos novedades!” prompt.
+6. If there is an active order or outbox item, the reload waits until it is
+   finished; the app never force-reloads during an order.
+7. After the user taps **Actualizar**, the new service worker activates and the
+   page reloads once. Store ID, Client ID, sessions, carts, orders and sales
+   stay in IndexedDB/localStorage.
+
+If a device is still on a build older than the versioned-worker change, the
+only way to get the first update is to purge the CDN cache (or unregister the
+old worker from DevTools, which does not touch IndexedDB). After that first hop,
+future releases use the versioned worker URL automatically.
 
 If an old service worker appears stuck during development, use DevTools →
 Application → Service Workers → **Update/Unregister**, or clear site data. This
@@ -220,5 +232,6 @@ and bump/clear the service worker cache. Because assets are hashed, replacing
 | Customer cannot connect | Correct 6-char code, store screen open, both devices online; try mobile data |
 | Store code “ocupado” | Another tab/device is hosting the same code; close it or refresh the ID in the adult profile |
 | No speech | Device has no Spanish voice, sound muted, or first gesture not performed |
-| Update never appears | `sw.js` cached by a proxy; confirm no-cache headers and hard-refresh once |
+| Update never appears | `sw.js` cached by Hostinger/CDN or a proxy; purge the cache, then hard-refresh once. The app uses `sw.js?v=<version>` to skip stale CDN entries |
+| “Hay una versión nueva” but it cannot download | Publish a higher `version` and purge the CDN; old builds cannot use the versioned worker URL until they receive the fix once |
 | Orders duplicate | Should not happen; check that the retry reuses the Order ID and the host ACK path is intact |

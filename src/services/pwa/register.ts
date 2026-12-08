@@ -1,4 +1,3 @@
-import { registerSW } from 'virtual:pwa-register'
 import { APP_VERSION } from '../../utils/version'
 import { Emitter } from '../connection/emitter'
 
@@ -19,11 +18,115 @@ const UPDATE_WAIT_MS = 12_000
 
 const emitter = new Emitter<PwaEvent>()
 let registered = false
-let updateServiceWorker: ((reloadPage?: boolean) => Promise<void>) | null = null
 let registration: ServiceWorkerRegistration | null = null
 let checkTimer: number | null = null
 let checking = false
 let refreshPending = false
+let reloadRequested = false
+let reloading = false
+let offlineReadySent = false
+const watched = new WeakSet<ServiceWorkerRegistration>()
+
+function pwaSupported(): boolean {
+  return (
+    import.meta.env.PROD &&
+    typeof window !== 'undefined' &&
+    typeof navigator !== 'undefined' &&
+    'serviceWorker' in navigator
+  )
+}
+
+/**
+ * The worker URL carries the version. Hostinger's CDN can cache `/sw.js` for
+ * several days, so asking the browser to re-download the bare URL is not
+ * enough: a new query string is a new cache key and always reaches origin.
+ */
+function workerUrl(version: string): string {
+  const url = new URL(`${import.meta.env.BASE_URL}sw.js`, window.location.href)
+  url.searchParams.set('v', version)
+  return url.href
+}
+
+function markRefresh(target: ServiceWorkerRegistration): void {
+  registration = target
+  if (refreshPending) return
+  refreshPending = true
+  emitter.emit({ type: 'need-refresh' })
+}
+
+function markOfflineReady(): void {
+  if (offlineReadySent) return
+  offlineReadySent = true
+  emitter.emit({ type: 'offline-ready' })
+}
+
+/**
+ * Watches a registration for a new worker. When an old worker still controls
+ * the page, an installed worker stays in `waiting`; that is our update signal.
+ */
+function watchRegistration(target: ServiceWorkerRegistration): void {
+  if (watched.has(target)) return
+  watched.add(target)
+
+  if (target.waiting && navigator.serviceWorker.controller) markRefresh(target)
+
+  const watchInstalling = (installing: ServiceWorker | null) => {
+    if (!installing) return
+    const hadController = Boolean(navigator.serviceWorker.controller)
+
+    installing.addEventListener('statechange', () => {
+      if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+        markRefresh(target)
+      }
+      if (installing.state === 'activated' && !hadController) markOfflineReady()
+    })
+  }
+
+  watchInstalling(target.installing)
+  target.addEventListener('updatefound', () => watchInstalling(target.installing))
+}
+
+/**
+ * Reuses the registration already installed on the device. When there is none
+ * (first visit), registers the current build with a versioned URL. Keeping an
+ * existing registration avoids installing the same worker twice on boot.
+ */
+async function ensureRegistration(): Promise<ServiceWorkerRegistration | null> {
+  if (registration) return registration
+
+  const existing = await navigator.serviceWorker.getRegistration(import.meta.env.BASE_URL)
+  const target =
+    existing ??
+    (await navigator.serviceWorker.register(workerUrl(APP_VERSION), {
+      scope: import.meta.env.BASE_URL,
+      updateViaCache: 'none',
+    }))
+
+  registration = target
+  watchRegistration(target)
+  return target
+}
+
+function isControllingVersion(version: string): boolean {
+  const controller = navigator.serviceWorker.controller
+  return Boolean(controller && controller.scriptURL === workerUrl(version))
+}
+
+/** Registers the worker for a published version and waits for it to install. */
+async function installVersion(version: string): Promise<boolean> {
+  // The new worker is already controlling this page; only a reload is missing.
+  if (isControllingVersion(version)) return true
+
+  const target = await navigator.serviceWorker.register(workerUrl(version), {
+    scope: import.meta.env.BASE_URL,
+    updateViaCache: 'none',
+  })
+  registration = target
+  watchRegistration(target)
+
+  if (target.waiting) return true
+  return waitForWaitingWorker(target)
+}
 
 function startPeriodicChecks(): void {
   if (checkTimer !== null || typeof window === 'undefined') return
@@ -40,19 +143,32 @@ function stopPeriodicChecks(): void {
 }
 
 /**
- * Asks the browser to fetch `sw.js` again. The service worker itself decides
- * whether the build changed; a new waiting worker fires `onNeedRefresh`.
+ * Automatic check: first compares the published `version.json` (always fetched
+ * from the network) and, when it differs, installs the versioned worker. That
+ * path does not depend on `/sw.js` being revalidated by the CDN.
  */
 async function checkForUpdate(): Promise<void> {
-  if (checking) return
-  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return
-
+  if (checking || !pwaSupported()) return
   checking = true
+
   try {
-    const target = registration ?? (await navigator.serviceWorker.getRegistration())
+    const target = await ensureRegistration()
     if (!target) return
-    registration = target
+
+    if (target.waiting) {
+      markRefresh(target)
+      return
+    }
+    if (target.installing) return
+
+    const published = await readPublishedVersion()
+    if (published.ok && published.version !== APP_VERSION) {
+      if (await installVersion(published.version)) markRefresh(registration ?? target)
+      return
+    }
+
     await target.update()
+    if (target.waiting) markRefresh(target)
   } catch (error) {
     // Offline or flaky networks must not break the app; the next check retries.
     console.warn('[anto-market] no se pudo comprobar la actualización', error)
@@ -104,7 +220,7 @@ async function waitForWaitingWorker(target: ServiceWorkerRegistration): Promise<
         return Boolean(target.waiting)
       }
     } else if (Date.now() - startedAt > 1500) {
-      // `update()` had time to schedule a worker; nothing new was found.
+      // `register()`/`update()` had time to schedule a worker; none was found.
       return false
     }
 
@@ -146,30 +262,53 @@ async function readPublishedVersion(): Promise<PublishedVersion> {
 
 /**
  * Manual update check used by the profile. It compares the deployed
- * `version.json` with the running build and asks the browser for a new worker.
- * It never applies the update itself: the caller decides when it is safe.
+ * `version.json` with the running build and installs the published worker when
+ * the CDN is still serving an old `/sw.js`. It never applies the update itself:
+ * the caller decides when it is safe.
  */
 export async function checkForPwaUpdateNow(): Promise<ManualUpdateResult> {
-  const published = await readPublishedVersion()
-  const publishedIsNewer = published.ok && published.version !== APP_VERSION
-
-  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+  if (!pwaSupported()) {
     return {
       status: 'error',
-      message: 'Este navegador no permite buscar actualizaciones desde la app.',
+      message: 'Buscar actualizaciones está disponible en la app publicada.',
     }
   }
 
-  const target = registration ?? (await navigator.serviceWorker.getRegistration())
+  let target: ServiceWorkerRegistration | null = null
+  try {
+    target = await ensureRegistration()
+  } catch {
+    target = null
+  }
+
   if (!target) {
     return {
       status: 'error',
-      message: publishedIsNewer
-        ? 'La versión nueva está publicada, pero la app aún no está lista. Recarga la página.'
-        : 'La app aún no está lista para actualizarse. Recarga la página.',
+      message: 'La app aún no está lista para actualizarse. Recarga la página e inténtalo de nuevo.',
     }
   }
-  registration = target
+
+  const published = await readPublishedVersion()
+
+  if (published.ok && published.version !== APP_VERSION) {
+    let installed = false
+    try {
+      installed = await installVersion(published.version)
+    } catch {
+      installed = false
+    }
+
+    if (installed) {
+      markRefresh(registration ?? target)
+      return { status: 'update-available', version: published.version }
+    }
+
+    return {
+      status: 'error',
+      message:
+        'Hay una versión nueva publicada, pero el navegador no pudo descargarla. Revisa tu conexión e inténtalo de nuevo.',
+    }
+  }
 
   if (!target.waiting) {
     try {
@@ -179,18 +318,9 @@ export async function checkForPwaUpdateNow(): Promise<ManualUpdateResult> {
     }
   }
 
-  const waiting = await waitForWaitingWorker(target)
-
-  if (waiting) {
+  if (target.waiting || (await waitForWaitingWorker(target))) {
+    markRefresh(target)
     return { status: 'update-available', version: published.ok ? published.version : null }
-  }
-
-  if (publishedIsNewer) {
-    return {
-      status: 'error',
-      message:
-        'Hay una versión nueva publicada, pero el navegador aún no la descargó. Inténtalo otra vez en un momento.',
-    }
   }
 
   if (published.ok) {
@@ -208,35 +338,29 @@ export function hasPendingPwaUpdate(): boolean {
   return refreshPending || Boolean(registration?.waiting)
 }
 
+function reloadNow(): void {
+  if (reloading) return
+  reloading = true
+  window.location.reload()
+}
+
+function handleControllerChange(): void {
+  if (reloadRequested) reloadNow()
+}
+
 export function registerPwa(): void {
   if (registered || typeof window === 'undefined') return
   registered = true
+  if (!pwaSupported()) return
 
-  updateServiceWorker = registerSW({
-    immediate: true,
-    onNeedRefresh() {
-      refreshPending = true
-      emitter.emit({ type: 'need-refresh' })
-    },
-    onOfflineReady() {
-      emitter.emit({ type: 'offline-ready' })
-    },
-    onRegisteredSW(_swUrl, swRegistration) {
-      registration = swRegistration ?? null
-      startPeriodicChecks()
-      void checkForUpdate()
-    },
-    onRegisterError(error: unknown) {
-      emitter.emit({
-        type: 'error',
-        message: error instanceof Error ? error.message : 'No se pudo registrar la PWA.',
-      })
-    },
-  })
+  navigator.serviceWorker.addEventListener('controllerchange', handleControllerChange)
 
   window.addEventListener('online', handleOnline)
   window.addEventListener('pageshow', handlePageShow)
   document.addEventListener('visibilitychange', handleVisibilityChange)
+
+  startPeriodicChecks()
+  void checkForUpdate()
 }
 
 export function subscribePwa(listener: (event: PwaEvent) => void): () => void {
@@ -244,6 +368,14 @@ export function subscribePwa(listener: (event: PwaEvent) => void): () => void {
 }
 
 export function applyPwaUpdate(): void {
-  if (!updateServiceWorker) return
-  void updateServiceWorker(true)
+  reloadRequested = true
+  const waiting = registration?.waiting
+
+  if (!waiting) {
+    // No worker to activate: the new build is already controlling the page.
+    if (refreshPending) reloadNow()
+    return
+  }
+
+  waiting.postMessage({ type: 'SKIP_WAITING' })
 }

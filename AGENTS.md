@@ -99,8 +99,9 @@ src/
     replays it; do not require it for the first reading.
 12. PWA updates are prompted: check on start, on `online`, on returning to the
     foreground and every 5 minutes while visible. The store profile also has
-    “Buscar actualizaciones”, which reads the uncached `version.json` and asks
-    the browser for a new worker. Never reload while an active order or outbox
+    “Buscar actualizaciones”, which reads the uncached `version.json` and
+    installs the published worker from `sw.js?v=<version>` (a fresh cache key
+    that bypasses CDN caching). Never reload while an active order or outbox
     item exists; defer the requested update until the last order is delivered or
     cancelled. Bump `version` in `package.json` when releasing.
 13. Wake Lock is held only while the store is open and visible.
