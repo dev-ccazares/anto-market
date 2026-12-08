@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { RefreshCw, Settings, ShoppingCart, Trash2 } from 'lucide-react'
+import { Bell, Minus, Plus, Receipt, RefreshCw, Settings, ShoppingCart, Trash2, UtensilsCrossed } from 'lucide-react'
 import { BrandMark } from '../../components/Brand'
 import { Button } from '../../components/Button'
 import { ConnectionBadge } from '../../components/ConnectionBadge'
@@ -97,7 +97,7 @@ export function CustomerScreen() {
     setMessage('')
     const order = await sendCart()
     if (order) {
-      setMessage('🛎️ Pedido enviado. Esperando la confirmación de Anto…')
+      setMessage('Pedido enviado. Esperando la confirmación de Anto…')
     } else {
       setMessage('No pudimos enviar el pedido. Tu carrito sigue guardado.')
     }
@@ -191,13 +191,12 @@ export function CustomerScreen() {
                       </span>
                       <div className="flex items-center gap-1">
                         <Button
-                          variant="soft"
+                          variant="danger"
                           size="sm"
                           onClick={() => setQuantity(product.id, quantity - 1)}
                           aria-label={`Quitar ${product.name}`}
-                        >
-                          −
-                        </Button>
+                          icon={<Minus size={18} strokeWidth={3} />}
+                        />
                         <span className="min-w-7 text-center text-lg font-black text-berry">{quantity}</span>
                         <Button
                           variant="primary"
@@ -205,9 +204,8 @@ export function CustomerScreen() {
                           onClick={() => setQuantity(product.id, quantity + 1)}
                           aria-label={`Agregar ${product.name}`}
                           disabled={quantity >= 3}
-                        >
-                          +
-                        </Button>
+                          icon={<Plus size={18} strokeWidth={3} />}
+                        />
                       </div>
                     </li>
                   ))}
@@ -221,8 +219,9 @@ export function CustomerScreen() {
                   block
                   onClick={() => void handleSend()}
                   disabled={!canSend}
+                  icon={<Bell size={20} />}
                 >
-                  {sending ? 'Enviando…' : '🛎️ Enviar mi pedido'}
+                  {sending ? 'Enviando…' : 'Enviar mi pedido'}
                 </Button>
                 <Button
                   variant="danger"
@@ -265,14 +264,18 @@ export function CustomerScreen() {
             </section>
 
             <section className="rounded-[2rem] border-2 border-white bg-white/85 p-3 shadow-[0_6px_0_#eed8d0] sm:p-4">
-              <h2 className="mb-2 text-lg font-black text-berry">🧾 Mis pedidos</h2>
+              <h2 className="mb-2 flex items-center gap-1.5 text-lg font-black text-berry">
+                <Receipt size={20} aria-hidden="true" /> Mis pedidos
+              </h2>
               <CustomerOrders orders={orders} />
             </section>
           </aside>
 
           <section className="order-2 rounded-[2rem] border-2 border-white bg-white/80 p-3 shadow-[0_6px_0_#eed8d0] sm:p-5 lg:order-1">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-xl font-black text-berry sm:text-2xl">💗 Menú de Anto Market</h2>
+              <h2 className="flex items-center gap-1.5 text-xl font-black text-berry sm:text-2xl">
+                <UtensilsCrossed size={22} aria-hidden="true" /> Menú de Anto Market
+              </h2>
               <span className="rounded-full bg-lilac px-3 py-1 text-xs font-black text-[#5b3f8a]">
                 Mesa {table} · {customerName}
               </span>

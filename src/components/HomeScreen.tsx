@@ -1,4 +1,4 @@
-import { ShoppingBag, Store } from 'lucide-react'
+import { Heart, ShoppingBag, Store } from 'lucide-react'
 import { BrandMark, BrandTitle } from './Brand'
 import { InstallCard } from './InstallCard'
 import { useAppStore } from '../stores/appStore'
@@ -58,8 +58,8 @@ export function HomeScreen() {
       </div>
 
       <footer className="flex w-full shrink-0 flex-col items-center gap-1.5">
-        <p className="text-center text-[clamp(0.65rem,2.2vw,0.9rem)] font-bold text-ink-soft">
-          Hecho con amor para Anto 💗
+        <p className="flex items-center justify-center gap-1 text-center text-[clamp(0.65rem,2.2vw,0.9rem)] font-bold text-ink-soft">
+          Hecho con amor para Anto <Heart size={14} className="text-rose" aria-hidden="true" />
         </p>
         <div className="w-full [@media(max-height:600px)]:hidden">
           <InstallCard />

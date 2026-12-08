@@ -1,3 +1,4 @@
+import { Heart, PartyPopper } from 'lucide-react'
 import type { Order } from '../../types/orders'
 import { OrderStatusBadge } from '../orders/OrderStatusBadge'
 import { OrderTiles } from '../orders/OrderTiles'
@@ -28,13 +29,13 @@ export function CustomerOrders({ orders }: { orders: Order[] }) {
             </p>
           )}
           {order.status === 'ready' && (
-            <p className="mt-2 text-center text-sm font-black text-[#236d48]">
-              🎉 ¡Tu pedido está listo!
+            <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-sm font-black text-[#236d48]">
+              <PartyPopper size={18} aria-hidden="true" /> ¡Tu pedido está listo!
             </p>
           )}
           {order.status === 'delivered' && (
-            <p className="mt-2 text-center text-sm font-black text-[#236d48]">
-              ¡Gracias por tu compra! 💗
+            <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-sm font-black text-[#236d48]">
+              ¡Gracias por tu compra! <Heart size={16} className="text-rose" aria-hidden="true" />
             </p>
           )}
         </li>

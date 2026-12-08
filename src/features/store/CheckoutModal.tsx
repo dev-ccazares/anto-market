@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Banknote, CheckCircle2, Coins } from 'lucide-react'
+import { Banknote, CheckCircle2, Coins, Undo2 } from 'lucide-react'
 import type { Order } from '../../types/orders'
 import { Button } from '../../components/Button'
 import { Modal } from '../../components/Modal'
@@ -13,10 +13,10 @@ interface CheckoutModalProps {
 }
 
 const moneyOptions = [
-  { value: 1, label: '🪙 $1' },
-  { value: 2, label: '🪙 $2' },
-  { value: 5, label: '💵 $5' },
-  { value: 10, label: '💵 $10' },
+  { value: 1, label: '$1' },
+  { value: 2, label: '$2' },
+  { value: 5, label: '$5' },
+  { value: 10, label: '$10' },
 ]
 
 export function CheckoutModal({ open, order, onClose, onFinish }: CheckoutModalProps) {
@@ -36,8 +36,8 @@ export function CheckoutModal({ open, order, onClose, onFinish }: CheckoutModalP
   return (
     <Modal open={open} onClose={onClose} title="¡A la cajita registradora!" size="md">
       <div className="text-center">
-        <div className="text-6xl" aria-hidden="true">
-          💵
+        <div className="flex justify-center text-berry" aria-hidden="true">
+          <Banknote size={64} strokeWidth={1.8} />
         </div>
         <div className="mt-3 rounded-2xl bg-butter px-4 py-3">
           <p className="text-sm font-black text-[#7a5a16]">Total a pagar</p>
@@ -64,12 +64,18 @@ export function CheckoutModal({ open, order, onClose, onFinish }: CheckoutModalP
         </div>
 
         <p
-          className={`mt-4 min-h-12 rounded-2xl px-3 py-2 text-xl font-black ${
+          className={`mt-4 flex min-h-12 items-center justify-center gap-1.5 rounded-2xl px-3 py-2 text-xl font-black ${
             canFinish ? 'bg-mint text-[#236d48]' : 'bg-[#ffe1e1] text-[#8a2f2f]'
           }`}
           aria-live="polite"
         >
-          {canFinish ? `✓ Cambio: ${formatMoney(change)}` : `Faltan ${formatMoney(Math.max(0, due - received))}`}
+          {canFinish ? (
+            <>
+              <CheckCircle2 size={22} aria-hidden="true" /> Cambio: {formatMoney(change)}
+            </>
+          ) : (
+            `Faltan ${formatMoney(Math.max(0, due - received))}`
+          )}
         </p>
 
         <div className="mt-4 space-y-2">
@@ -81,13 +87,18 @@ export function CheckoutModal({ open, order, onClose, onFinish }: CheckoutModalP
             disabled={!canFinish}
             icon={<CheckCircle2 size={24} />}
           >
-            🎁 ¡Pedido listo!
+            ¡Pedido listo!
           </Button>
-          <Button variant="soft" block onClick={() => setReceived(due)}>
-            💰 Pago exacto
+          <Button
+            variant="soft"
+            block
+            onClick={() => setReceived(due)}
+            icon={<Banknote size={20} />}
+          >
+            Pago exacto
           </Button>
-          <Button variant="ghost" block onClick={onClose}>
-            ↩ Volver
+          <Button variant="ghost" block onClick={onClose} icon={<Undo2 size={20} />}>
+            Volver
           </Button>
         </div>
       </div>

@@ -64,10 +64,7 @@ export function ProductCard({
         )}
       >
         {quantity > 0 && (
-          <span
-            key={quantity}
-            className="absolute -right-1.5 -top-1.5 grid min-w-10 place-items-center rounded-full border-2 border-white bg-berry px-2 py-0.5 text-lg font-black text-white shadow"
-          >
+          <span className="absolute -right-1.5 -top-1.5 grid min-w-10 place-items-center rounded-full border-2 border-white bg-berry px-2 py-0.5 text-lg font-black text-white shadow">
             ×{quantity}
           </span>
         )}
@@ -102,7 +99,7 @@ export function ProductCard({
           type="button"
           onClick={handleRemove}
           aria-label={`Quitar uno de ${product.name}`}
-          className="absolute left-1 top-1 z-10 grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-white text-berry shadow-[0_3px_0_#f3d3e2] transition-[transform,box-shadow] duration-150 hover:bg-cream active:translate-y-0.5 active:shadow-none"
+          className="absolute left-1 top-1 z-10 grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-[#ffd7d7] text-[#8a2f2f] shadow-[0_3px_0_#e8a0a0] transition-[transform,box-shadow,background-color] duration-150 hover:bg-[#ffe2e2] active:translate-y-0.5 active:shadow-none"
         >
           <Minus size={20} strokeWidth={3} aria-hidden="true" />
         </button>

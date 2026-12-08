@@ -1,5 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
-import { Ear, Sparkles, Trash2, Users } from 'lucide-react'
+import {
+  Banknote,
+  Bird,
+  Cat,
+  ChefHat,
+  Dog,
+  Ear,
+  Heart,
+  HeartHandshake,
+  Minus,
+  Panda,
+  PartyPopper,
+  Rabbit,
+  ShoppingCart,
+  Sparkles,
+  Squirrel,
+  Star,
+  Trash2,
+  Users,
+  UtensilsCrossed,
+} from 'lucide-react'
 import { Button } from '../../components/Button'
 import { Modal } from '../../components/Modal'
 import { ProductArt } from '../../components/ProductArt'
@@ -25,13 +45,18 @@ import type { OrderLine } from '../../types/catalog'
 import { formatMoney } from '../../utils/format'
 import { customerLabel } from '../../utils/labels'
 
-const animals = ['🐻', '🐰', '🐱', '🐶', '🦊', '🐼']
+function OrderFace({ order }: { order: Order }) {
+  if (order.source === 'remote') return <ChefHat size={44} strokeWidth={2.2} aria-hidden="true" />
+  if (order.source === 'manual')
+    return <HeartHandshake size={44} strokeWidth={2.2} aria-hidden="true" />
 
-function faceFor(order: Order): string {
-  if (order.source === 'remote') return '🧑‍🍳'
-  if (order.source === 'manual') return '👩‍👧'
-  const index = order.id.charCodeAt(0) % animals.length
-  return animals[index] ?? '🐻'
+  const index = order.id.charCodeAt(0) % 6
+  if (index === 1) return <Cat size={44} strokeWidth={2.2} aria-hidden="true" />
+  if (index === 2) return <Dog size={44} strokeWidth={2.2} aria-hidden="true" />
+  if (index === 3) return <Squirrel size={44} strokeWidth={2.2} aria-hidden="true" />
+  if (index === 4) return <Panda size={44} strokeWidth={2.2} aria-hidden="true" />
+  if (index === 5) return <Bird size={44} strokeWidth={2.2} aria-hidden="true" />
+  return <Rabbit size={44} strokeWidth={2.2} aria-hidden="true" />
 }
 
 /**
@@ -217,11 +242,11 @@ export function StoreScreen() {
       return
     }
     if (Object.keys(cart).length === 0) {
-      setMessage('👆 Agrega un producto primero.')
+      setMessage('Agrega un producto primero.')
       return
     }
     if (!orderMatchesItems(currentOrder, cart)) {
-      setMessage('💡 Falta algo del pedido. Escucha al cliente.')
+      setMessage('Falta algo del pedido. Escucha al cliente.')
       if (useAppStore.getState().soundEnabled) {
         speechService.speak('Falta algo del pedido. Escucha al cliente.', { interrupt: true })
       }
@@ -292,8 +317,8 @@ export function StoreScreen() {
               {currentOrder ? (
                 <>
                   <div className="mb-2 flex items-center gap-2">
-                    <span className="text-5xl" aria-hidden="true">
-                      {faceFor(currentOrder)}
+                    <span className="text-berry">
+                      <OrderFace order={currentOrder} />
                     </span>
                     <div className="min-w-0 flex-1">
                       <h2 className="truncate text-xl font-black text-berry">
@@ -328,8 +353,8 @@ export function StoreScreen() {
                 </>
               ) : (
                 <div className="py-2 text-center">
-                  <div className="text-6xl" aria-hidden="true">
-                    🐻
+                  <div className="flex justify-center text-berry" aria-hidden="true">
+                    <Panda size={60} strokeWidth={1.8} />
                   </div>
                   <h2 className="mt-1 text-xl font-black text-berry">¿Quién viene a comer?</h2>
                   <p className="mt-1 text-sm font-bold text-ink-soft">
@@ -346,8 +371,9 @@ export function StoreScreen() {
                         setMode('manual')
                         setManualOpen(true)
                       }}
+                      icon={<ChefHat size={22} />}
                     >
-                      👩‍🍳 Yo elijo
+                      Yo elijo
                     </Button>
                   </div>
                 </div>
@@ -356,7 +382,9 @@ export function StoreScreen() {
 
             <section className="rounded-[2rem] border-2 border-white bg-white/85 p-3 shadow-[0_6px_0_#eed8d0] sm:p-4">
               <div className="mb-2 flex items-center justify-between">
-                <h2 className="text-lg font-black text-berry">🛒 Preparando con amor</h2>
+                <h2 className="flex items-center gap-1.5 text-lg font-black text-berry">
+                  <ShoppingCart size={20} aria-hidden="true" /> Preparando con amor
+                </h2>
                 <span className="rounded-full bg-mint px-3 py-1 text-sm font-black text-[#236d48]">
                   {cartEntries.length} {cartEntries.length === 1 ? 'delicia' : 'delicias'}
                 </span>
@@ -378,13 +406,12 @@ export function StoreScreen() {
                       </span>
                       <span className="text-lg font-black text-berry">×{quantity}</span>
                       <Button
-                        variant="soft"
+                        variant="danger"
                         size="sm"
                         onClick={() => handleRemove(product.id)}
                         aria-label={`Quitar ${product.name}`}
-                      >
-                        −
-                      </Button>
+                        icon={<Minus size={18} strokeWidth={3} />}
+                      />
                     </li>
                   ))}
                 </ul>
@@ -400,8 +427,9 @@ export function StoreScreen() {
                   block
                   onClick={handleCheckout}
                   disabled={!currentOrder || cartEntries.length === 0}
+                  icon={<Banknote size={22} />}
                 >
-                  💵 Cobrar
+                  Cobrar
                 </Button>
                 <Button variant="danger" size="sm" block onClick={() => setCart({})} icon={<Trash2 size={18} />}>
                   Vaciar pedido
@@ -420,7 +448,9 @@ export function StoreScreen() {
 
           <section className="order-2 rounded-[2rem] border-2 border-white bg-white/80 p-3 shadow-[0_6px_0_#eed8d0] sm:p-5 lg:order-1">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-xl font-black text-berry sm:text-2xl">🍽️ Delicias de Anto</h2>
+              <h2 className="flex items-center gap-1.5 text-xl font-black text-berry sm:text-2xl">
+                <UtensilsCrossed size={22} aria-hidden="true" /> Delicias de Anto
+              </h2>
               <div className="flex gap-1 rounded-2xl bg-cream p-1">
                 <button
                   type="button"
@@ -428,11 +458,11 @@ export function StoreScreen() {
                     setMode('surprise')
                     if (!currentOrder) void createSurprise()
                   }}
-                  className={`min-h-10 rounded-xl px-2.5 py-1.5 text-xs font-black transition sm:text-sm ${
+                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-black transition sm:text-sm ${
                     mode === 'surprise' ? 'bg-mint text-[#236d48] shadow-[0_3px_0_#9bd8ae]' : 'text-ink-soft'
                   }`}
                 >
-                  🐻 Sorpresa
+                  <Panda size={16} aria-hidden="true" /> Sorpresa
                 </button>
                 <button
                   type="button"
@@ -444,11 +474,11 @@ export function StoreScreen() {
                     setMode('manual')
                     setManualOpen(true)
                   }}
-                  className={`min-h-10 rounded-xl px-2.5 py-1.5 text-xs font-black transition sm:text-sm ${
+                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-black transition sm:text-sm ${
                     mode === 'manual' ? 'bg-lilac text-[#5b3f8a] shadow-[0_3px_0_#cbbcf0]' : 'text-ink-soft'
                   }`}
                 >
-                  💗 Yo soy el cliente
+                  <Heart size={16} aria-hidden="true" /> Yo soy el cliente
                 </button>
               </div>
             </div>
@@ -501,11 +531,15 @@ export function StoreScreen() {
       {celebrating && (
         <div className="pointer-events-none fixed inset-0 z-40 grid place-items-center bg-[#56364e]/35 p-4">
           <div className="animate-pop rounded-[2.5rem] border-4 border-white bg-white px-8 py-7 text-center shadow-2xl">
-            <div className="text-7xl" aria-hidden="true">
-              🎉
+            <div className="flex justify-center text-berry" aria-hidden="true">
+              <PartyPopper size={68} strokeWidth={1.8} />
             </div>
             <p className="mt-2 text-3xl font-black text-berry">¡Venta realizada!</p>
-            <p className="text-lg font-extrabold text-ink-soft">⭐ ¡Excelente trabajo, Anto! ⭐</p>
+            <p className="flex items-center justify-center gap-1.5 text-lg font-extrabold text-ink-soft">
+              <Star size={20} className="text-[#e7b53b]" aria-hidden="true" />
+              ¡Excelente trabajo, Anto!
+              <Star size={20} className="text-[#e7b53b]" aria-hidden="true" />
+            </p>
           </div>
         </div>
       )}

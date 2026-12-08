@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Check, ChefHat, Minus, Plus, Undo2 } from 'lucide-react'
 import type { OrderLine, Product } from '../../types/catalog'
 import { Button } from '../../components/Button'
 import { Modal } from '../../components/Modal'
@@ -37,7 +38,17 @@ export function ManualOrderModal({ open, products, onClose, onSend }: ManualOrde
   }))
 
   return (
-    <Modal open={open} onClose={onClose} title="👩‍🍳 ¿Qué delicia te apetece?" size="xl">
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={
+        <span className="inline-flex items-center gap-2">
+          <ChefHat size={28} className="shrink-0 text-berry" aria-hidden="true" />
+          ¿Qué delicia te apetece?
+        </span>
+      }
+      size="xl"
+    >
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
         {products.map((product) => (
           <div
@@ -53,14 +64,13 @@ export function ManualOrderModal({ open, products, onClose, onSend }: ManualOrde
             </p>
             <div className="mt-1 flex items-center gap-2">
               <Button
-                variant="soft"
+                variant="danger"
                 size="sm"
                 onClick={() => change(product.id, -1)}
                 aria-label={`Quitar ${product.name}`}
                 disabled={!draft[product.id]}
-              >
-                −
-              </Button>
+                icon={<Minus size={18} strokeWidth={3} />}
+              />
               <span className="min-w-6 text-center text-2xl font-black text-berry">
                 {draft[product.id] ?? 0}
               </span>
@@ -70,9 +80,8 @@ export function ManualOrderModal({ open, products, onClose, onSend }: ManualOrde
                 onClick={() => change(product.id, 1)}
                 aria-label={`Agregar ${product.name}`}
                 disabled={(draft[product.id] ?? 0) >= 3}
-              >
-                +
-              </Button>
+                icon={<Plus size={18} strokeWidth={3} />}
+              />
             </div>
           </div>
         ))}
@@ -86,11 +95,12 @@ export function ManualOrderModal({ open, products, onClose, onSend }: ManualOrde
             if (items.length) onSend(items)
           }}
           disabled={items.length === 0}
+          icon={<Check size={20} strokeWidth={3} />}
         >
-          ✅ Enviar pedido a Anto
+          Enviar pedido a Anto
         </Button>
-        <Button variant="ghost" block onClick={onClose}>
-          ↩ Volver
+        <Button variant="ghost" block onClick={onClose} icon={<Undo2 size={20} />}>
+          Volver
         </Button>
       </div>
     </Modal>

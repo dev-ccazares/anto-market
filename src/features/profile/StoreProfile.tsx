@@ -3,6 +3,8 @@ import {
   CakeSlice,
   Check,
   Copy,
+  Minus,
+  Plus,
   QrCode,
   ReceiptText,
   RefreshCw,
@@ -433,25 +435,23 @@ export function StoreProfile({ open, onClose }: { open: boolean; onClose: () => 
                 </div>
                 <div className="flex items-center gap-1">
                   <Button
-                    variant="soft"
+                    variant="danger"
                     size="sm"
                     aria-label={`Bajar precio de ${product.name}`}
                     onClick={() => void updatePrice(product.id, product.price - 1)}
                     disabled={product.price <= 0}
-                  >
-                    −
-                  </Button>
+                    icon={<Minus size={18} strokeWidth={3} />}
+                  />
                   <span className="min-w-12 text-center text-lg font-black text-berry">
                     {formatMoney(product.price)}
                   </span>
                   <Button
-                    variant="soft"
+                    variant="primary"
                     size="sm"
                     aria-label={`Subir precio de ${product.name}`}
                     onClick={() => void updatePrice(product.id, product.price + 1)}
-                  >
-                    +
-                  </Button>
+                    icon={<Plus size={18} strokeWidth={3} />}
+                  />
                 </div>
                 <Button
                   variant={product.available ? 'green' : 'soft'}

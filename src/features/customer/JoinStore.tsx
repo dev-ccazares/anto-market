@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowLeft, Camera, Link2, QrCode } from 'lucide-react'
+import { ArrowLeft, Bell, Camera, Link2, QrCode } from 'lucide-react'
 import { BrandMark, BrandTitle } from '../../components/Brand'
 import { Button } from '../../components/Button'
 import { QrScanner } from './QrScanner'
@@ -114,8 +114,15 @@ export function JoinStore() {
         )}
 
         <div className="mt-4 grid gap-2">
-          <Button type="submit" variant="green" size="lg" block disabled={busy}>
-            {busy ? 'Conectando…' : '🛎️ Conectar con la tienda'}
+          <Button
+            type="submit"
+            variant="green"
+            size="lg"
+            block
+            disabled={busy}
+            icon={<Bell size={20} />}
+          >
+            {busy ? 'Conectando…' : 'Conectar con la tienda'}
           </Button>
           <div className="grid grid-cols-2 gap-2">
             <Button

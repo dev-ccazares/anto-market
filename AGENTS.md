@@ -161,8 +161,10 @@ breaking changes.
 - Prefer small focused modules over new god components.
 - Keep accessibility labels and `aria-live` feedback for actions.
 - Menu artwork is local hand-drawn SVG in `components/ProductIcon.tsx`
-  (`ProductArt` normalises old stored emoji/cupcake shapes). Do not add image
-  files, emoji rendering for new products or external art.
+  (`ProductArt` maps old stored emoji/cupcake shapes to that SVG and never
+  renders emoji). Do not add image files, emoji rendering or external art.
+- Use `lucide-react` icons for buttons, headings, status lines and other UI
+  chrome instead of emojis.
 - Do not add dependencies that require a backend or paid service.
 
 ## Deployment

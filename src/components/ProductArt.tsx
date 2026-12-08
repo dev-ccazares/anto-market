@@ -16,17 +16,10 @@ const sizeClasses = {
   xl: 'size-32',
 } as const
 
-const emojiSizeClasses = {
-  xs: 'size-7 text-2xl',
-  sm: 'size-10 text-3xl',
-  md: 'size-16 text-5xl',
-  lg: 'size-24 text-6xl',
-  xl: 'size-32 text-7xl',
-} as const
-
 /**
- * Old databases and saved orders may still carry an emoji, so map it to the
- * matching drawing instead of rendering a different picture than the menu.
+ * Old databases and saved orders may still carry an emoji. It is only used to
+ * pick the matching drawing: emojis are never rendered, because the menu is
+ * exclusively hand-drawn SVG art.
  */
 const legacyEmojiIcons: Record<string, ProductIconName> = {
   '🍪': 'cookie',
@@ -40,47 +33,29 @@ const legacyEmojiIcons: Record<string, ProductIconName> = {
   '🥛': 'milk',
 }
 
-type NormalizedArt =
-  | { kind: 'icon'; name: ProductIconName; color?: string }
-  | { kind: 'emoji'; emoji: string }
+type NormalizedArt = { name: ProductIconName; color?: string }
 
 /** Single place that understands every stored art shape. */
 function normalizeArt(art: ProductArtType): NormalizedArt {
   switch (art.kind) {
     case 'icon':
-      return { kind: 'icon', name: art.name, color: art.color }
+      return { name: art.name, color: art.color }
     case 'cupcake':
-      return { kind: 'icon', name: 'cupcake', color: art.color }
-    case 'emoji': {
-      const name = legacyEmojiIcons[art.emoji]
-      return name ? { kind: 'icon', name } : { kind: 'emoji', emoji: art.emoji }
-    }
+      return { name: 'cupcake', color: art.color }
+    case 'emoji':
+      // Unknown legacy emojis fall back to the brand cupcake, never to text art.
+      return { name: legacyEmojiIcons[art.emoji] ?? 'cupcake' }
   }
 }
 
 export function ProductArt({ art, size = 'md', className }: ProductArtProps) {
   const normalized = normalizeArt(art)
 
-  if (normalized.kind === 'icon') {
-    return (
-      <ProductIcon
-        name={normalized.name}
-        color={normalized.color}
-        className={cn(sizeClasses[size], className)}
-      />
-    )
-  }
-
   return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        emojiSizeClasses[size],
-        'inline-flex shrink-0 items-center justify-center leading-none',
-        className,
-      )}
-    >
-      {normalized.emoji}
-    </span>
+    <ProductIcon
+      name={normalized.name}
+      color={normalized.color}
+      className={cn(sizeClasses[size], className)}
+    />
   )
 }

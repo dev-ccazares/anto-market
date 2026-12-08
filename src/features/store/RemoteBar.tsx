@@ -1,4 +1,4 @@
-import { Bell, Users } from 'lucide-react'
+import { Bell, QrCode, Star, Users, Wallet } from 'lucide-react'
 import { Button } from '../../components/Button'
 import { ConnectionBadge } from '../../components/ConnectionBadge'
 import { useStoreStore } from '../../stores/storeStore'
@@ -31,7 +31,10 @@ export function RemoteBar({
         {queueCount} {queueCount === 1 ? 'pedido en espera' : 'pedidos en espera'}
       </span>
       <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e6f8ee] px-3 py-1.5 text-sm font-black text-[#236d48]">
-        ⭐ Ventas: {salesCount} · 💰 {formatMoney(earned)}
+        <Star size={16} strokeWidth={3} aria-hidden="true" />
+        {salesCount} ventas
+        <Wallet size={16} strokeWidth={3} aria-hidden="true" />
+        {formatMoney(earned)}
       </span>
       <ConnectionBadge
         tone={hostStatus === 'online' ? 'online' : hostStatus === 'connecting' ? 'connecting' : 'offline'}
@@ -47,8 +50,13 @@ export function RemoteBar({
         <span className="hidden text-xs font-bold text-ink-soft sm:inline">
           Los pedidos nuevos se atienden solos.
         </span>
-        <Button variant="soft" size="sm" onClick={onOpenProfile}>
-          📱 Código y QR
+        <Button
+          variant="soft"
+          size="sm"
+          onClick={onOpenProfile}
+          icon={<QrCode size={18} />}
+        >
+          Código y QR
         </Button>
       </div>
     </div>
