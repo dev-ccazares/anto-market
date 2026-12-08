@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Banknote, CheckCircle2, Coins, Undo2 } from 'lucide-react'
 import type { Order } from '../../types/orders'
 import { Button } from '../../components/Button'
+import { CashArt } from '../../components/CashArt'
 import { Modal } from '../../components/Modal'
 import { formatMoney } from '../../utils/format'
 
@@ -36,8 +37,8 @@ export function CheckoutModal({ open, order, onClose, onFinish }: CheckoutModalP
   return (
     <Modal open={open} onClose={onClose} title="¡A la cajita registradora!" size="md">
       <div className="text-center">
-        <div className="flex justify-center text-berry" aria-hidden="true">
-          <Banknote size={64} strokeWidth={1.8} />
+        <div className="flex justify-center" aria-hidden="true">
+          <CashArt className="h-20 w-30" />
         </div>
         <div className="mt-3 rounded-2xl bg-butter px-4 py-3">
           <p className="text-sm font-black text-[#7a5a16]">Total a pagar</p>
@@ -63,7 +64,7 @@ export function CheckoutModal({ open, order, onClose, onFinish }: CheckoutModalP
           {moneyOptions.map((option) => (
             <Button
               key={option.value}
-              variant="green"
+              variant="lilac"
               size="lg"
               onClick={() => setReceived((value) => value + option.value)}
               icon={option.value <= 2 ? <Coins size={22} /> : <Banknote size={22} />}

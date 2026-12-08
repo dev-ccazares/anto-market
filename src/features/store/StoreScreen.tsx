@@ -301,7 +301,7 @@ export function StoreScreen() {
 
   return (
     <div className="min-h-svh pb-6">
-      <StoreHeader onOpenProfile={() => openProfile()} />
+      <StoreHeader onOpenProfile={() => openProfile('shop')} />
 
       <main className="mx-auto max-w-7xl px-3 pt-3 sm:px-5">
         <RemoteBar
