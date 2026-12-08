@@ -55,7 +55,7 @@ export function CustomerProfile({ open, onClose }: { open: boolean; onClose: () 
             className="mt-3"
             onClick={() => {
               updateProfile(name)
-              showToast('Perfil guardado.')
+              showToast('Perfil guardado.', Save)
             }}
             icon={<Save size={18} />}
           >

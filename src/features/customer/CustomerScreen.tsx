@@ -219,7 +219,7 @@ export function CustomerScreen() {
                   onClick={() => {
                     clearCart()
                     setSendError('')
-                    showToast('Carrito vaciado.')
+                    showToast('Carrito vaciado.', Trash2)
                   }}
                   disabled={cartEntries.length === 0}
                   icon={<Trash2 size={16} />}

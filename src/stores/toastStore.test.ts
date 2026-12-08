@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { Save, Trash2 } from 'lucide-react'
 import { TOAST_DURATION_MS, useToastStore } from './toastStore'
 
 beforeEach(() => {
@@ -13,9 +14,10 @@ afterEach(() => {
 
 describe('small notifications', () => {
   it('dismisses a cart confirmation automatically after three seconds', () => {
-    useToastStore.getState().showToast('Carrito vaciado.')
+    useToastStore.getState().showToast('Carrito vaciado.', Trash2)
 
     expect(useToastStore.getState().toast?.message).toBe('Carrito vaciado.')
+    expect(useToastStore.getState().toast?.icon).toBe(Trash2)
     vi.advanceTimersByTime(TOAST_DURATION_MS - 1)
     expect(useToastStore.getState().toast).not.toBeNull()
     vi.advanceTimersByTime(1)
@@ -24,13 +26,14 @@ describe('small notifications', () => {
   })
 
   it('replaces the previous notification and restarts its timeout', () => {
-    useToastStore.getState().showToast('Carrito vaciado.')
+    useToastStore.getState().showToast('Carrito vaciado.', Trash2)
     vi.advanceTimersByTime(2000)
-    useToastStore.getState().showToast('Perfil guardado.')
+    useToastStore.getState().showToast('Perfil guardado.', Save)
 
     expect(vi.getTimerCount()).toBe(1)
     vi.advanceTimersByTime(1000)
     expect(useToastStore.getState().toast?.message).toBe('Perfil guardado.')
+    expect(useToastStore.getState().toast?.icon).toBe(Save)
     vi.advanceTimersByTime(2000)
     expect(useToastStore.getState().toast).toBeNull()
   })

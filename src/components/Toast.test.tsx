@@ -1,10 +1,11 @@
 import { renderToStaticMarkup } from 'react-dom/server'
+import { Save, Trash2, type LucideIcon } from 'lucide-react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { TOAST_DURATION_MS } from '../stores/toastStore'
 import { Toast } from './Toast'
 
 const toastState = vi.hoisted(() => ({
-  toast: null as { id: number; message: string } | null,
+  toast: null as { id: number; message: string; icon?: LucideIcon } | null,
   dismissToast: vi.fn(),
 }))
 
@@ -47,5 +48,23 @@ describe('glass toast', () => {
     // The only icon left is the accessible close action.
     expect(html.match(/<svg\b/g)).toHaveLength(1)
     expect(html).not.toMatch(/#(?:8defff|b7f5ff|b8caff)/i)
+  })
+
+  it.each([
+    { message: 'Carrito vaciado.', Icon: Trash2 },
+    { message: 'Perfil guardado.', Icon: Save },
+  ])('uses the action icon for "$message" without a colored badge', ({ message, Icon }) => {
+    toastState.toast = { id: 1, message, icon: Icon }
+    const html = renderToStaticMarkup(<Toast />)
+    const iconHtml = renderToStaticMarkup(
+      <Icon size={20} className="shrink-0" aria-hidden="true" />,
+    )
+
+    expect(html).toContain(iconHtml)
+    expect(html).toContain(message)
+    expect(html.match(/<svg\b/g)).toHaveLength(2)
+    expect(html).toContain('text-ink')
+    expect(html).not.toContain('text-berry')
+    expect(html).not.toContain('¡Listo!')
   })
 })

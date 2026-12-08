@@ -1,10 +1,11 @@
 import { create } from 'zustand'
+import type { LucideIcon } from 'lucide-react'
 
 export const TOAST_DURATION_MS = 3000
 
 interface ToastState {
-  toast: { id: number; message: string } | null
-  showToast: (message: string) => void
+  toast: { id: number; message: string; icon?: LucideIcon } | null
+  showToast: (message: string, icon?: LucideIcon) => void
   dismissToast: () => void
 }
 
@@ -20,9 +21,9 @@ export const useToastStore = create<ToastState>((set) => {
 
   return {
     toast: null,
-    showToast: (message) => {
+    showToast: (message, icon) => {
       clearTimeout(timer)
-      set({ toast: { id: ++nextId, message } })
+      set({ toast: { id: ++nextId, message, icon } })
       timer = setTimeout(dismissToast, TOAST_DURATION_MS)
     },
     dismissToast,
