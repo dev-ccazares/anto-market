@@ -289,6 +289,10 @@ export function CustomerScreen() {
                   addToCart(productId)
                   if (useAppStore.getState().soundEnabled) playPop()
                 }}
+                onRemove={(productId) => {
+                  addToCart(productId, -1)
+                  if (useAppStore.getState().soundEnabled) playPop()
+                }}
               />
             )}
             <p className="mt-3 text-center text-xs font-bold text-ink-soft">

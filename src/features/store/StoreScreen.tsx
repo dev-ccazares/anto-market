@@ -461,6 +461,7 @@ export function StoreScreen() {
               products={products}
               quantities={cart}
               onAdd={handleAdd}
+              onRemove={handleRemove}
               disabled={!currentOrder}
             />
             <p className="mt-3 flex items-center justify-center gap-1.5 text-xs font-bold text-ink-soft">

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Minus } from 'lucide-react'
 import type { Product } from '../../types/catalog'
 import { ProductArt } from '../../components/ProductArt'
 import { formatMoney } from '../../utils/format'
@@ -14,6 +15,7 @@ interface ProductCardProps {
   product: Product
   quantity?: number
   onAdd?: () => void
+  onRemove?: () => void
   disabled?: boolean
   compact?: boolean
 }
@@ -22,6 +24,7 @@ export function ProductCard({
   product,
   quantity = 0,
   onAdd,
+  onRemove,
   disabled,
   compact = false,
 }: ProductCardProps) {
@@ -36,52 +39,74 @@ export function ProductCard({
     onAdd?.()
   }
 
+  const handleRemove = () => {
+    if (quantity <= 0) return
+    onRemove?.()
+  }
+
   return (
-    <button
-      type="button"
-      onClick={handleAdd}
-      disabled={isDisabled}
-      aria-label={`Agregar ${product.name}, ${formatMoney(product.price)}`}
+    <div
       className={cn(
-        'group relative flex flex-col items-center justify-center gap-1.5 rounded-3xl border-2 border-white p-3 text-center transition-[transform,box-shadow] duration-150 active:translate-y-1 active:shadow-none',
-        tone,
+        'group relative flex transition-transform duration-150',
         compact ? 'min-h-32' : 'min-h-40 sm:min-h-44',
-        isDisabled && 'opacity-45 grayscale-[0.35]',
         !isDisabled && 'hover:-translate-y-0.5',
       )}
     >
-      {quantity > 0 && (
-        <span
-          key={quantity}
-          className="absolute -right-1.5 -top-1.5 grid min-w-10 animate-pop place-items-center rounded-full border-2 border-white bg-berry px-2 py-0.5 text-lg font-black text-white shadow"
-        >
-          ×{quantity}
-        </span>
-      )}
-      {!product.available && (
-        <span className="absolute left-1/2 top-2 -translate-x-1/2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-black text-ink-soft">
-          No hay
-        </span>
-      )}
-
-      {/* Re-keying the wrapper restarts the CSS animation on every tap. */}
-      <span
-        key={taps}
+      <button
+        type="button"
+        onClick={handleAdd}
+        disabled={isDisabled}
+        aria-label={`Agregar ${product.name}, ${formatMoney(product.price)}`}
         className={cn(
-          'inline-flex transition-transform duration-200',
-          taps > 0 && 'animate-pop',
-          !isDisabled && 'group-hover:-rotate-3 group-active:scale-90',
+          'relative flex w-full flex-col items-center justify-center gap-1.5 rounded-3xl border-2 border-white p-3 text-center transition-[transform,box-shadow] duration-150 active:translate-y-1 active:shadow-none',
+          tone,
+          isDisabled && 'opacity-45 grayscale-[0.35]',
         )}
       >
-        <ProductArt art={product.art} size={compact ? 'md' : 'lg'} />
-      </span>
+        {quantity > 0 && (
+          <span
+            key={quantity}
+            className="absolute -right-1.5 -top-1.5 grid min-w-10 place-items-center rounded-full border-2 border-white bg-berry px-2 py-0.5 text-lg font-black text-white shadow"
+          >
+            ×{quantity}
+          </span>
+        )}
+        {!product.available && (
+          <span className="absolute left-1/2 top-2 -translate-x-1/2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-black text-ink-soft">
+            No hay
+          </span>
+        )}
 
-      <span className="line-clamp-2 text-xs font-extrabold leading-tight text-ink sm:text-sm">
-        {product.name}
-      </span>
-      <span className="rounded-full bg-white px-2.5 py-0.5 text-sm font-black text-berry">
-        {formatMoney(product.price)}
-      </span>
-    </button>
+        {/* Re-keying the wrapper restarts the CSS animation on every tap. */}
+        <span
+          key={taps}
+          className={cn(
+            'inline-flex transition-transform duration-200',
+            taps > 0 && 'animate-pop',
+            !isDisabled && 'group-hover:-rotate-3 group-active:scale-90',
+          )}
+        >
+          <ProductArt art={product.art} size={compact ? 'md' : 'lg'} />
+        </span>
+
+        <span className="line-clamp-2 text-xs font-extrabold leading-tight text-ink sm:text-sm">
+          {product.name}
+        </span>
+        <span className="rounded-full bg-white px-2.5 py-0.5 text-sm font-black text-berry">
+          {formatMoney(product.price)}
+        </span>
+      </button>
+
+      {quantity > 0 && onRemove && (
+        <button
+          type="button"
+          onClick={handleRemove}
+          aria-label={`Quitar uno de ${product.name}`}
+          className="absolute left-1 top-1 z-10 grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-white text-berry shadow-[0_3px_0_#f3d3e2] transition-[transform,box-shadow] duration-150 hover:bg-cream active:translate-y-0.5 active:shadow-none"
+        >
+          <Minus size={20} strokeWidth={3} aria-hidden="true" />
+        </button>
+      )}
+    </div>
   )
 }

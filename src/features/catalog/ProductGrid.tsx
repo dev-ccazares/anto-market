@@ -6,6 +6,7 @@ interface ProductGridProps {
   products: Product[]
   quantities?: Record<string, number>
   onAdd?: (productId: string) => void
+  onRemove?: (productId: string) => void
   disabled?: boolean
   className?: string
   compact?: boolean
@@ -15,6 +16,7 @@ export function ProductGrid({
   products,
   quantities = {},
   onAdd,
+  onRemove,
   disabled,
   className,
   compact,
@@ -27,6 +29,7 @@ export function ProductGrid({
           product={product}
           quantity={quantities[product.id] ?? 0}
           onAdd={onAdd ? () => onAdd(product.id) : undefined}
+          onRemove={onRemove ? () => onRemove(product.id) : undefined}
           disabled={disabled}
           compact={compact}
         />
