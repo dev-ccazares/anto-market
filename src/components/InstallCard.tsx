@@ -68,6 +68,7 @@ export function InstallCard() {
         <Button
           size="sm"
           variant="green"
+          icon={<Download size={18} />}
           onClick={() => {
             void promptEvent.prompt().then(() => {
               void promptEvent.userChoice.then((choice) => {

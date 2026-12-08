@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, ReactElement } from 'react'
 import { cn } from '../utils/cn'
 
 export type ButtonVariant =
@@ -16,7 +16,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant
   size?: ButtonSize
   block?: boolean
-  icon?: ReactNode
+  icon: ReactElement
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
@@ -58,7 +58,7 @@ export function Button({
       )}
       {...props}
     >
-      {icon}
+      <span className="inline-flex shrink-0" aria-hidden="true">{icon}</span>
       {children}
     </button>
   )

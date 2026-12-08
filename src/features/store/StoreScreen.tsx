@@ -16,6 +16,7 @@ import {
   Squirrel,
   Star,
   Trash2,
+  Undo2,
   Users,
   UtensilsCrossed,
 } from 'lucide-react'
@@ -477,7 +478,7 @@ export function StoreScreen() {
           >
             Sí, cancelar pedido
           </Button>
-          <Button variant="soft" block onClick={() => setCancelOpen(false)}>
+          <Button variant="soft" block onClick={() => setCancelOpen(false)} icon={<Undo2 size={20} />}>
             No, seguir cocinando
           </Button>
         </div>

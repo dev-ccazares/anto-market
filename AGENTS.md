@@ -174,6 +174,8 @@ breaking changes.
   renders emoji). Do not add image files, emoji rendering or external art.
 - Use `lucide-react` icons for buttons, headings, status lines and other UI
   chrome instead of emojis.
+- Every action button needs an icon and its text or accessible label; product
+  cards use the local product artwork. Keep icons from shrinking on mobile.
 - Do not add dependencies that require a backend or paid service.
 
 ## Deployment

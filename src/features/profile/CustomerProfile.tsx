@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { LogOut, RefreshCw, Save } from 'lucide-react'
+import { LogOut, RefreshCw, Save, Undo2 } from 'lucide-react'
 import { Button } from '../../components/Button'
 import { ConnectionBadge } from '../../components/ConnectionBadge'
 import { Modal } from '../../components/Modal'
@@ -150,7 +150,7 @@ export function CustomerProfile({ open, onClose }: { open: boolean; onClose: () 
                 >
                   Sí, cambiar
                 </Button>
-                <Button variant="soft" size="sm" onClick={() => setConfirmSwitch(false)}>
+                <Button variant="soft" size="sm" onClick={() => setConfirmSwitch(false)} icon={<Undo2 size={16} />}>
                   No, quedarme
                 </Button>
               </div>

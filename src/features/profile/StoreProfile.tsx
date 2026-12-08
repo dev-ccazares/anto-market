@@ -10,10 +10,13 @@ import {
   QrCode,
   ReceiptText,
   RefreshCw,
+  Save,
   Settings,
+  Undo2,
   Users,
   Wifi,
   WifiOff,
+  X,
 } from 'lucide-react'
 import { Button } from '../../components/Button'
 import { ConnectionBadge } from '../../components/ConnectionBadge'
@@ -140,7 +143,7 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
                   : 'text-ink-soft hover:bg-white/60',
               )}
             >
-              <Icon size={17} strokeWidth={2.8} />
+              <Icon size={17} strokeWidth={2.8} className="shrink-0" aria-hidden="true" />
               {item.label}
             </button>
           )
@@ -163,6 +166,7 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
               />
               <Button
                 variant="green"
+                icon={<Save size={18} />}
                 onClick={() => {
                   setName(nameDraft)
                   setNotice('Nombre guardado.')
@@ -298,7 +302,7 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
                   >
                     Sí, cambiar el código
                   </Button>
-                  <Button variant="soft" size="sm" onClick={() => setConfirmRefresh(false)}>
+                  <Button variant="soft" size="sm" onClick={() => setConfirmRefresh(false)} icon={<Undo2 size={16} />}>
                     No, conservar {identity.id}
                   </Button>
                 </div>
@@ -376,7 +380,7 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
           <section className="rounded-3xl bg-lilac/60 p-4">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-lg font-black text-[#5b3f8a]">Clientes conocidos</h3>
-              <Button variant="soft" size="sm" onClick={() => void loadKnownClients()}>
+              <Button variant="soft" size="sm" onClick={() => void loadKnownClients()} icon={<RefreshCw size={16} />}>
                 Actualizar
               </Button>
             </div>
@@ -479,7 +483,7 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
                   variant={product.available ? 'green' : 'soft'}
                   size="sm"
                   onClick={() => void toggleAvailable(product.id)}
-                  icon={product.available ? <Check size={16} /> : undefined}
+                  icon={product.available ? <Check size={16} /> : <X size={16} />}
                 >
                   {product.available ? 'Sí hay' : 'No hay'}
                 </Button>

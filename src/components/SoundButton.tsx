@@ -15,8 +15,8 @@ export function SoundButton({ compact = false }: { compact?: boolean }) {
       aria-label={soundEnabled ? 'Silenciar sonidos y voz' : 'Activar sonidos y voz'}
       title={soundEnabled ? 'Silenciar' : 'Activar sonido'}
       className="shrink-0"
+      icon={soundEnabled ? <Volume2 size={compact ? 20 : 24} /> : <VolumeX size={compact ? 20 : 24} />}
     >
-      {soundEnabled ? <Volume2 size={compact ? 20 : 24} /> : <VolumeX size={compact ? 20 : 24} />}
       {!compact && <span className="hidden sm:inline">{soundEnabled ? 'Sonido' : 'Silencio'}</span>}
     </Button>
   )

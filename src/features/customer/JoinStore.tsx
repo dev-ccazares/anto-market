@@ -101,8 +101,8 @@ export function JoinStore() {
             onClick={() => setScannerOpen(true)}
             aria-label="Escanear código QR"
             className="shrink-0"
+            icon={<QrCode size={26} />}
           >
-            <QrCode size={26} />
             <span className="hidden sm:inline">QR</span>
           </Button>
         </div>

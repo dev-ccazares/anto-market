@@ -127,18 +127,16 @@ export function CustomerScreen() {
             className="max-sm:hidden"
             aria-label="Reconectar con la tienda"
             title="Reconectar"
-          >
-            <RefreshCw size={20} />
-          </Button>
+            icon={<RefreshCw size={20} />}
+          />
           <Button
             variant="soft"
             size="sm"
             onClick={() => setProfileOpen(true)}
             aria-label="Mi perfil"
             title="Mi perfil"
-          >
-            <Settings size={20} />
-          </Button>
+            icon={<Settings size={20} />}
+          />
         </div>
       </header>
 

@@ -39,8 +39,8 @@ export function StoreHeader({ onOpenProfile }: { onOpenProfile: () => void }) {
           onClick={onOpenProfile}
           aria-label="Perfil de la tienda"
           className="shrink-0"
+          icon={<Settings size={24} />}
         >
-          <Settings size={24} />
           <span className="hidden sm:inline">Perfil</span>
         </Button>
         {hostStatus === 'online' ? (
