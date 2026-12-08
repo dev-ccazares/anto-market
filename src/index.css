@@ -130,6 +130,30 @@
   display: none;
 }
 
+.toast-glass {
+  background: linear-gradient(120deg, rgb(16 42 67 / 86%), rgb(22 78 99 / 80%));
+  box-shadow:
+    0 12px 32px rgb(7 33 50 / 24%),
+    inset 0 1px 0 rgb(255 255 255 / 22%);
+  -webkit-backdrop-filter: blur(20px) saturate(1.35);
+  backdrop-filter: blur(20px) saturate(1.35);
+}
+
+.toast-countdown {
+  animation: toast-countdown linear forwards;
+}
+
+@keyframes toast-countdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-countdown {
+    animation: none;
+  }
+}
+
 @media (width < 64rem) {
   .order-screen {
     padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
