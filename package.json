@@ -1,7 +1,7 @@
 {
   "name": "anto-market",
   "private": true,
-  "version": "1.0.31",
+  "version": "1.0.32",
   "type": "module",
   "overrides": {
     "workbox-build@7.4.1": {

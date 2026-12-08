@@ -3,6 +3,8 @@ import {
   CakeSlice,
   Check,
   Copy,
+  DoorClosed,
+  DoorOpen,
   Minus,
   Plus,
   QrCode,
@@ -186,6 +188,7 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
                   block
                   onClick={() => setOpen(true)}
                   disabled={openStore}
+                  icon={<DoorOpen size={22} className="shrink-0" aria-hidden="true" />}
                 >
                   Abrir tienda
                 </Button>
@@ -195,6 +198,7 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
                   block
                   onClick={() => setOpen(false)}
                   disabled={!openStore}
+                  icon={<DoorClosed size={22} className="shrink-0" aria-hidden="true" />}
                 >
                   Cerrar tienda
                 </Button>
