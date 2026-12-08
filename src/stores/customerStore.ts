@@ -30,7 +30,6 @@ import {
   saveClientBinding,
 } from '../services/storage/identity'
 import { listProducts } from '../services/storage/repositories'
-import { clearStoreParam } from '../utils/ids'
 
 interface JoinInput {
   storeId: string
@@ -160,8 +159,6 @@ export const useCustomerStore = create<CustomerState>((set, get) => ({
     const identity = get().identity
     const binding = normalizeBinding(input, get().binding)
     saveClientBinding(binding)
-    // The share link has done its job once the customer is bound.
-    clearStoreParam()
     const hydrated = await hydrateCustomer(binding.storeId, identity.id)
     set({
       binding,

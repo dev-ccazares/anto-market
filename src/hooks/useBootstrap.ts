@@ -5,7 +5,7 @@ import { useAppStore } from '../stores/appStore'
 import { useCatalogStore } from '../stores/catalogStore'
 import { useCustomerStore } from '../stores/customerStore'
 import { useStoreStore } from '../stores/storeStore'
-import { clearStoreParam, readStoreParam } from '../utils/ids'
+import { readStoreParam } from '../utils/ids'
 
 let bootstrapped = false
 
@@ -35,16 +35,13 @@ export function useBootstrap(): boolean {
         if (code) {
           const previous = getClientBinding()
           useAppStore.getState().setScreen('customer')
-          if (previous && previous.storeId === code) {
-            // This device already knows this store: reconnect with its name.
-            clearStoreParam()
-          } else if (previous) {
+          if (previous && previous.storeId !== code) {
             // A link to another store: drop the old binding so the join form
             // can ask for the name. Its cart and orders stay in IndexedDB.
             useCustomerStore.getState().switchStore()
           }
-          // Without a previous binding the `?store=` code is kept so the join
-          // form can fill it and ask for the name instead of joining silently.
+          // The `?store=` code stays in the URL. A device already bound to this
+          // store reconnects with its saved name; a new one sees the join form.
         }
       } catch (error) {
         console.error('[anto-market] initialization failed', error)

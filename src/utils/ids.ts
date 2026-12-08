@@ -78,10 +78,14 @@ export function readStoreParam(): string | null {
 
 export function clearStoreParam(): void {
   if (typeof window === 'undefined') return
-  const url = new URL(window.location.href)
-  if (!url.searchParams.has('store')) return
-  url.searchParams.delete('store')
-  window.history.replaceState({}, '', url.pathname + url.search + url.hash)
+  try {
+    const url = new URL(window.location.href)
+    if (!url.searchParams.has('store')) return
+    url.searchParams.delete('store')
+    window.history.replaceState({}, '', url.pathname + url.search + url.hash)
+  } catch {
+    // A failed URL cleanup must never block switching or joining a store.
+  }
 }
 
 export function sessionKey(storeId: string, clientId: string): string {
