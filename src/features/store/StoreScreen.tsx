@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bell, Ear, Sparkles, Trash2, Users } from 'lucide-react'
+import { Ear, Sparkles, Trash2, Users } from 'lucide-react'
 import { Button } from '../../components/Button'
 import { Modal } from '../../components/Modal'
 import { ProductArt } from '../../components/ProductArt'
@@ -277,15 +277,7 @@ export function StoreScreen() {
           queueCount={queue.length}
           salesCount={summary.count}
           earned={summary.total}
-          onNext={() => {
-            if (currentOrder) {
-              setMessage('Primero termina el pedido actual.')
-              return
-            }
-            void nextRemote()
-          }}
           onOpenProfile={() => setProfileOpen(true)}
-          nextDisabled={Boolean(currentOrder)}
         />
 
         {!storeOpen && (
@@ -314,21 +306,18 @@ export function StoreScreen() {
                     </span>
                   </div>
                   <OrderTiles order={currentOrder} />
-                  <div className="mt-3 grid grid-cols-2 gap-2">
-                    <Button variant="soft" size="md" onClick={() => speakOrder(currentOrder)} icon={<Ear size={20} />}>
-                      Escuchar
-                    </Button>
-                    <Button
-                      variant="yellow"
-                      size="md"
-                      onClick={() => setMessage('Termina el pedido y cobra para recibir al siguiente.')}
-                      icon={<Bell size={20} />}
-                    >
-                      Siguiente
-                    </Button>
-                  </div>
                   <Button
-                    variant="ghost"
+                    variant="soft"
+                    size="md"
+                    block
+                    className="mt-3"
+                    onClick={() => speakOrder(currentOrder)}
+                    icon={<Ear size={20} />}
+                  >
+                    Escuchar de nuevo
+                  </Button>
+                  <Button
+                    variant="danger"
                     size="sm"
                     block
                     className="mt-2"
@@ -414,7 +403,7 @@ export function StoreScreen() {
                 >
                   💵 Cobrar
                 </Button>
-                <Button variant="ghost" size="sm" block onClick={() => setCart({})} icon={<Trash2 size={18} />}>
+                <Button variant="danger" size="sm" block onClick={() => setCart({})} icon={<Trash2 size={18} />}>
                   Vaciar pedido
                 </Button>
               </div>

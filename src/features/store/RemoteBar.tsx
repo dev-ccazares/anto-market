@@ -8,18 +8,14 @@ interface RemoteBarProps {
   queueCount: number
   salesCount: number
   earned: number
-  onNext: () => void
   onOpenProfile: () => void
-  nextDisabled: boolean
 }
 
 export function RemoteBar({
   queueCount,
   salesCount,
   earned,
-  onNext,
   onOpenProfile,
-  nextDisabled,
 }: RemoteBarProps) {
   const connected = useStoreStore((state) => state.connectedClients.length)
   const hostStatus = useStoreStore((state) => state.hostStatus)
@@ -32,7 +28,7 @@ export function RemoteBar({
       </span>
       <span className="inline-flex items-center gap-1.5 rounded-full bg-butter px-3 py-1.5 text-sm font-black text-[#7a5a16]">
         <Bell size={18} strokeWidth={3} />
-        {queueCount} {queueCount === 1 ? 'pedido' : 'pedidos'}
+        {queueCount} {queueCount === 1 ? 'pedido en espera' : 'pedidos en espera'}
       </span>
       <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e6f8ee] px-3 py-1.5 text-sm font-black text-[#236d48]">
         ⭐ Ventas: {salesCount} · 💰 {formatMoney(earned)}
@@ -47,10 +43,10 @@ export function RemoteBar({
               : 'Sin conexión de clientes'
         }
       />
-      <div className="flex flex-1 justify-end gap-2">
-        <Button variant="green" size="sm" onClick={onNext} disabled={nextDisabled || queueCount === 0}>
-          🍽️ Siguiente mesa
-        </Button>
+      <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
+        <span className="hidden text-xs font-bold text-ink-soft sm:inline">
+          Los pedidos nuevos se atienden solos.
+        </span>
         <Button variant="soft" size="sm" onClick={onOpenProfile}>
           📱 Código y QR
         </Button>
