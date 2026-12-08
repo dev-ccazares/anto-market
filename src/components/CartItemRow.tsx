@@ -24,7 +24,7 @@ export function CartItemRow({ product, quantity, onRemove, onAdd }: CartItemRowP
         aria-label={`Quitar ${product.name}`}
       >
         <span className="grid size-7 place-items-center rounded-lg bg-[#9f3038] text-white">
-          <Minus size={20} strokeWidth={4} aria-hidden="true" />
+          <Minus size={14} strokeWidth={3} aria-hidden="true" />
         </span>
       </button>
       <span className="whitespace-nowrap text-base font-black tabular-nums text-berry">
