@@ -21,6 +21,7 @@ device actually received the new build.
 
 - `dist/index.html`, hashed JS/CSS assets
 - `dist/manifest.webmanifest`
+- `dist/version.json` (deployed version used by “Buscar actualizaciones”)
 - `dist/sw.js` + Workbox runtime
 - `dist/icons/*`, `dist/apple-touch-icon.png`, `dist/favicon.svg`
 - `dist/.htaccess` (copied from `public/`)
@@ -48,6 +49,7 @@ signalling cloud and Google STUN, which is enough for most home/mobile networks.
    - `assets/`
    - `icons/`
    - `manifest.webmanifest`
+   - `version.json`
    - `sw.js`
    - `workbox-*.js`
    - `favicon.svg`, `apple-touch-icon.png`
@@ -72,9 +74,11 @@ Alternatively, zip the contents of `dist/` and use **Upload → Extract** in
 `public/.htaccess` is already included in the build. It:
 
 - serves `index.html` for unknown paths (SPA fallback),
-- sets `Cache-Control: no-cache` on `sw.js`,
+- sets `Cache-Control: no-cache, no-store` on `index.html`, `sw.js` and
+  `version.json`,
 - sets `Service-Worker-Allowed: /`,
-- avoids caching `manifest.webmanifest`.
+- avoids caching `manifest.webmanifest`,
+- caches hashed `/assets/*` files for a year with `immutable`.
 
 If Hostinger uses LiteSpeed instead of Apache, the `mod_rewrite`/`mod_headers`
 blocks are still supported. If the site is in a subfolder, update
@@ -85,6 +89,7 @@ blocks are still supported. If the site is in a subfolder, update
 ```bash
 curl -I https://antomarket.kimsasoft.com/
 curl -I https://antomarket.kimsasoft.com/sw.js
+curl -I https://antomarket.kimsasoft.com/version.json
 curl -I https://antomarket.kimsasoft.com/manifest.webmanifest
 ```
 
@@ -92,6 +97,8 @@ Expected:
 
 - `/` returns `200` and `text/html`.
 - `/sw.js` returns `200` with `Cache-Control: no-cache`.
+- `/version.json` returns `200` with `application/json`, `no-store`, and the
+  version that was just built.
 - `manifest.webmanifest` returns `200` with a JSON content type.
 - `https://antomarket.kimsasoft.com/?store=ABC123` loads the app and keeps the
   query string for auto-join.
@@ -155,11 +162,17 @@ automated test suite.
 - [ ] Installed app opens standalone with the correct icon and splash color.
 - [ ] After one load, airplane mode still opens the app shell and cached menu.
 - [ ] Updating the build shows “¡Tenemos novedades!” with “Actualizar ahora”.
+- [ ] Store profile → “Buscar actualizaciones” shows the current version when the
+      deployed `version.json` matches and does not reload.
+- [ ] With a published newer build, the same button updates and reloads; with an
+      open order it waits until delivery/cancel.
+- [ ] `/version.json` is requested from the network (no HTTP/SW cache).
 - [ ] With an open order, the reload waits and happens after delivery/cancel.
 - [ ] IndexedDB, Store ID, sessions, cart and orders survive the update.
 - [ ] Store and customer profiles show the current `package.json` version.
-- [ ] `index.html`, `sw.js` and `manifest.webmanifest` are not served from cache
-      (check response headers); hashed `/assets/*` files are cached.
+- [ ] `index.html`, `sw.js`, `version.json` and `manifest.webmanifest` are not
+      served from cache (check response headers); hashed `/assets/*` files are
+      cached.
 - [ ] Maskable icon looks correct on Android.
 
 ### iOS Safari

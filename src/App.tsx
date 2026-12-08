@@ -7,30 +7,28 @@ import { StoreScreen } from './features/store/StoreScreen'
 import { CustomerScreen } from './features/customer/CustomerScreen'
 import { useBootstrap } from './hooks/useBootstrap'
 import { useAudioUnlock } from './hooks/useAudioUnlock'
-import { usePwaUpdate } from './hooks/usePwaUpdate'
+import { useHasActiveOrders } from './hooks/useHasActiveOrders'
 import { useAppStore } from './stores/appStore'
-import { useCustomerStore } from './stores/customerStore'
-import { useOrdersStore } from './stores/ordersStore'
+import { usePwaStore } from './stores/pwaStore'
 import { applyPwaUpdate } from './services/pwa/register'
-import { isOpenOrder } from './types/orders'
 
 export default function App() {
   const ready = useBootstrap()
   const screen = useAppStore((state) => state.screen)
-  const storeOpenOrders = useOrdersStore((state) => state.orders.some(isOpenOrder))
-  const customerOpenOrders = useCustomerStore(
-    (state) => state.orders.some(isOpenOrder) || state.outboxCount > 0,
-  )
-  const { needRefresh, offlineReady } = usePwaUpdate()
+  const initializePwa = usePwaStore((state) => state.initialize)
+  const needRefresh = usePwaStore((state) => state.needRefresh)
+  const offlineReady = usePwaStore((state) => state.offlineReady)
+  const updateRequested = usePwaStore((state) => state.updateRequested)
+  const requestUpdate = usePwaStore((state) => state.requestUpdate)
+  const hasActiveOrders = useHasActiveOrders()
   const [showOfflineReady, setShowOfflineReady] = useState(false)
-  const [updateRequested, setUpdateRequested] = useState(false)
   const applyingUpdate = useRef(false)
 
   useAudioUnlock()
 
-  // An order is "active" until it is delivered or cancelled, including
-  // `pending_confirmation` orders still in the customer outbox.
-  const hasActiveOrders = storeOpenOrders || customerOpenOrders
+  useEffect(() => {
+    initializePwa()
+  }, [initializePwa])
 
   useEffect(() => {
     if (!offlineReady) return
@@ -41,9 +39,9 @@ export default function App() {
   }, [offlineReady])
 
   /**
-   * Never reload the app while an order is in flight. If the adult already
-   * pressed "Actualizar ahora", the update is applied on its own as soon as
-   * the last order is delivered or cancelled.
+   * Never reload the app while an order is in flight. If the adult pressed
+   * "Actualizar ahora" (or used "Buscar actualizaciones"), the update is
+   * applied on its own as soon as the last order is delivered or cancelled.
    */
   useEffect(() => {
     if (!needRefresh || !updateRequested || hasActiveOrders) return
@@ -90,7 +88,7 @@ export default function App() {
                 </p>
               </div>
               {!updateRequested && (
-                <Button variant="green" size="sm" onClick={() => setUpdateRequested(true)}>
+                <Button variant="green" size="sm" onClick={requestUpdate}>
                   Actualizar ahora
                 </Button>
               )}

@@ -1,12 +1,37 @@
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { readFileSync } from 'node:fs'
 
 const { version } = JSON.parse(
   readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
 ) as { version: string }
+
+/**
+ * Publishes the deploy version as a tiny static file. The app fetches it with
+ * `cache: 'no-store'` to compare the running build with the deployed one.
+ * It is intentionally not listed in Workbox's precache globs.
+ */
+function versionFilePlugin(): Plugin {
+  return {
+    name: 'anto-market-version-file',
+    configureServer(server) {
+      server.middlewares.use('/version.json', (_request, response) => {
+        response.setHeader('Content-Type', 'application/json; charset=utf-8')
+        response.setHeader('Cache-Control', 'no-store')
+        response.end(JSON.stringify({ version }))
+      })
+    },
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: JSON.stringify({ version }),
+      })
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -20,6 +45,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    versionFilePlugin(),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,

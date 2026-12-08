@@ -19,7 +19,9 @@ import { StoreQR } from '../store/StoreQR'
 import { hostService } from '../../services/connection/hostService'
 import { useCatalogStore } from '../../stores/catalogStore'
 import { useOrdersStore } from '../../stores/ordersStore'
+import { usePwaStore } from '../../stores/pwaStore'
 import { useStoreStore } from '../../stores/storeStore'
+import { useHasActiveOrders } from '../../hooks/useHasActiveOrders'
 import { copyText } from '../../utils/share'
 import { formatDate, formatMoney } from '../../utils/format'
 import { APP_VERSION } from '../../utils/version'
@@ -56,6 +58,26 @@ export function StoreProfile({ open, onClose }: { open: boolean; onClose: () => 
   const summary = useOrdersStore((state) => state.summary)
   const refreshSales = useOrdersStore((state) => state.refresh)
 
+  const checkingUpdates = usePwaStore((state) => state.checking)
+  const updateCheck = usePwaStore((state) => state.checkResult)
+  const checkUpdates = usePwaStore((state) => state.checkNow)
+  const resetUpdateCheck = usePwaStore((state) => state.resetCheckResult)
+  const hasActiveOrders = useHasActiveOrders()
+
+  const updateMessage = (() => {
+    if (checkingUpdates) return 'Buscando una versión nueva…'
+    if (!updateCheck) return null
+    if (updateCheck.status === 'update-available') {
+      return hasActiveOrders
+        ? 'Hay una versión nueva. Se instalará cuando termines los pedidos.'
+        : 'Hay una versión nueva. Actualizando…'
+    }
+    if (updateCheck.status === 'current') {
+      return `Ya tienes la última versión (${updateCheck.version}).`
+    }
+    return updateCheck.message
+  })()
+
   const [tab, setTab] = useState<ProfileTab>('shop')
   const [nameDraft, setNameDraft] = useState(identity.name)
   const [notice, setNotice] = useState<string | null>(null)
@@ -67,9 +89,10 @@ export function StoreProfile({ open, onClose }: { open: boolean; onClose: () => 
       setNameDraft(identity.name)
       setNotice(null)
       setConfirmRefresh(false)
+      resetUpdateCheck()
       void loadKnownClients()
     }
-  }, [open, identity.name, loadKnownClients])
+  }, [open, identity.name, loadKnownClients, resetUpdateCheck])
 
   useEffect(() => {
     if (open && tab === 'sales') void refreshSales()
@@ -259,6 +282,36 @@ export function StoreProfile({ open, onClose }: { open: boolean; onClose: () => 
             )}
           </section>
 
+          <section className="rounded-3xl bg-lilac/60 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-black text-[#5b3f8a]">Aplicación</h3>
+                <p className="text-sm font-bold text-ink-soft">
+                  Anto Market · versión {APP_VERSION}
+                </p>
+              </div>
+              <Button
+                variant="soft"
+                size="sm"
+                onClick={() => void checkUpdates()}
+                disabled={checkingUpdates}
+                icon={
+                  <RefreshCw size={16} className={checkingUpdates ? 'animate-spin' : undefined} />
+                }
+              >
+                {checkingUpdates ? 'Buscando…' : 'Buscar actualizaciones'}
+              </Button>
+            </div>
+            {updateMessage && (
+              <p
+                className="mt-2 rounded-2xl bg-white px-3 py-2 text-sm font-black text-ink-soft"
+                aria-live="polite"
+              >
+                {updateMessage}
+              </p>
+            )}
+          </section>
+
           {notice && (
             <p className="rounded-2xl bg-mint px-4 py-3 text-sm font-black text-[#236d48]" aria-live="polite">
               {notice}
@@ -268,9 +321,6 @@ export function StoreProfile({ open, onClose }: { open: boolean; onClose: () => 
           <p className="text-xs font-bold text-ink-soft">
             Estado interno: {openStore ? 'abierta' : `cerrada (${availability.reason ?? 'manual'})`} ·
             código {identity.id}
-          </p>
-          <p className="text-center text-xs font-bold text-ink-soft">
-            Anto Market · versión {APP_VERSION}
           </p>
         </div>
       )}

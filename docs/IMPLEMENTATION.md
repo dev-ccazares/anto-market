@@ -173,9 +173,16 @@ persisted.
   delivered or cancelled. A reload keeps IndexedDB/localStorage (Store ID,
   Client ID, sessions and carts) and the store/customer hooks restore their
   PeerJS/WebRTC connections on boot.
+- The store profile has “Buscar actualizaciones”. It fetches `version.json`
+  with `cache: 'no-store'` (the file is emitted at build time and is not
+  precached), compares it with the running `__APP_VERSION__`, calls
+  `registration.update()` and waits for a waiting worker. On success it reuses
+  the same deferred reload: immediate when there are no open orders, otherwise
+  as soon as they finish. “Ya tienes la última versión (x.y.z)” is shown when
+  both versions match.
 - `__APP_VERSION__` is injected from `package.json` at build time and shown in
   the store and customer profiles.
-- Static assets are precached; `sw.js`, `index.html` and
+- Static assets are precached; `sw.js`, `index.html`, `version.json` and
   `manifest.webmanifest` are served with no-cache headers via
   `public/.htaccess`, while Vite's hashed `assets/*` files are cached for a
   year.

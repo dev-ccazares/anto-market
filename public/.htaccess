@@ -33,6 +33,15 @@
   </IfModule>
 </Files>
 
+# Read by "Buscar actualizaciones" with cache: 'no-store'. It must always come
+# from the network, so keep it out of HTTP caches too.
+<Files "version.json">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+  </IfModule>
+</Files>
+
 # Vite fingerprints assets with a content hash (index-abc123.js, workbox-*.js,
 # index-abc123.css). Those files never change, so cache them for a year.
 <FilesMatch "^.+-[A-Za-z0-9_-]{8,}\.(js|css)$">
