@@ -4,8 +4,7 @@ Guidance for anyone (human or AI) working on **Anto Market**.
 
 ## What this project is
 
-A static React + Vite + TypeScript PWA that preserves the original
-`reference/Anto_Market_10.html` game for a five-year-old. The store runs on one
+A static React + Vite + TypeScript PWA game for a five-year-old. The store runs on one
 device and is the authority. Customers join from other devices with a permanent
 store code or QR and send orders over PeerJS/WebRTC.
 
@@ -13,10 +12,6 @@ store code or QR and send orders over PeerJS/WebRTC.
 
 - No backend, server database, Supabase, Firebase, Vercel, SSR, Next.js or
   external AI/TTS APIs.
-- Publish only static files from `dist/`: Hostinger serves the root build at
-  `https://antomarket.kimsasoft.com`; GitHub Pages builds for its base path
-  only on pushes to `main` (including merges).
-- Do not modify `reference/Anto_Market_10.html`.
 - Keep the original 12 products, prices, visuals and playful Spanish tone.
 - No remote persistence: IndexedDB + WebRTC only.
 
@@ -126,6 +121,12 @@ Dexie database `anto-market`, version 1:
 | `outbox` | `orderId` | orders awaiting ACK |
 | `menus` | `storeId` | cached customer menu for offline viewing |
 
+Sales and finished orders are kept for only 24 hours. `pruneHistory()` deletes
+them at startup and hourly, and history reads hide older rows. Open orders
+(`pending_confirmation`, `received`, `preparing`, `ready`) are never pruned
+because they still own a table. Products, clients, sessions, carts, menus and
+outbox records are configuration/state and are not affected.
+
 Never persist WebRTC connections, PeerJS objects, timers or transient React
 state. Do not clear local data on app updates. Add new Dexie versions with a
 migration instead of editing version 1 in place.
@@ -177,9 +178,3 @@ breaking changes.
 - Every action button needs an icon and its text or accessible label; product
   cards use the local product artwork. Keep icons from shrinking on mobile.
 - Do not add dependencies that require a backend or paid service.
-
-## Deployment
-
-See `docs/DEPLOYMENT.md`. `public/.htaccess` is copied into `dist/` for Hostinger
-SPA fallback and service-worker cache headers. TURN credentials are optional and
-provided at build time via `VITE_TURN_*` environment variables.
