@@ -12,6 +12,7 @@ import {
   type HelloPayload,
   type MessagePayloads,
   type MessageType,
+  type StoreProfilePayload,
 } from '../../types/protocol'
 import { generateUuid, storePeerId } from '../../utils/ids'
 import {
@@ -33,8 +34,17 @@ export interface HostServiceConfig {
   storeId: string
   getStoreName: () => string
   getChefName: () => string
+  getTheme: () => 'girl' | 'boy'
   getAvailability: () => StoreAvailability
   getMenu: () => Product[]
+}
+
+function getStoreProfile(config: HostServiceConfig): StoreProfilePayload {
+  return {
+    storeName: config.getStoreName(),
+    chefName: config.getChefName(),
+    theme: config.getTheme(),
+  }
 }
 
 export type HostEvent =
@@ -172,9 +182,10 @@ class HostService {
 
   broadcastAvailability(availability: StoreAvailability): void {
     this.emitter.emit({ type: 'availability', availability })
+    if (!this.config) return
     for (const connection of this.connections.values()) {
       if (!connection.authenticated) continue
-      this.send(connection, 'STORE_STATUS', { availability })
+      this.send(connection, 'STORE_STATUS', { availability, profile: getStoreProfile(this.config) })
       if (availability.open) {
         this.send(connection, 'STORE_OPEN', { at: availability.updatedAt })
       } else {
@@ -183,6 +194,16 @@ class HostService {
           at: availability.updatedAt,
         })
       }
+    }
+  }
+
+  /** Refreshes store wording without restarting customer connections. */
+  broadcastProfile(): void {
+    if (!this.config) return
+    const availability = this.config.getAvailability()
+    const profile = getStoreProfile(this.config)
+    for (const connection of this.connections.values()) {
+      if (connection.authenticated) this.send(connection, 'STORE_STATUS', { availability, profile })
     }
   }
 
@@ -380,7 +401,7 @@ class HostService {
     const menu = this.config.getMenu()
     for (const connection of this.connections.values()) {
       if (!connection.authenticated) continue
-      this.send(connection, 'STORE_STATUS', { availability })
+      this.send(connection, 'STORE_STATUS', { availability, profile: getStoreProfile(this.config) })
       this.send(connection, 'MENU_SYNC', { menu })
     }
   }
@@ -528,8 +549,7 @@ class HostService {
     const availability = this.config.getAvailability()
     this.send(connection, 'WELCOME', {
       storeId: this.config.storeId,
-      storeName: this.config.getStoreName(),
-      chefName: this.config.getChefName(),
+      ...getStoreProfile(this.config),
       availability,
       menu: this.config.getMenu(),
       session: {

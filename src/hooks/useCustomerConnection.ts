@@ -45,7 +45,8 @@ export function useCustomerConnection(): void {
     }
 
     const sayClosed = (chef: string) => {
-      const { our } = genderCopy(useAppStore.getState().theme)
+      const state = useCustomerStore.getState()
+      const { our } = genderCopy(state.storeTheme)
       speakIfSound(`¡Volveremos pronto! ${our} chef ${chef} está descansando.`, true)
     }
 
@@ -58,10 +59,11 @@ export function useCustomerConnection(): void {
         case 'welcome': {
           current.setStoreName(event.storeName)
           current.setChefName(event.chefName ?? DEFAULT_CHEF_NAME)
+          current.setStoreTheme(event.theme ?? current.storeTheme)
           current.setAvailability(event.availability)
           current.setMenu(event.menu)
           const synced = current.mergeServerOrders(event.orders)
-          const bindingNow = current.binding
+          const bindingNow = useCustomerStore.getState().binding
           if (bindingNow) {
             const next = {
               ...bindingNow,
@@ -91,6 +93,11 @@ export function useCustomerConnection(): void {
           }
           break
         }
+        case 'store-profile':
+          current.setStoreName(event.profile.storeName)
+          if (event.profile.chefName !== undefined) current.setChefName(event.profile.chefName)
+          if (event.profile.theme !== undefined) current.setStoreTheme(event.profile.theme)
+          break
         case 'availability': {
           current.setAvailability(event.availability)
           if (lastOpen.current !== null && lastOpen.current !== event.availability.open) {

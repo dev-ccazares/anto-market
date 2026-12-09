@@ -20,10 +20,15 @@ export interface HelloPayload {
   table: number
 }
 
-export interface WelcomePayload {
-  storeId: string
+export interface StoreProfilePayload {
   storeName: string
   chefName?: string
+  /** Style chosen by the store, used for words like "Nuestro/Nuestra". */
+  theme?: 'girl' | 'boy'
+}
+
+export interface WelcomePayload extends StoreProfilePayload {
+  storeId: string
   availability: StoreAvailability
   menu: Product[]
   session: SessionInfo
@@ -48,6 +53,7 @@ export interface PongPayload {
 
 export interface StoreStatusPayload {
   availability: StoreAvailability
+  profile?: StoreProfilePayload
 }
 
 export interface StoreOpenPayload {
@@ -320,6 +326,15 @@ function isHelloPayload(value: unknown): value is HelloPayload {
   )
 }
 
+function isStoreProfile(value: unknown): value is StoreProfilePayload {
+  return (
+    isRecord(value) &&
+    isString(value.storeName, 120) &&
+    (value.chefName === undefined || isString(value.chefName, 40)) &&
+    (value.theme === undefined || value.theme === 'girl' || value.theme === 'boy')
+  )
+}
+
 function validatePayload(type: MessageType, payload: unknown): boolean {
   if (!isRecord(payload)) return false
   switch (type) {
@@ -329,8 +344,7 @@ function validatePayload(type: MessageType, payload: unknown): boolean {
     case 'WELCOME': {
       return (
         isString(payload.storeId, 80) &&
-        isString(payload.storeName, 120) &&
-        (payload.chefName === undefined || isString(payload.chefName, 40)) &&
+        isStoreProfile(payload) &&
         isAvailability(payload.availability) &&
         isProductList(payload.menu) &&
         isSessionInfo(payload.session) &&
@@ -354,7 +368,10 @@ function validatePayload(type: MessageType, payload: unknown): boolean {
         (payload.reason === null || STORE_CLOSED_REASONS.includes(payload.reason as StoreClosedReason))
       )
     case 'STORE_STATUS':
-      return isAvailability(payload.availability)
+      return (
+        isAvailability(payload.availability) &&
+        (payload.profile === undefined || isStoreProfile(payload.profile))
+      )
     case 'STORE_OPEN':
       return isFiniteNumber(payload.at)
     case 'STORE_CLOSED':

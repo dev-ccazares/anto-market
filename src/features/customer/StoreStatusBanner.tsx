@@ -21,7 +21,10 @@ export function StoreStatusBanner({
   const open = availability.open && connectionStatus === 'connected'
   const storeName = useCustomerStore((state) => state.storeName)
   const chefName = useCustomerStore((state) => state.chefName)
-  const { welcome, our } = genderCopy(useAppStore((state) => state.theme))
+  const storeTheme = useCustomerStore((state) => state.storeTheme)
+  const deviceTheme = useAppStore((state) => state.theme)
+  const { welcome } = genderCopy(deviceTheme)
+  const { our } = genderCopy(storeTheme)
 
   if (open) {
     return (

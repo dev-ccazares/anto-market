@@ -46,6 +46,7 @@ interface CustomerState {
   binding: ClientBinding | null
   storeName: string
   chefName: string
+  storeTheme: 'girl' | 'boy' | null
   connectionStatus: ClientConnectionStatus
   availability: StoreAvailability
   menu: Product[]
@@ -65,6 +66,7 @@ interface CustomerState {
   setAvailability: (availability: StoreAvailability) => void
   setStoreName: (name: string) => void
   setChefName: (chefName: string) => void
+  setStoreTheme: (theme: 'girl' | 'boy' | null) => void
   setMenu: (menu: Product[]) => void
   mergeServerOrders: (orders: Order[]) => Promise<void>
   applyOrder: (order: Order) => Promise<void>
@@ -92,6 +94,7 @@ function normalizeBinding(input: JoinInput, previous: ClientBinding | null): Cli
     table: Math.max(1, Math.min(99, Math.floor(hintedTable) || 1)),
     sessionId: sameStore ? previous.sessionId : null,
     joinedAt: sameStore ? previous.joinedAt : Date.now(),
+    storeTheme: sameStore ? previous.storeTheme : undefined,
   }
 }
 
@@ -127,6 +130,7 @@ export const useCustomerStore = create<CustomerState>((set, get) => ({
   binding: null,
   storeName: 'Anto Market',
   chefName: DEFAULT_CHEF_NAME,
+  storeTheme: null,
   connectionStatus: 'idle',
   availability: { open: false, reason: 'unknown', updatedAt: Date.now() },
   menu: [],
@@ -150,6 +154,7 @@ export const useCustomerStore = create<CustomerState>((set, get) => ({
       identity,
       binding,
       storeName: binding.storeName,
+      storeTheme: binding.storeTheme ?? null,
       menu: hydrated.menu,
       cart: hydrated.cart,
       orders: hydrated.orders,
@@ -168,6 +173,7 @@ export const useCustomerStore = create<CustomerState>((set, get) => ({
     set({
       binding,
       storeName: binding.storeName,
+      storeTheme: binding.storeTheme ?? null,
       menu: hydrated.menu,
       cart: hydrated.cart,
       orders: hydrated.orders,
@@ -197,6 +203,7 @@ export const useCustomerStore = create<CustomerState>((set, get) => ({
       binding: null,
       storeName: 'Anto Market',
       chefName: DEFAULT_CHEF_NAME,
+      storeTheme: null,
       connectionStatus: 'idle',
       availability: { open: false, reason: 'unknown', updatedAt: Date.now() },
       cart: {},
@@ -219,6 +226,15 @@ export const useCustomerStore = create<CustomerState>((set, get) => ({
   },
   setChefName: (chefName) => {
     set({ chefName: chefName.trim() || DEFAULT_CHEF_NAME })
+  },
+  setStoreTheme: (storeTheme) => {
+    const binding = get().binding
+    set({ storeTheme })
+    if (binding && binding.storeTheme !== (storeTheme ?? undefined)) {
+      const next = { ...binding, storeTheme: storeTheme ?? undefined }
+      saveClientBinding(next)
+      set({ binding: next })
+    }
   },
   setMenu: (menu) => {
     set({ menu })

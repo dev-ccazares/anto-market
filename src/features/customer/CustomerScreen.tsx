@@ -266,7 +266,7 @@ export function CustomerScreen() {
           <section id="menu" tabIndex={-1} className="order-section order-1 min-w-0 rounded-[2rem] border-2 border-white bg-white/80 p-2.5 shadow-[0_6px_0_var(--color-shade)] sm:p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-1.5 text-xl font-black text-berry sm:text-2xl">
-                <UtensilsCrossed size={22} aria-hidden="true" /> Menú de Anto Market
+                <UtensilsCrossed size={22} aria-hidden="true" /> Menú de {storeName}
               </h2>
               <span className="hidden rounded-full bg-lilac px-3 py-1 text-xs font-black text-[#5b3f8a] sm:inline">
                 Mesa {table} · {customerName}

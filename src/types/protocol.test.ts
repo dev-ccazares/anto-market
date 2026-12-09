@@ -37,6 +37,7 @@ const welcome: WelcomePayload = {
   storeId: 'A7K2M9',
   storeName: 'Anto Market',
   chefName: 'Anto',
+  theme: 'girl',
   availability: { open: true, reason: null, updatedAt: 1_700_000_000_000 },
   menu: SEED_PRODUCTS,
   session: { id: 'session-1', clientId: 'client-1', name: 'Anto', table: 2 },
@@ -85,6 +86,39 @@ describe('protocol envelope', () => {
 
     for (const message of messages) {
       expect(parseMessage(message)?.type).toBe(message.type)
+    }
+  })
+
+  it.each(['girl', 'boy'] as const)('accepts the store %s theme in welcome and profile updates', (theme) => {
+    const profile = { storeName: 'Café de Leo', chefName: 'Leo', theme }
+    const messages = [
+      makeMessage('WELCOME', { ...welcome, ...profile }),
+      makeMessage('STORE_STATUS', { availability: welcome.availability, profile }),
+    ]
+    for (const message of messages) expect(parseMessage(message)).toEqual(message)
+  })
+
+  it('accepts older welcome and status messages without a store theme or profile', () => {
+    const legacyWelcome = { ...welcome }
+    delete legacyWelcome.theme
+    expect(parseMessage(makeMessage('WELCOME', legacyWelcome))).not.toBeNull()
+    expect(parseMessage(makeMessage('STORE_STATUS', { availability: welcome.availability }))).not.toBeNull()
+  })
+
+  it.each([null, '', 'other', 1, {}])('rejects an invalid store theme: %j', (theme) => {
+    const message = makeMessage('WELCOME', welcome)
+    expect(parseMessage({ ...message, payload: { ...welcome, theme } })).toBeNull()
+    const status = makeMessage('STORE_STATUS', { availability: welcome.availability })
+    expect(parseMessage({
+      ...status,
+      payload: { ...status.payload, profile: { storeName: 'Café de Leo', theme } },
+    })).toBeNull()
+  })
+
+  it('rejects malformed store profiles', () => {
+    const status = makeMessage('STORE_STATUS', { availability: welcome.availability })
+    for (const profile of [null, {}, { storeName: '' }, { storeName: 'Café', chefName: 1 }]) {
+      expect(parseMessage({ ...status, payload: { ...status.payload, profile } })).toBeNull()
     }
   })
 

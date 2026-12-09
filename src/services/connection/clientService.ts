@@ -11,6 +11,7 @@ import {
   parseMessage,
   type MessagePayloads,
   type MessageType,
+  type StoreProfilePayload,
 } from '../../types/protocol'
 import { generateUuid, storePeerId } from '../../utils/ids'
 import { Emitter } from './emitter'
@@ -33,6 +34,7 @@ export type ClientEvent =
       type: 'welcome'
       storeName: string
       chefName?: string
+      theme?: 'girl' | 'boy'
       availability: StoreAvailability
       menu: Product[]
       orders: Order[]
@@ -42,6 +44,7 @@ export type ClientEvent =
       resumed: boolean
     }
   | { type: 'availability'; availability: StoreAvailability }
+  | { type: 'store-profile'; profile: StoreProfilePayload }
   | { type: 'menu'; menu: Product[] }
   | { type: 'orders'; orders: Order[] }
   | { type: 'order-ack'; order: Order }
@@ -399,6 +402,7 @@ class ClientService {
           type: 'welcome',
           storeName: message.payload.storeName,
           chefName: message.payload.chefName,
+          theme: message.payload.theme,
           availability: message.payload.availability,
           menu: message.payload.menu,
           orders: message.payload.orders,
@@ -430,6 +434,10 @@ class ClientService {
         return
       }
       case 'STORE_STATUS': {
+        if (message.payload.profile) {
+          this.storeName = message.payload.profile.storeName
+          this.emitter.emit({ type: 'store-profile', profile: message.payload.profile })
+        }
         this.setAvailability(message.payload.availability)
         return
       }

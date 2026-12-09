@@ -4,11 +4,13 @@ import { clientService } from '../services/connection/clientService'
 import { buildOrder } from '../services/orders/orderLogic'
 import { db, initializeDatabase } from '../services/storage/db'
 import { saveOrder } from '../services/storage/repositories'
+import { getClientBinding } from '../services/storage/identity'
 import { OPEN_ORDER_STATUSES, type OrderStatus } from '../types/orders'
+import { useAppStore } from './appStore'
 import { useCustomerStore } from './customerStore'
 
 vi.mock('../services/connection/clientService', () => ({
-  clientService: { sendOrder: vi.fn(() => true) },
+  clientService: { sendOrder: vi.fn(() => true), stop: vi.fn() },
 }))
 
 beforeAll(initializeDatabase)
@@ -16,6 +18,8 @@ beforeAll(initializeDatabase)
 beforeEach(async () => {
   await Promise.all([db.orders.clear(), db.carts.clear(), db.outbox.clear()])
   vi.clearAllMocks()
+  window.localStorage.clear()
+  useAppStore.setState({ theme: 'girl' })
   useCustomerStore.setState({
     ...useCustomerStore.getInitialState(),
     binding: {
@@ -30,6 +34,43 @@ beforeEach(async () => {
     availability: { open: true, reason: null, updatedAt: Date.now() },
     menu: [...SEED_PRODUCTS],
     cart: { pizza: 1 },
+  })
+})
+
+describe('store profile on the customer device', () => {
+  it('persists the store theme without changing the customer theme', async () => {
+    useCustomerStore.getState().setStoreName('Café de Leo')
+    useCustomerStore.getState().setStoreTheme('boy')
+    expect(getClientBinding()?.storeTheme).toBe('boy')
+    expect(getClientBinding()?.storeName).toBe('Café de Leo')
+    expect(useAppStore.getState().theme).toBe('girl')
+
+    useCustomerStore.setState({ storeTheme: null, binding: null })
+    await useCustomerStore.getState().initialize()
+    expect(useCustomerStore.getState().storeTheme).toBe('boy')
+    expect(useCustomerStore.getState().storeName).toBe('Café de Leo')
+  })
+
+  it('keeps the theme when rejoining the same store', async () => {
+    useCustomerStore.getState().setStoreTheme('boy')
+    await useCustomerStore.getState().joinStore({ storeId: 'A7K2M9', name: 'Luna' })
+    expect(useCustomerStore.getState().storeTheme).toBe('boy')
+    expect(getClientBinding()?.storeTheme).toBe('boy')
+  })
+
+  it('does not reuse the previous store theme when joining another store', async () => {
+    useCustomerStore.getState().setStoreTheme('boy')
+    await useCustomerStore.getState().joinStore({ storeId: 'B7K2M9', name: 'Luna' })
+    expect(useCustomerStore.getState().storeTheme).toBeNull()
+    expect(getClientBinding()?.storeTheme).toBeUndefined()
+  })
+
+  it('clears the store theme when leaving a store', () => {
+    useCustomerStore.getState().setStoreTheme('boy')
+    useCustomerStore.getState().switchStore()
+    expect(useCustomerStore.getState().storeTheme).toBeNull()
+    expect(getClientBinding()).toBeNull()
+    expect(useAppStore.getState().theme).toBe('girl')
   })
 })
 

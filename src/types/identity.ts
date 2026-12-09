@@ -21,6 +21,8 @@ export interface ClientBinding {
   table: number
   sessionId: string | null
   joinedAt: number
+  /** Style chosen by the store, so words like "Nuestro/Nuestra" match it. */
+  storeTheme?: 'girl' | 'boy'
 }
 
 export type StoreClosedReason =

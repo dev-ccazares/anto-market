@@ -26,6 +26,7 @@ export function useHostConnection(active: boolean): void {
       storeId,
       getStoreName: () => useStoreStore.getState().identity.name,
       getChefName: () => useStoreStore.getState().identity.chefName,
+      getTheme: () => useAppStore.getState().theme ?? 'girl',
       getAvailability: () => useStoreStore.getState().availability,
       getMenu: () => useCatalogStore.getState().products,
     })
@@ -84,8 +85,23 @@ export function useHostConnection(active: boolean): void {
       }
     })
 
+    const unsubscribeTheme = useAppStore.subscribe((state, previous) => {
+      if (state.theme !== previous.theme) hostService.broadcastProfile()
+    })
+    const unsubscribeProfile = useStoreStore.subscribe((state, previous) => {
+      if (
+        state.identity.id === storeId &&
+        (state.identity.name !== previous.identity.name ||
+          state.identity.chefName !== previous.identity.chefName)
+      ) {
+        hostService.broadcastProfile()
+      }
+    })
+
     return () => {
       unsubscribe()
+      unsubscribeTheme()
+      unsubscribeProfile()
       knownClients.current = null
       // StrictMode remounts effects while the screen is still "store". Only
       // stop the host when the user really leaves the store screen.

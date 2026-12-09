@@ -109,6 +109,9 @@ export function getClientBinding(): ClientBinding | null {
     table: Number.isInteger(binding.table) && binding.table > 0 ? binding.table : 1,
     sessionId: binding.sessionId ?? null,
     joinedAt: binding.joinedAt || Date.now(),
+    storeTheme: binding.storeTheme === 'girl' || binding.storeTheme === 'boy'
+      ? binding.storeTheme
+      : undefined,
   }
 }
 
