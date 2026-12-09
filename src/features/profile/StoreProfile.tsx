@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import {
   CakeSlice,
   Check,
-  Copy,
   DoorClosed,
   DoorOpen,
   Minus,
@@ -20,6 +19,7 @@ import {
 } from 'lucide-react'
 import { Button } from '../../components/Button'
 import { ConnectionBadge } from '../../components/ConnectionBadge'
+import { CopyButton } from '../../components/CopyButton'
 import { Modal } from '../../components/Modal'
 import { ProductArt } from '../../components/ProductArt'
 import { ThemeToggle } from '../../components/ThemeToggle'
@@ -31,7 +31,6 @@ import { useOrdersStore } from '../../stores/ordersStore'
 import { usePwaStore } from '../../stores/pwaStore'
 import { useStoreStore } from '../../stores/storeStore'
 import { useHasActiveOrders } from '../../hooks/useHasActiveOrders'
-import { copyText } from '../../utils/share'
 import { formatDate, formatMoney } from '../../utils/format'
 import { APP_VERSION } from '../../utils/version'
 import { cn } from '../../utils/cn'
@@ -128,11 +127,6 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
   useEffect(() => {
     if (open && tab === 'sales') void refreshSales()
   }, [open, tab, refreshSales])
-
-  const copyCode = async () => {
-    const ok = await copyText(identity.id)
-    setNotice(ok ? 'Código copiado.' : 'No se pudo copiar el código.')
-  }
 
   return (
     <Modal open={open} onClose={onClose} title="Perfil de la tienda" size="xl">
@@ -298,9 +292,13 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
                 <span className="rounded-2xl bg-white px-4 py-2 text-3xl font-black tracking-[0.3em] text-berry">
                   {identity.id}
                 </span>
-                <Button variant="soft" size="sm" onClick={() => void copyCode()} icon={<Copy size={16} />}>
+                <CopyButton
+                  text={identity.id}
+                  successMessage="Código copiado."
+                  errorMessage="No se pudo copiar el código."
+                >
                   Copiar
-                </Button>
+                </CopyButton>
               </div>
             </div>
           </section>

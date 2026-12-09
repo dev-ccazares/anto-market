@@ -47,9 +47,6 @@ export function RemoteBar({
         }
       />
       <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
-        <span className="hidden text-xs font-bold text-ink-soft sm:inline">
-          Los pedidos nuevos se atienden solos.
-        </span>
         <Button
           variant="soft"
           size="sm"

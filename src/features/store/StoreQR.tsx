@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Copy, Share2 } from 'lucide-react'
+import { CircleAlert, Copy, Share2 } from 'lucide-react'
 import { Button } from '../../components/Button'
-import { copyText, shareStoreLink } from '../../utils/share'
+import { CopyButton } from '../../components/CopyButton'
+import { useToastStore } from '../../stores/toastStore'
+import { shareStoreLink } from '../../utils/share'
 import { storeUrl } from '../../utils/ids'
 
 interface StoreQRProps {
@@ -11,7 +13,6 @@ interface StoreQRProps {
 
 export function StoreQR({ storeId, storeName }: StoreQRProps) {
   const [dataUrl, setDataUrl] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
 
   // The QR is regenerated only when the permanent Store ID changes.
   useEffect(() => {
@@ -37,16 +38,14 @@ export function StoreQR({ storeId, storeName }: StoreQRProps) {
     }
   }, [storeId])
 
-  const copy = async () => {
-    const ok = await copyText(storeUrl(storeId))
-    setNotice(ok ? '¡Enlace copiado!' : 'No se pudo copiar. Escribe el código.')
-  }
-
   const share = async () => {
     const result = await shareStoreLink(storeId)
-    if (result === 'shared') setNotice('¡Enlace compartido!')
-    if (result === 'copied') setNotice('Enlace copiado para compartir.')
-    if (result === 'failed') setNotice('No se pudo compartir. Prueba con «Copiar enlace».')
+    const { showToast } = useToastStore.getState()
+    if (result === 'shared') showToast('¡Enlace compartido!', <Share2 size={18} />)
+    if (result === 'copied') showToast('Enlace copiado para compartir.', <Copy size={18} />)
+    if (result === 'failed') {
+      showToast('No se pudo compartir. Prueba con «Copiar enlace».', <CircleAlert size={18} />)
+    }
   }
 
   return (
@@ -71,14 +70,17 @@ export function StoreQR({ storeId, storeName }: StoreQRProps) {
         {storeId}
       </p>
       <div className="flex flex-wrap justify-center gap-2">
-        <Button variant="soft" size="sm" onClick={() => void copy()} icon={<Copy size={18} />}>
+        <CopyButton
+          text={storeUrl(storeId)}
+          successMessage="¡Enlace copiado!"
+          errorMessage="No se pudo copiar. Escribe el código."
+        >
           Copiar enlace
-        </Button>
+        </CopyButton>
         <Button variant="green" size="sm" onClick={() => void share()} icon={<Share2 size={18} />}>
           Compartir
         </Button>
       </div>
-      {notice && <p className="text-sm font-extrabold text-[#236d48]">{notice}</p>}
     </div>
   )
 }
