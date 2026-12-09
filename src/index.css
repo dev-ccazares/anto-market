@@ -5,23 +5,54 @@
   --color-cream: #fff4ed;
   --color-ink: #57364e;
   --color-ink-soft: #8a6480;
+  --color-blush-soft: #ffe1ee;
   --color-blush: #ffd0e5;
   --color-blush-deep: #f3b6d1;
   --color-rose: #f48eaa;
   --color-berry: #a33270;
+  --color-candy: #e4b9cf;
+  --color-shade: #eed8d0;
   --color-mint: #bcebc9;
   --color-mint-deep: #86c99b;
   --color-lilac: #eae1ff;
+  --color-lilac-deep: #d6c8f2;
   --color-butter: #fff0bc;
   --color-peach: #ffe2cc;
-  --shadow-candy: 0 5px 0 #e4b9cf;
+  --color-focus: #8c54bd;
   --shadow-candy-green: 0 5px 0 #86c99b;
-  --shadow-candy-white: 0 6px 0 #eed8d0;
   --radius-blob: 1.75rem;
   --animate-pop: pop 0.32s ease;
   --animate-float: float 4s ease-in-out infinite;
   --animate-wiggle: wiggle 0.5s ease;
   --animate-fade-up: fade-up 0.35s ease both;
+}
+
+:root {
+  --bg-spot-1: #ffe4f0;
+  --bg-spot-2: #efe6ff;
+  --bg-spot-3: #fff0d6;
+}
+
+/* The boy palette swaps the pink family for sky blue and pastel blue while
+   keeping the pastel green accents. */
+html[data-theme='boy'] {
+  --color-cream: #eef7ff;
+  --color-ink: #22445d;
+  --color-ink-soft: #5b7f99;
+  --color-blush-soft: #e3f3ff;
+  --color-blush: #cfe8ff;
+  --color-blush-deep: #a3cfef;
+  --color-rose: #6db6e8;
+  --color-berry: #1d618f;
+  --color-candy: #9fc8e8;
+  --color-shade: #cfe2f0;
+  --color-lilac: #dcecff;
+  --color-lilac-deep: #b9d8f0;
+  --color-peach: #dcecff;
+  --color-focus: #2f7fb5;
+  --bg-spot-1: #d9eeff;
+  --bg-spot-2: #ddf3e5;
+  --bg-spot-3: #eaf8ff;
 }
 
 @keyframes pop {
@@ -56,9 +87,9 @@
     margin: 0;
     min-height: 100svh;
     background:
-      radial-gradient(circle at 8% 4%, #ffe4f0 0, transparent 38%),
-      radial-gradient(circle at 94% 12%, #efe6ff 0, transparent 36%),
-      radial-gradient(circle at 50% 100%, #fff0d6 0, transparent 45%),
+      radial-gradient(circle at 8% 4%, var(--bg-spot-1) 0, transparent 38%),
+      radial-gradient(circle at 94% 12%, var(--bg-spot-2) 0, transparent 36%),
+      radial-gradient(circle at 50% 100%, var(--bg-spot-3) 0, transparent 45%),
       var(--color-cream);
     color: var(--color-ink);
     font-family: var(--font-sans);
@@ -86,7 +117,7 @@
   }
 
   :focus-visible {
-    outline: 4px solid #8c54bd;
+    outline: 4px solid var(--color-focus);
     outline-offset: 3px;
   }
 

@@ -30,7 +30,7 @@ export function StoreStatusBanner({
   }
 
   return (
-    <section className="rounded-2xl border-2 border-white bg-gradient-to-r from-[#eae1ff] to-[#ffe1ee] px-3 py-3 text-center shadow-[0_4px_0_#d6c8f2] sm:px-4">
+    <section className="rounded-2xl border-2 border-white bg-gradient-to-r from-lilac to-blush-soft px-3 py-3 text-center shadow-[0_4px_0_var(--color-lilac-deep)] sm:px-4">
       <div className="flex flex-wrap items-center justify-center gap-2">
         <span className="grid size-9 place-items-center rounded-full bg-white/80 text-[#5b3f8a]">
           <Store size={20} strokeWidth={2.6} />

@@ -64,5 +64,6 @@ export const STORAGE_KEYS = {
   clientIdentity: 'antomarket.v1.client.identity',
   clientBinding: 'antomarket.v1.client.binding',
   soundEnabled: 'antomarket.v1.ui.sound',
+  theme: 'antomarket.v1.ui.theme',
   installDismissed: 'antomarket.v1.ui.installDismissed',
 } as const

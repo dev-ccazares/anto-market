@@ -60,7 +60,7 @@ export function JoinStore() {
 
       <form
         onSubmit={(event) => void submit(event)}
-        className="mt-3 w-full rounded-[2rem] border-4 border-white bg-white/85 p-3 shadow-[0_8px_0_#eed8d0] sm:mt-5 sm:p-6"
+        className="mt-3 w-full rounded-[2rem] border-4 border-white bg-white/85 p-3 shadow-[0_8px_0_var(--color-shade)] sm:mt-5 sm:p-6"
       >
         <h2 className="text-center text-2xl font-black text-berry">
           {linkedCode ? '¡Hola! ¿Cómo te llamas?' : 'Conecta con la tienda'}
@@ -93,7 +93,7 @@ export function JoinStore() {
             spellCheck={false}
             inputMode="text"
             placeholder="A7K2M9"
-            className="min-h-16 min-w-0 flex-1 rounded-2xl border-2 border-blush-deep bg-cream px-3 py-2 text-center text-3xl font-black tracking-[0.3em] text-berry uppercase outline-none placeholder:text-blush-deep focus:border-[#8c54bd]"
+            className="min-h-16 min-w-0 flex-1 rounded-2xl border-2 border-blush-deep bg-cream px-3 py-2 text-center text-3xl font-black tracking-[0.3em] text-berry uppercase outline-none placeholder:text-blush-deep focus:border-focus"
           />
           <Button
             variant="lilac"
@@ -118,7 +118,7 @@ export function JoinStore() {
             onChange={(event) => setName(event.target.value.slice(0, 40))}
             placeholder={linkedCode ? 'Escribe tu nombre' : 'Amiguito'}
             autoComplete="given-name"
-            className="mt-1 min-h-14 w-full rounded-2xl border-2 border-blush-deep bg-cream px-3 py-2 text-lg font-extrabold outline-none placeholder:text-ink-soft/50 focus:border-[#8c54bd]"
+            className="mt-1 min-h-14 w-full rounded-2xl border-2 border-blush-deep bg-cream px-3 py-2 text-lg font-extrabold outline-none placeholder:text-ink-soft/50 focus:border-focus"
           />
           <p className="mt-2 text-center text-xs font-bold text-ink-soft">
             La tienda te asignará una mesa libre automáticamente.

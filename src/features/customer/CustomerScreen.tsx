@@ -107,7 +107,7 @@ export function CustomerScreen() {
 
   return (
     <div className="order-screen min-h-svh pb-6">
-      <header className="safe-top sticky top-0 z-20 border-b-4 border-white/80 bg-[#ffd0e5]/90 px-3 py-2 backdrop-blur sm:px-5">
+      <header className="safe-top sticky top-0 z-20 border-b-4 border-white/80 bg-blush/90 px-3 py-2 backdrop-blur sm:px-5">
         <div className="mx-auto flex max-w-6xl items-center gap-1.5 sm:gap-3">
           <BrandMark size="sm" className="hidden sm:grid" />
           <div className="min-w-0 flex-1">
@@ -170,7 +170,7 @@ export function CustomerScreen() {
 
         <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(330px,1fr)]">
           <aside className="order-2 min-w-0 space-y-3">
-            <section id="pedido" tabIndex={-1} className="order-section rounded-[2rem] border-2 border-white bg-white/85 p-3 shadow-[0_6px_0_#eed8d0] sm:p-4">
+            <section id="pedido" tabIndex={-1} className="order-section rounded-[2rem] border-2 border-white bg-white/85 p-3 shadow-[0_6px_0_var(--color-shade)] sm:p-4">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <h2 className="flex items-center gap-1.5 text-lg font-black text-berry">
                   <ShoppingCart size={20} /> Mi pedido
@@ -254,7 +254,7 @@ export function CustomerScreen() {
               )}
             </section>
 
-            <section className="rounded-[2rem] border-2 border-white bg-white/85 p-3 shadow-[0_6px_0_#eed8d0] sm:p-4">
+            <section className="rounded-[2rem] border-2 border-white bg-white/85 p-3 shadow-[0_6px_0_var(--color-shade)] sm:p-4">
               <h2 className="mb-2 flex items-center gap-1.5 text-lg font-black text-berry">
                 <Receipt size={20} aria-hidden="true" /> Mis pedidos
               </h2>
@@ -262,7 +262,7 @@ export function CustomerScreen() {
             </section>
           </aside>
 
-          <section id="menu" tabIndex={-1} className="order-section order-1 min-w-0 rounded-[2rem] border-2 border-white bg-white/80 p-2.5 shadow-[0_6px_0_#eed8d0] sm:p-5">
+          <section id="menu" tabIndex={-1} className="order-section order-1 min-w-0 rounded-[2rem] border-2 border-white bg-white/80 p-2.5 shadow-[0_6px_0_var(--color-shade)] sm:p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-1.5 text-xl font-black text-berry sm:text-2xl">
                 <UtensilsCrossed size={22} aria-hidden="true" /> Menú de Anto Market

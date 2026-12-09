@@ -28,9 +28,9 @@ export function HomeScreen() {
         <button
           type="button"
           onClick={() => enter('store')}
-          className="group flex h-full min-h-0 flex-col items-center justify-center gap-1.5 rounded-[1.75rem] border-4 border-white bg-gradient-to-b from-[#ffe1ee] to-[#ffd0e5] px-2 py-2 text-center shadow-[0_6px_0_#e4b9cf] transition-transform active:translate-y-1.5 active:shadow-none sm:gap-3 sm:rounded-[2rem] sm:px-6 sm:py-6"
+          className="group flex h-full min-h-0 flex-col items-center justify-center gap-1.5 rounded-[1.75rem] border-4 border-white bg-gradient-to-b from-blush-soft to-blush px-2 py-2 text-center shadow-[0_6px_0_var(--color-candy)] transition-transform active:translate-y-1.5 active:shadow-none sm:gap-3 sm:rounded-[2rem] sm:px-6 sm:py-6"
         >
-          <span className="grid aspect-square w-[34%] min-w-12 max-w-24 place-items-center rounded-full bg-white/80 text-berry shadow-[0_4px_0_#f3b6d1] transition-transform group-hover:scale-105 sm:shadow-[0_5px_0_#f3b6d1]">
+          <span className="grid aspect-square w-[34%] min-w-12 max-w-24 place-items-center rounded-full bg-white/80 text-berry shadow-[0_4px_0_var(--color-blush-deep)] transition-transform group-hover:scale-105 sm:shadow-[0_5px_0_var(--color-blush-deep)]">
             <Store className="h-[55%] w-[55%]" strokeWidth={2.2} aria-hidden="true" />
           </span>
           <span className="text-[clamp(1.35rem,5.5vw,2.5rem)] font-black leading-none text-berry">

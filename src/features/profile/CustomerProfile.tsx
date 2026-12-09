@@ -3,6 +3,8 @@ import { LogOut, RefreshCw, Save, Undo2 } from 'lucide-react'
 import { Button } from '../../components/Button'
 import { ConnectionBadge } from '../../components/ConnectionBadge'
 import { Modal } from '../../components/Modal'
+import { ThemeToggle } from '../../components/ThemeToggle'
+import { useAppStore } from '../../stores/appStore'
 import { useCustomerStore } from '../../stores/customerStore'
 import { clearStoreParam } from '../../utils/ids'
 import { APP_VERSION } from '../../utils/version'
@@ -15,6 +17,9 @@ export function CustomerProfile({ open, onClose }: { open: boolean; onClose: () 
   const updateProfile = useCustomerStore((state) => state.updateProfile)
   const switchStore = useCustomerStore((state) => state.switchStore)
   const manualReconnect = useCustomerStore((state) => state.manualReconnect)
+
+  const theme = useAppStore((state) => state.theme)
+  const setTheme = useAppStore((state) => state.setTheme)
 
   const [name, setName] = useState(binding?.name ?? 'Amiguito')
   const [confirmSwitch, setConfirmSwitch] = useState(false)
@@ -40,7 +45,7 @@ export function CustomerProfile({ open, onClose }: { open: boolean; onClose: () 
             id="profile-name"
             value={name}
             onChange={(event) => setName(event.target.value.slice(0, 40))}
-            className="mt-1 min-h-12 w-full rounded-2xl border-2 border-blush-deep bg-white px-3 py-2 font-extrabold outline-none focus:border-[#8c54bd]"
+            className="mt-1 min-h-12 w-full rounded-2xl border-2 border-blush-deep bg-white px-3 py-2 font-extrabold outline-none focus:border-focus"
           />
           <p className="mt-2 rounded-2xl bg-white px-3 py-2 text-center text-sm font-black text-[#5b3f8a]">
             Mesa asignada: {binding.table}
@@ -57,6 +62,14 @@ export function CustomerProfile({ open, onClose }: { open: boolean; onClose: () 
           >
             Guardar
           </Button>
+        </section>
+
+        <section className="rounded-3xl bg-cream p-4">
+          <h3 className="text-lg font-black text-berry">Colores de la app</h3>
+          <p className="mb-2 text-sm font-bold text-ink-soft">
+            Elige el estilo de niña o niño. Se guarda en este dispositivo.
+          </p>
+          <ThemeToggle value={theme} onChange={setTheme} />
         </section>
 
         <section className="rounded-3xl bg-lilac/60 p-4">

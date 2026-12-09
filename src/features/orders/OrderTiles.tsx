@@ -47,7 +47,7 @@ export function OrderTiles({
           onClick={() => setExpanded((value) => !value)}
           aria-expanded={expanded}
           aria-controls={listId}
-          className="mx-auto mt-3 flex min-h-11 items-center gap-1.5 rounded-full border-2 border-blush-deep bg-blush px-4 text-xs font-black text-berry shadow-[0_3px_0_#f3b6d1] transition-[background-color,box-shadow,transform] duration-150 hover:bg-blush-deep/60 active:translate-y-[2px] active:shadow-none focus-visible:outline-berry"
+          className="mx-auto mt-3 flex min-h-11 items-center gap-1.5 rounded-full border-2 border-blush-deep bg-blush px-4 text-xs font-black text-berry shadow-[0_3px_0_var(--color-blush-deep)] transition-[background-color,box-shadow,transform] duration-150 hover:bg-blush-deep/60 active:translate-y-[2px] active:shadow-none focus-visible:outline-berry"
         >
           {expanded ? 'Ver menos' : `Ver ${hiddenCount} más`}
           <span

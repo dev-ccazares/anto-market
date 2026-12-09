@@ -304,7 +304,7 @@ export function StoreScreen() {
 
         <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1.55fr)_minmax(330px,1fr)]">
           <aside className="contents lg:order-2 lg:block lg:space-y-3">
-            <section className="order-1 rounded-[2rem] border-2 border-white bg-white/85 p-3 shadow-[0_6px_0_#eed8d0] sm:p-4">
+            <section className="order-1 rounded-[2rem] border-2 border-white bg-white/85 p-3 shadow-[0_6px_0_var(--color-shade)] sm:p-4">
               {currentOrder ? (
                 <>
                   <div className="mb-2 flex items-center gap-2">
@@ -372,7 +372,7 @@ export function StoreScreen() {
               )}
             </section>
 
-            <section id="pedido" tabIndex={-1} className="order-section order-3 rounded-[2rem] border-2 border-white bg-white/85 p-3 shadow-[0_6px_0_#eed8d0] sm:p-4">
+            <section id="pedido" tabIndex={-1} className="order-section order-3 rounded-[2rem] border-2 border-white bg-white/85 p-3 shadow-[0_6px_0_var(--color-shade)] sm:p-4">
               <div className="mb-2 flex items-center justify-between">
                 <h2 className="flex items-center gap-1.5 text-lg font-black text-berry">
                   <ShoppingCart size={20} aria-hidden="true" /> Preparando con amor
@@ -428,7 +428,7 @@ export function StoreScreen() {
             </section>
           </aside>
 
-          <section id="menu" tabIndex={-1} className="order-section order-2 min-w-0 rounded-[2rem] border-2 border-white bg-white/80 p-2.5 shadow-[0_6px_0_#eed8d0] sm:p-5 lg:order-1">
+          <section id="menu" tabIndex={-1} className="order-section order-2 min-w-0 rounded-[2rem] border-2 border-white bg-white/80 p-2.5 shadow-[0_6px_0_var(--color-shade)] sm:p-5 lg:order-1">
             <h2 className="mb-3 flex items-center gap-1.5 text-xl font-black text-berry sm:text-2xl">
               <UtensilsCrossed size={22} aria-hidden="true" /> Delicias de Anto
             </h2>
@@ -490,7 +490,7 @@ export function StoreScreen() {
       />
 
       {celebrating && (
-        <div className="pointer-events-none fixed inset-0 z-40 grid place-items-center bg-[#56364e]/35 p-4">
+        <div className="pointer-events-none fixed inset-0 z-40 grid place-items-center bg-ink/35 p-4">
           <div className="animate-pop rounded-[2.5rem] border-4 border-white bg-white px-8 py-7 text-center shadow-2xl">
             <div className="flex justify-center text-berry" aria-hidden="true">
               <PartyPopper size={68} strokeWidth={1.8} />

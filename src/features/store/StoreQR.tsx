@@ -51,7 +51,7 @@ export function StoreQR({ storeId, storeName }: StoreQRProps) {
 
   return (
     <div className="flex flex-col items-center gap-3 text-center">
-      <div className="rounded-[1.75rem] border-4 border-blush bg-white p-3 shadow-[0_6px_0_#eed8d0]">
+      <div className="rounded-[1.75rem] border-4 border-blush bg-white p-3 shadow-[0_6px_0_var(--color-shade)]">
         {dataUrl ? (
           <img
             src={dataUrl}

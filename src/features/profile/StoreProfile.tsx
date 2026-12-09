@@ -22,8 +22,10 @@ import { Button } from '../../components/Button'
 import { ConnectionBadge } from '../../components/ConnectionBadge'
 import { Modal } from '../../components/Modal'
 import { ProductArt } from '../../components/ProductArt'
+import { ThemeToggle } from '../../components/ThemeToggle'
 import { StoreQR } from '../store/StoreQR'
 import { hostService } from '../../services/connection/hostService'
+import { useAppStore } from '../../stores/appStore'
 import { useCatalogStore } from '../../stores/catalogStore'
 import { useOrdersStore } from '../../stores/ordersStore'
 import { usePwaStore } from '../../stores/pwaStore'
@@ -69,6 +71,9 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
   const products = useCatalogStore((state) => state.products)
   const updatePrice = useCatalogStore((state) => state.updatePrice)
   const toggleAvailable = useCatalogStore((state) => state.toggleAvailable)
+
+  const theme = useAppStore((state) => state.theme)
+  const setTheme = useAppStore((state) => state.setTheme)
 
   const sales = useOrdersStore((state) => state.sales)
   const summary = useOrdersStore((state) => state.summary)
@@ -139,7 +144,7 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
               className={cn(
                 'inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-black transition sm:text-sm',
                 tab === item.id
-                  ? 'bg-white text-berry shadow-[0_3px_0_#eed8d0]'
+                  ? 'bg-white text-berry shadow-[0_3px_0_var(--color-shade)]'
                   : 'text-ink-soft hover:bg-white/60',
               )}
             >
@@ -162,7 +167,7 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
                 value={nameDraft}
                 onChange={(event) => setNameDraft(event.target.value)}
                 maxLength={60}
-                className="min-h-12 min-w-0 flex-1 rounded-2xl border-2 border-blush-deep bg-white px-4 py-2 font-extrabold outline-none focus:border-[#8c54bd]"
+                className="min-h-12 min-w-0 flex-1 rounded-2xl border-2 border-blush-deep bg-white px-4 py-2 font-extrabold outline-none focus:border-focus"
               />
               <Button
                 variant="green"
@@ -175,6 +180,14 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
                 Guardar
               </Button>
             </div>
+          </section>
+
+          <section className="rounded-3xl bg-cream p-4">
+            <h3 className="text-lg font-black text-berry">Colores de la app</h3>
+            <p className="mb-2 text-sm font-bold text-ink-soft">
+              Elige el estilo de niña o niño. Se guarda en este dispositivo.
+            </p>
+            <ThemeToggle value={theme} onChange={setTheme} />
           </section>
 
           <section className="grid gap-3 sm:grid-cols-2">

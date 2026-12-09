@@ -21,7 +21,7 @@ export function RemoteBar({
   const hostStatus = useStoreStore((state) => state.hostStatus)
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-3xl border-2 border-white bg-white/70 p-2 shadow-[0_4px_0_#eed8d0] sm:justify-center sm:gap-4 sm:px-3 sm:py-2.5">
+    <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-3xl border-2 border-white bg-white/70 p-2 shadow-[0_4px_0_var(--color-shade)] sm:justify-center sm:gap-4 sm:px-3 sm:py-2.5">
       <span className="inline-flex items-center gap-1 rounded-full bg-lilac px-2 py-1 text-xs font-black text-[#5b3f8a] sm:px-3 sm:text-sm">
         <Users size={18} strokeWidth={3} />
         {connected} {connected === 1 ? 'cliente' : 'clientes'}

@@ -52,7 +52,7 @@ export function InstallCard() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl items-center gap-2.5 rounded-3xl border-2 border-white bg-white/70 p-3 text-left shadow-[0_5px_0_#eed8d0] sm:gap-3 sm:p-4">
+    <div className="mx-auto flex w-full max-w-2xl items-center gap-2.5 rounded-3xl border-2 border-white bg-white/70 p-3 text-left shadow-[0_5px_0_var(--color-shade)] sm:gap-3 sm:p-4">
       <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-lilac text-[#5b3f8a]">
         {showIos ? <Share size={24} /> : <Download size={24} />}
       </div>

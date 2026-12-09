@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { BrandMark } from './components/Brand'
 import { HomeScreen } from './components/HomeScreen'
+import { Modal } from './components/Modal'
+import { ThemeToggle } from './components/ThemeToggle'
 import { Toast } from './components/Toast'
 import { StoreScreen } from './features/store/StoreScreen'
 import { CustomerScreen } from './features/customer/CustomerScreen'
@@ -14,6 +16,8 @@ import { applyPwaUpdate, updateAlreadyAttempted } from './services/pwa/register'
 export default function App() {
   const ready = useBootstrap()
   const screen = useAppStore((state) => state.screen)
+  const theme = useAppStore((state) => state.theme)
+  const setTheme = useAppStore((state) => state.setTheme)
   const initializePwa = usePwaStore((state) => state.initialize)
   const needRefresh = usePwaStore((state) => state.needRefresh)
   const offlineReady = usePwaStore((state) => state.offlineReady)
@@ -76,6 +80,15 @@ export default function App() {
       {screen === 'store' && <StoreScreen />}
       {screen === 'customer' && <CustomerScreen />}
       <Toast />
+
+      {theme === null && (
+        <Modal open onClose={() => undefined} title="¿Cómo quieres los colores?" hideClose size="sm">
+          <p className="mb-4 text-center text-sm font-bold text-ink-soft">
+            Elige el estilo que más te guste. Podrás cambiarlo cuando quieras desde el perfil.
+          </p>
+          <ThemeToggle value={theme} onChange={setTheme} />
+        </Modal>
+      )}
 
       {updating && (
         <div

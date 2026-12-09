@@ -6,7 +6,7 @@ export function BrandMark({ size = 'md', className }: { size?: 'sm' | 'md' | 'lg
   return (
     <div
       className={cn(
-        'grid place-items-center rounded-full bg-white/80 shadow-[0_6px_0_#eed8d0]',
+        'grid place-items-center rounded-full bg-white/80 shadow-[0_6px_0_var(--color-shade)]',
         size === 'sm' && 'size-14',
         size === 'md' && 'size-20',
         size === 'lg' && 'size-28',

@@ -22,13 +22,13 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-blush text-ink shadow-candy hover:bg-[#ffdceb]',
+  primary: 'bg-blush text-ink shadow-[0_5px_0_var(--color-candy)] hover:bg-blush-deep',
   green: 'bg-mint text-ink shadow-candy-green hover:bg-[#c8f0d4]',
-  soft: 'bg-white text-ink shadow-candy-white hover:bg-[#fffaf7]',
+  soft: 'bg-white text-ink shadow-[0_6px_0_var(--color-shade)] hover:bg-cream',
   ghost: 'bg-white/55 text-ink shadow-none border-2 border-white/80 hover:bg-white/80',
   danger: 'bg-[#ffd7d7] text-[#8a2f2f] shadow-[0_5px_0_#e8a0a0] hover:bg-[#ffe2e2]',
   yellow: 'bg-butter text-ink shadow-[0_5px_0_#e7d49b] hover:bg-[#fff5cf]',
-  lilac: 'bg-lilac text-ink shadow-[0_5px_0_#cbbcf0] hover:bg-[#f0eaff]',
+  lilac: 'bg-lilac text-ink shadow-[0_5px_0_var(--color-lilac-deep)] hover:bg-[#f0eaff]',
 }
 
 const sizeClasses: Record<ButtonSize, string> = {
