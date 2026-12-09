@@ -65,8 +65,6 @@ export function ThemeToggle({
   className?: string
   size?: ButtonSize
 }) {
-  const unchosen = value === null ? '' : 'opacity-60 hover:opacity-100'
-
   return (
     <div role="radiogroup" aria-label="Colores de la app" className={cn('flex gap-2', className)}>
       <Button
@@ -75,12 +73,9 @@ export function ThemeToggle({
         variant={value === null || value === 'girl' ? 'pink' : 'soft'}
         size={size}
         block
+        disabled={value === 'girl'}
         onClick={() => onChange('girl')}
         icon={<GirlFace />}
-        className={cn(
-          value === 'girl' && 'ring-[3px] ring-ink/20',
-          value === 'boy' && unchosen,
-        )}
       >
         Niña
       </Button>
@@ -90,12 +85,9 @@ export function ThemeToggle({
         variant={value === null || value === 'boy' ? 'sky' : 'soft'}
         size={size}
         block
+        disabled={value === 'boy'}
         onClick={() => onChange('boy')}
         icon={<BoyFace />}
-        className={cn(
-          value === 'boy' && 'ring-[3px] ring-ink/20',
-          value === 'girl' && unchosen,
-        )}
       >
         Niño
       </Button>
