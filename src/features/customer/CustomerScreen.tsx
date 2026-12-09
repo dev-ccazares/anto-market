@@ -107,7 +107,7 @@ export function CustomerScreen() {
 
   return (
     <div className="order-screen min-h-svh pb-6">
-      <header className="safe-top sticky top-0 z-20 border-b-4 border-white/80 bg-blush/90 px-3 py-2 backdrop-blur sm:px-5">
+      <header className="safe-top sticky top-0 z-20 bg-blush/90 px-3 py-2 backdrop-blur sm:px-5">
         <div className="mx-auto flex max-w-6xl items-center gap-1.5 sm:gap-3">
           <BrandMark size="sm" className="hidden sm:grid" />
           <div className="min-w-0 flex-1">

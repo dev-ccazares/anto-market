@@ -11,7 +11,7 @@ export function StoreHeader({ onOpenProfile }: { onOpenProfile: () => void }) {
   const hostStatus = useStoreStore((state) => state.hostStatus)
 
   return (
-    <header className="safe-top sticky top-0 z-20 border-b-4 border-white/80 bg-blush/90 px-3 py-2 backdrop-blur sm:px-5">
+    <header className="safe-top sticky top-0 z-20 bg-blush/90 px-3 py-2 backdrop-blur sm:px-5">
       <div className="mx-auto flex max-w-7xl items-center gap-3">
         <BrandMark size="sm" className="hidden sm:grid" />
         <div className="min-w-0 flex-1">
