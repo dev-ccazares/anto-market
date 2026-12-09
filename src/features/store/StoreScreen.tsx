@@ -321,7 +321,7 @@ export function StoreScreen() {
                       {formatMoney(currentOrder.total)}
                     </span>
                   </div>
-                  <OrderTiles order={currentOrder} />
+                  <OrderTiles order={currentOrder} expandable={false} />
                   <Button
                     variant="soft"
                     size="md"

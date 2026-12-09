@@ -5,12 +5,21 @@ import { ChevronDown, ChevronUp } from 'lucide-react'
 
 const COLLAPSED_ITEMS = 3
 
-export function OrderTiles({ order, large = false }: { order: Order; large?: boolean }) {
+export function OrderTiles({
+  order,
+  large = false,
+  expandable = true,
+}: {
+  order: Order
+  large?: boolean
+  expandable?: boolean
+}) {
   const [expanded, setExpanded] = useState(false)
   const listId = useId()
-  const hiddenCount = order.pricedItems.length - COLLAPSED_ITEMS
+  const hiddenCount = expandable ? order.pricedItems.length - COLLAPSED_ITEMS : 0
   const showMore = hiddenCount > 0
-  const items = expanded ? order.pricedItems : order.pricedItems.slice(0, COLLAPSED_ITEMS)
+  const items =
+    !expandable || expanded ? order.pricedItems : order.pricedItems.slice(0, COLLAPSED_ITEMS)
 
   return (
     <div>
