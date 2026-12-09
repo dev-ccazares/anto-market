@@ -70,7 +70,7 @@ export function ThemeToggle({
       <Button
         role="radio"
         aria-checked={value === 'girl'}
-        variant={value === null || value === 'girl' ? 'pink' : 'soft'}
+        variant="pink"
         size={size}
         block
         disabled={value === 'girl'}
@@ -82,7 +82,7 @@ export function ThemeToggle({
       <Button
         role="radio"
         aria-checked={value === 'boy'}
-        variant={value === null || value === 'boy' ? 'sky' : 'soft'}
+        variant="sky"
         size={size}
         block
         disabled={value === 'boy'}
