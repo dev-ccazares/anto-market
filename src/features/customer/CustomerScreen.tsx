@@ -11,7 +11,7 @@ import { CustomerOrders } from './CustomerOrders'
 import { CustomerProfile } from '../profile/CustomerProfile'
 import { JoinStore } from './JoinStore'
 import { StoreStatusBanner } from './StoreStatusBanner'
-import { Signature } from '../../components/Signature'
+import { AppFooter } from '../../components/AppFooter'
 import { useCustomerConnection } from '../../hooks/useCustomerConnection'
 import { useAppStore } from '../../stores/appStore'
 import { useCustomerStore } from '../../stores/customerStore'
@@ -296,7 +296,7 @@ export function CustomerScreen() {
           </section>
         </div>
 
-        <Signature className="mt-4" align="end" />
+        <AppFooter className="mt-4" />
       </main>
 
       <MobileOrderNav label="Mi pedido" total={total} />

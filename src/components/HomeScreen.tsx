@@ -2,7 +2,7 @@ import { ShoppingBag, Store } from 'lucide-react'
 import { BrandMark, BrandTitle } from './Brand'
 import { InstallCard } from './InstallCard'
 import { HomeTutorial } from './HomeTutorial'
-import { Signature } from './Signature'
+import { AppFooter } from './AppFooter'
 import { useAppStore } from '../stores/appStore'
 import { useStoreStore } from '../stores/storeStore'
 import { speechService } from '../services/audio/speech'
@@ -69,7 +69,7 @@ export function HomeScreen() {
         <div className="w-full">
           <InstallCard />
         </div>
-        <Signature align="end" />
+        <AppFooter className="mt-2" />
       </footer>
     </main>
   )

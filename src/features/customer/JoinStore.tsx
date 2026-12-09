@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, Bell, Camera, Link2, QrCode } from 'lucide-react'
 import { BrandMark, BrandTitle } from '../../components/Brand'
 import { Button } from '../../components/Button'
-import { Signature } from '../../components/Signature'
+import { AppFooter } from '../../components/AppFooter'
 import { QrScanner } from './QrScanner'
 import { useAppStore } from '../../stores/appStore'
 import { useCustomerStore } from '../../stores/customerStore'
@@ -171,7 +171,7 @@ export function JoinStore() {
         </p>
       </form>
 
-      <Signature className="mt-4" align="end" />
+      <AppFooter className="mt-4" />
 
       <QrScanner
         open={scannerOpen}
