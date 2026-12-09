@@ -46,6 +46,7 @@ import type { Order } from '../../types/orders'
 import type { OrderLine } from '../../types/catalog'
 import { formatMoney } from '../../utils/format'
 import { customerLabel } from '../../utils/labels'
+import { genderCopy } from '../../utils/gender'
 
 function OrderFace({ order }: { order: Order }) {
   if (order.source === 'remote') return <ChefHat size={44} strokeWidth={2.2} aria-hidden="true" />
@@ -82,6 +83,7 @@ function speakOrder(order: Order): void {
 
 export function StoreScreen() {
   const storeOpen = useStoreStore((state) => state.open)
+  const chefName = useStoreStore((state) => state.identity.chefName)
   const products = useCatalogStore((state) => state.products)
   const currentOrder = useOrdersStore((state) => state.currentOrder)
   const queue = useOrdersStore((state) => state.queue)
@@ -114,9 +116,10 @@ export function StoreScreen() {
     if (welcomed.current) return
     welcomed.current = true
     if (useAppStore.getState().soundEnabled) {
-      speechService.speak(`¡Bienvenida, chef ${useStoreStore.getState().identity.chefName}!`, {
-        interrupt: true,
-      })
+      speechService.speak(
+        `¡${genderCopy(useAppStore.getState().theme).welcome}, chef ${useStoreStore.getState().identity.chefName}!`,
+        { interrupt: true },
+      )
     }
   }, [])
 
@@ -434,7 +437,7 @@ export function StoreScreen() {
 
           <section id="menu" tabIndex={-1} className="order-section order-2 min-w-0 rounded-[2rem] border-2 border-white bg-white/80 p-2.5 shadow-[0_6px_0_var(--color-shade)] sm:p-5 lg:order-1">
             <h2 className="mb-3 flex items-center gap-1.5 text-xl font-black text-berry sm:text-2xl">
-              <UtensilsCrossed size={22} aria-hidden="true" /> Delicias de Anto
+              <UtensilsCrossed size={22} aria-hidden="true" /> Delicias de {chefName}
             </h2>
             {!currentOrder && (
               <p className="mb-2 rounded-2xl bg-butter/70 px-3 py-2 text-center text-sm font-black text-[#7a5a16]">

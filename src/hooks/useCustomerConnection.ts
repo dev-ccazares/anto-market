@@ -6,6 +6,7 @@ import { speechService } from '../services/audio/speech'
 import { useAppStore } from '../stores/appStore'
 import { useCustomerStore } from '../stores/customerStore'
 import { saveClientBinding } from '../services/storage/identity'
+import { genderCopy } from '../utils/gender'
 
 /**
  * Bridges the customer connection service with the React store. It also owns
@@ -36,6 +37,16 @@ export function useCustomerConnection(): void {
 
     const speakIfSound = (text: string, interrupt = false) => {
       if (useAppStore.getState().soundEnabled) speechService.speak(text, { interrupt })
+    }
+
+    const sayOpen = (storeName: string) => {
+      const { welcome } = genderCopy(useAppStore.getState().theme)
+      speakIfSound(`¡${welcome} a ${storeName}! Estamos listos para atenderte.`, true)
+    }
+
+    const sayClosed = (chef: string) => {
+      const { our } = genderCopy(useAppStore.getState().theme)
+      speakIfSound(`¡Volveremos pronto! ${our} chef ${chef} está descansando.`, true)
     }
 
     const unsubscribe = clientService.on((event) => {
@@ -73,12 +84,9 @@ export function useCustomerConnection(): void {
           if (lastOpen.current === null) {
             lastOpen.current = event.availability.open
             if (event.availability.open) {
-              speakIfSound(`¡Bienvenido a ${event.storeName}! Estamos listos para atenderte.`, true)
+              sayOpen(event.storeName)
             } else {
-              speakIfSound(
-                `¡Volveremos pronto! Nuestra chef ${event.chefName ?? DEFAULT_CHEF_NAME} está descansando.`,
-                true,
-              )
+              sayClosed(event.chefName ?? DEFAULT_CHEF_NAME)
             }
           }
           break
@@ -89,12 +97,9 @@ export function useCustomerConnection(): void {
             lastOpen.current = event.availability.open
             if (event.availability.open) {
               playBell()
-              speakIfSound(`¡Bienvenido a ${current.storeName}! Estamos listos para atenderte.`, true)
+              sayOpen(current.storeName)
             } else {
-              speakIfSound(
-                `¡Volveremos pronto! Nuestra chef ${current.chefName} está descansando.`,
-                true,
-              )
+              sayClosed(current.chefName)
             }
           } else {
             lastOpen.current = event.availability.open

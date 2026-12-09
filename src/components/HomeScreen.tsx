@@ -7,10 +7,13 @@ import { useAppStore } from '../stores/appStore'
 import { useStoreStore } from '../stores/storeStore'
 import { speechService } from '../services/audio/speech'
 import { unlockAudio } from '../services/audio/sounds'
+import { genderCopy } from '../utils/gender'
 
 export function HomeScreen() {
   const setScreen = useAppStore((state) => state.setScreen)
+  const theme = useAppStore((state) => state.theme)
   const chefName = useStoreStore((state) => state.identity.chefName)
+  const { welcome } = genderCopy(theme)
 
   const enter = (screen: 'store' | 'customer') => {
     speechService.unlock()
@@ -40,7 +43,7 @@ export function HomeScreen() {
             Tienda
           </span>
           <span className="text-[clamp(0.65rem,2.4vw,1.125rem)] font-extrabold leading-tight text-ink-soft">
-            ¡Bienvenida, chef {chefName}!
+            ¡{welcome}, chef {chefName}!
           </span>
         </button>
 
