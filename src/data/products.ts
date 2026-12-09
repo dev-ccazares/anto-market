@@ -7,6 +7,7 @@ export const CUPCAKE_COLORS = {
 } as const
 
 export const DEFAULT_STORE_NAME = 'Anto Market'
+export const DEFAULT_CHEF_NAME = 'Anto'
 
 /** Menu preserved from the original Anto Market reference. */
 export const SEED_PRODUCTS: Product[] = [

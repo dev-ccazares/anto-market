@@ -25,6 +25,7 @@ export function useHostConnection(active: boolean): void {
     hostService.start({
       storeId,
       getStoreName: () => useStoreStore.getState().identity.name,
+      getChefName: () => useStoreStore.getState().identity.chefName,
       getAvailability: () => useStoreStore.getState().availability,
       getMenu: () => useCatalogStore.getState().products,
     })

@@ -3,6 +3,7 @@ export type StoreId = string
 export interface StoreIdentity {
   id: StoreId
   name: string
+  chefName: string
   createdAt: number
 }
 

@@ -36,6 +36,7 @@ if (!orderResult.ok) throw new Error('test order could not be built')
 const welcome: WelcomePayload = {
   storeId: 'A7K2M9',
   storeName: 'Anto Market',
+  chefName: 'Anto',
   availability: { open: true, reason: null, updatedAt: 1_700_000_000_000 },
   menu: SEED_PRODUCTS,
   session: { id: 'session-1', clientId: 'client-1', name: 'Anto', table: 2 },

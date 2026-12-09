@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { DEFAULT_CHEF_NAME } from '../data/products'
 import type { Product } from '../types/catalog'
 import type {
   ClientBinding,
@@ -44,6 +45,7 @@ interface CustomerState {
   identity: ClientIdentity
   binding: ClientBinding | null
   storeName: string
+  chefName: string
   connectionStatus: ClientConnectionStatus
   availability: StoreAvailability
   menu: Product[]
@@ -62,6 +64,7 @@ interface CustomerState {
   setConnectionStatus: (status: ClientConnectionStatus) => void
   setAvailability: (availability: StoreAvailability) => void
   setStoreName: (name: string) => void
+  setChefName: (chefName: string) => void
   setMenu: (menu: Product[]) => void
   mergeServerOrders: (orders: Order[]) => Promise<void>
   applyOrder: (order: Order) => Promise<void>
@@ -123,6 +126,7 @@ export const useCustomerStore = create<CustomerState>((set, get) => ({
   identity: initialIdentity,
   binding: null,
   storeName: 'Anto Market',
+  chefName: DEFAULT_CHEF_NAME,
   connectionStatus: 'idle',
   availability: { open: false, reason: 'unknown', updatedAt: Date.now() },
   menu: [],
@@ -192,6 +196,7 @@ export const useCustomerStore = create<CustomerState>((set, get) => ({
     set({
       binding: null,
       storeName: 'Anto Market',
+      chefName: DEFAULT_CHEF_NAME,
       connectionStatus: 'idle',
       availability: { open: false, reason: 'unknown', updatedAt: Date.now() },
       cart: {},
@@ -211,6 +216,9 @@ export const useCustomerStore = create<CustomerState>((set, get) => ({
       saveClientBinding(next)
       set({ binding: next })
     }
+  },
+  setChefName: (chefName) => {
+    set({ chefName: chefName.trim() || DEFAULT_CHEF_NAME })
   },
   setMenu: (menu) => {
     set({ menu })

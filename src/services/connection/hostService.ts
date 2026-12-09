@@ -32,6 +32,7 @@ import { reconnectDelay } from './reconnect'
 export interface HostServiceConfig {
   storeId: string
   getStoreName: () => string
+  getChefName: () => string
   getAvailability: () => StoreAvailability
   getMenu: () => Product[]
 }
@@ -528,6 +529,7 @@ class HostService {
     this.send(connection, 'WELCOME', {
       storeId: this.config.storeId,
       storeName: this.config.getStoreName(),
+      chefName: this.config.getChefName(),
       availability,
       menu: this.config.getMenu(),
       session: {

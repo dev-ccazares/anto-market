@@ -64,6 +64,7 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
   const connectedClients = useStoreStore((state) => state.connectedClients)
   const knownClients = useStoreStore((state) => state.knownClients)
   const setName = useStoreStore((state) => state.setName)
+  const setChefName = useStoreStore((state) => state.setChefName)
   const setOpen = useStoreStore((state) => state.setOpen)
   const refreshId = useStoreStore((state) => state.refreshId)
   const loadKnownClients = useStoreStore((state) => state.loadKnownClients)
@@ -101,6 +102,7 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
 
   const [tab, setTab] = useState<ProfileTab>('shop')
   const [nameDraft, setNameDraft] = useState(identity.name)
+  const [chefDraft, setChefDraft] = useState(identity.chefName)
   const [notice, setNotice] = useState<string | null>(null)
   const [confirmRefresh, setConfirmRefresh] = useState(false)
 
@@ -108,12 +110,13 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
     if (open) {
       // oxlint-disable-next-line react/set-state-in-effect
       setNameDraft(identity.name)
+      setChefDraft(identity.chefName)
       setNotice(null)
       setConfirmRefresh(false)
       resetUpdateCheck()
       void loadKnownClients()
     }
-  }, [open, identity.name, loadKnownClients, resetUpdateCheck])
+  }, [open, identity.name, identity.chefName, loadKnownClients, resetUpdateCheck])
 
   useEffect(() => {
     if (open && initialTab) {
@@ -158,28 +161,48 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
       {tab === 'shop' && (
         <div className="space-y-4">
           <section className="rounded-3xl bg-cream p-4">
-            <label htmlFor="store-name" className="mb-1 block text-sm font-black text-ink-soft">
-              Nombre de la tienda
-            </label>
-            <div className="flex flex-wrap gap-2">
-              <input
-                id="store-name"
-                value={nameDraft}
-                onChange={(event) => setNameDraft(event.target.value)}
-                maxLength={60}
-                className="min-h-12 min-w-0 flex-1 rounded-2xl border-2 border-blush-deep bg-white px-4 py-2 font-extrabold outline-none focus:border-focus"
-              />
-              <Button
-                variant="green"
-                icon={<Save size={18} />}
-                onClick={() => {
-                  setName(nameDraft)
-                  setNotice('Nombre guardado.')
-                }}
-              >
-                Guardar
-              </Button>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="store-name" className="mb-1 block text-sm font-black text-ink-soft">
+                  Nombre de la tienda
+                </label>
+                <input
+                  id="store-name"
+                  value={nameDraft}
+                  onChange={(event) => setNameDraft(event.target.value)}
+                  maxLength={60}
+                  className="min-h-12 w-full rounded-2xl border-2 border-blush-deep bg-white px-4 py-2 font-extrabold outline-none focus:border-focus"
+                />
+              </div>
+              <div>
+                <label htmlFor="chef-name" className="mb-1 block text-sm font-black text-ink-soft">
+                  Nombre del chef
+                </label>
+                <input
+                  id="chef-name"
+                  value={chefDraft}
+                  onChange={(event) => setChefDraft(event.target.value)}
+                  maxLength={40}
+                  className="min-h-12 w-full rounded-2xl border-2 border-blush-deep bg-white px-4 py-2 font-extrabold outline-none focus:border-focus"
+                />
+              </div>
             </div>
+            <p className="mt-2 text-xs font-bold text-ink-soft">
+              El nombre del chef se usa también cuando la app habla.
+            </p>
+            <Button
+              variant="green"
+              size="sm"
+              className="mt-3"
+              icon={<Save size={16} />}
+              onClick={() => {
+                setName(nameDraft)
+                setChefName(chefDraft)
+                setNotice('Nombres guardados.')
+              }}
+            >
+              Guardar
+            </Button>
           </section>
 
           <section className="grid gap-3 sm:grid-cols-2">
@@ -214,6 +237,16 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
               </div>
             </div>
 
+            <div className="rounded-3xl bg-cream p-4">
+              <h3 className="text-lg font-black text-berry">Colores de la app</h3>
+              <p className="mb-3 text-sm font-bold text-ink-soft">
+                Elige el estilo de niña o niño. Se guarda en este dispositivo.
+              </p>
+              <ThemeToggle value={theme} onChange={setTheme} size="sm" />
+            </div>
+          </section>
+
+          <section className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-3xl bg-lilac/60 p-4">
               <h3 className="mb-2 text-lg font-black text-[#5b3f8a]">Conexión de clientes</h3>
               <ConnectionBadge
@@ -252,16 +285,6 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
                   <WifiOff size={20} className="text-ink-soft" aria-hidden="true" />
                 )}
               </div>
-            </div>
-          </section>
-
-          <section className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-3xl bg-cream p-4">
-              <h3 className="text-lg font-black text-berry">Colores de la app</h3>
-              <p className="mb-3 text-sm font-bold text-ink-soft">
-                Elige el estilo de niña o niño. Se guarda en este dispositivo.
-              </p>
-              <ThemeToggle value={theme} onChange={setTheme} size="sm" />
             </div>
 
             <div className="rounded-3xl bg-butter/70 p-4">

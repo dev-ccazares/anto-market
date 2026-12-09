@@ -1,4 +1,4 @@
-import { DEFAULT_STORE_NAME } from '../../data/products'
+import { DEFAULT_CHEF_NAME, DEFAULT_STORE_NAME } from '../../data/products'
 import type { ClientBinding, ClientIdentity, StoreIdentity } from '../../types/identity'
 import { generateToken, generateUuid, isValidStoreCode, randomStoreCode } from '../../utils/ids'
 import {
@@ -10,15 +10,21 @@ import {
   writeString,
 } from '../../utils/localStore'
 
+function readChefName(): string {
+  return readString(STORAGE_KEYS.storeChefName)?.trim().slice(0, 40) || DEFAULT_CHEF_NAME
+}
+
 function createStoreIdentity(id = randomStoreCode()): StoreIdentity {
   const now = Date.now()
   const identity: StoreIdentity = {
     id,
     name: readString(STORAGE_KEYS.storeName)?.trim() || DEFAULT_STORE_NAME,
+    chefName: readChefName(),
     createdAt: Number(readString(STORAGE_KEYS.storeCreatedAt)) || now,
   }
   writeString(STORAGE_KEYS.storeId, identity.id)
   writeString(STORAGE_KEYS.storeName, identity.name)
+  writeString(STORAGE_KEYS.storeChefName, identity.chefName)
   writeString(STORAGE_KEYS.storeCreatedAt, String(identity.createdAt))
   return identity
 }
@@ -33,6 +39,7 @@ export function getStoreIdentity(): StoreIdentity {
     return {
       id: storedId,
       name: readString(STORAGE_KEYS.storeName)?.trim() || DEFAULT_STORE_NAME,
+      chefName: readChefName(),
       createdAt: Number(readString(STORAGE_KEYS.storeCreatedAt)) || Date.now(),
     }
   }
@@ -48,6 +55,13 @@ export function renameStore(name: string): StoreIdentity {
   const clean = name.trim().slice(0, 60) || DEFAULT_STORE_NAME
   writeString(STORAGE_KEYS.storeName, clean)
   return { ...identity, name: clean }
+}
+
+export function renameChef(chefName: string): StoreIdentity {
+  const identity = getStoreIdentity()
+  const clean = chefName.trim().slice(0, 40) || DEFAULT_CHEF_NAME
+  writeString(STORAGE_KEYS.storeChefName, clean)
+  return { ...identity, chefName: clean }
 }
 
 export function isStoreOpenByDefault(): boolean {

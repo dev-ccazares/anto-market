@@ -23,6 +23,7 @@ export interface HelloPayload {
 export interface WelcomePayload {
   storeId: string
   storeName: string
+  chefName?: string
   availability: StoreAvailability
   menu: Product[]
   session: SessionInfo
@@ -329,6 +330,7 @@ function validatePayload(type: MessageType, payload: unknown): boolean {
       return (
         isString(payload.storeId, 80) &&
         isString(payload.storeName, 120) &&
+        (payload.chefName === undefined || isString(payload.chefName, 40)) &&
         isAvailability(payload.availability) &&
         isProductList(payload.menu) &&
         isSessionInfo(payload.session) &&

@@ -1,13 +1,16 @@
-import { Heart, ShoppingBag, Store } from 'lucide-react'
+import { ShoppingBag, Store } from 'lucide-react'
 import { BrandMark, BrandTitle } from './Brand'
 import { InstallCard } from './InstallCard'
 import { HomeTutorial } from './HomeTutorial'
+import { Signature } from './Signature'
 import { useAppStore } from '../stores/appStore'
+import { useStoreStore } from '../stores/storeStore'
 import { speechService } from '../services/audio/speech'
 import { unlockAudio } from '../services/audio/sounds'
 
 export function HomeScreen() {
   const setScreen = useAppStore((state) => state.setScreen)
+  const chefName = useStoreStore((state) => state.identity.chefName)
 
   const enter = (screen: 'store' | 'customer') => {
     speechService.unlock()
@@ -17,6 +20,7 @@ export function HomeScreen() {
 
   return (
     <main className="safe-top safe-bottom flex min-h-svh w-full flex-col items-center justify-center gap-3 px-3 sm:px-4">
+      <Signature className="self-start" />
       <header className="flex shrink-0 flex-col items-center gap-1">
         <div className="animate-float">
           <BrandMark size="md" className="size-14 sm:size-20" />
@@ -37,7 +41,7 @@ export function HomeScreen() {
             Tienda
           </span>
           <span className="text-[clamp(0.65rem,2.4vw,1.125rem)] font-extrabold leading-tight text-ink-soft">
-            ¡Bienvenida, chef Anto!
+            ¡Bienvenida, chef {chefName}!
           </span>
         </button>
 
@@ -60,9 +64,6 @@ export function HomeScreen() {
 
       <footer className="flex w-full shrink-0 flex-col items-center gap-1.5">
         <HomeTutorial />
-        <p className="flex items-center justify-center gap-1 text-center text-[clamp(0.65rem,2.2vw,0.9rem)] font-bold text-ink-soft">
-          Hecho con amor para Anto <Heart size={14} className="text-rose" aria-hidden="true" />
-        </p>
         <div className="w-full">
           <InstallCard />
         </div>

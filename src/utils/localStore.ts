@@ -59,6 +59,7 @@ export function writeJson(key: string, value: unknown): void {
 export const STORAGE_KEYS = {
   storeId: 'antomarket.v1.store.id',
   storeName: 'antomarket.v1.store.name',
+  storeChefName: 'antomarket.v1.store.chefName',
   storeOpen: 'antomarket.v1.store.open',
   storeCreatedAt: 'antomarket.v1.store.createdAt',
   clientIdentity: 'antomarket.v1.client.identity',

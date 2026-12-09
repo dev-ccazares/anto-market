@@ -14,6 +14,7 @@ import {
   isStoreOpenByDefault,
   persistStoreOpen,
   refreshStoreId,
+  renameChef,
   renameStore,
 } from '../services/storage/identity'
 
@@ -29,6 +30,7 @@ interface StoreState {
   initialized: boolean
   initialize: () => Promise<void>
   setName: (name: string) => void
+  setChefName: (chefName: string) => void
   setOpen: (open: boolean) => void
   toggleOpen: () => void
   refreshId: () => StoreIdentity
@@ -72,6 +74,10 @@ export const useStoreStore = create<StoreState>((set, get) => ({
   },
   setName: (name) => {
     const identity = renameStore(name)
+    set({ identity })
+  },
+  setChefName: (chefName) => {
+    const identity = renameChef(chefName)
     set({ identity })
   },
   setOpen: (open) => {

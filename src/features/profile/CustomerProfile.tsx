@@ -55,10 +55,11 @@ export function CustomerProfile({ open, onClose }: { open: boolean; onClose: () 
           </p>
           <Button
             variant="green"
+            size="sm"
             className="mt-3"
             onClick={() => updateProfile(name)}
             successMessage="Perfil guardado."
-            icon={<Save size={18} />}
+            icon={<Save size={16} />}
           >
             Guardar
           </Button>

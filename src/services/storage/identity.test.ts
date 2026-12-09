@@ -7,6 +7,7 @@ import {
   isStoreOpenByDefault,
   persistStoreOpen,
   refreshStoreId,
+  renameChef,
   renameStore,
   saveClientBinding,
 } from './identity'
@@ -23,6 +24,7 @@ describe('permanent store identity', () => {
     expect(first.id).toMatch(/^[A-HJ-NP-Z2-9]{6}$/)
     expect(second.id).toBe(first.id)
     expect(second.name).toBe('Anto Market')
+    expect(second.chefName).toBe('Anto')
     expect(window.localStorage.getItem(STORAGE_KEYS.storeId)).toBe(first.id)
   })
 
@@ -40,6 +42,15 @@ describe('permanent store identity', () => {
     expect(renamed.id).toBe(first.id)
     expect(renamed.name).toBe('Anto Café')
     expect(getStoreIdentity().name).toBe('Anto Café')
+  })
+
+  it('renames the chef without touching the store ID or name', () => {
+    const first = getStoreIdentity()
+    const renamed = renameChef('  Marta  ')
+    expect(renamed.id).toBe(first.id)
+    expect(renamed.name).toBe(first.name)
+    expect(renamed.chefName).toBe('Marta')
+    expect(getStoreIdentity().chefName).toBe('Marta')
   })
 
   it('defaults to open and persists a manual close', () => {

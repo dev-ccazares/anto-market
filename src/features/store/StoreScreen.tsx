@@ -72,9 +72,10 @@ function speakOrder(order: Order): void {
     return `${item.quantity} ${name}`
   })
   const label = customerLabel(order)
+  const chefName = useStoreStore.getState().identity.chefName
   const phrase = order.table
     ? `${label} quiere ${parts.join(' y ')}, por favor.`
-    : `Hola Anto, quisiera ${parts.join(' y ')}, por favor.`
+    : `Hola ${chefName}, quisiera ${parts.join(' y ')}, por favor.`
   speechService.speak(phrase, { interrupt: true })
 }
 
@@ -112,7 +113,9 @@ export function StoreScreen() {
     if (welcomed.current) return
     welcomed.current = true
     if (useAppStore.getState().soundEnabled) {
-      speechService.speak('¡Bienvenida, chef Anto!', { interrupt: true })
+      speechService.speak(`¡Bienvenida, chef ${useStoreStore.getState().identity.chefName}!`, {
+        interrupt: true,
+      })
     }
   }, [])
 

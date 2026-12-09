@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { DEFAULT_CHEF_NAME } from '../data/products'
 import { clientService } from '../services/connection/clientService'
 import { playBell, playSuccess } from '../services/audio/sounds'
 import { speechService } from '../services/audio/speech'
@@ -45,6 +46,7 @@ export function useCustomerConnection(): void {
           break
         case 'welcome': {
           current.setStoreName(event.storeName)
+          current.setChefName(event.chefName ?? DEFAULT_CHEF_NAME)
           current.setAvailability(event.availability)
           current.setMenu(event.menu)
           const synced = current.mergeServerOrders(event.orders)
@@ -71,9 +73,12 @@ export function useCustomerConnection(): void {
           if (lastOpen.current === null) {
             lastOpen.current = event.availability.open
             if (event.availability.open) {
-              speakIfSound('¡Bienvenido a Anto Market! Estamos listos para atenderte.', true)
+              speakIfSound(`¡Bienvenido a ${event.storeName}! Estamos listos para atenderte.`, true)
             } else {
-              speakIfSound('¡Volveremos pronto! Nuestra chef está descansando.', true)
+              speakIfSound(
+                `¡Volveremos pronto! Nuestra chef ${event.chefName ?? DEFAULT_CHEF_NAME} está descansando.`,
+                true,
+              )
             }
           }
           break
@@ -84,9 +89,12 @@ export function useCustomerConnection(): void {
             lastOpen.current = event.availability.open
             if (event.availability.open) {
               playBell()
-              speakIfSound('¡Bienvenido a Anto Market! Estamos listos para atenderte.', true)
+              speakIfSound(`¡Bienvenido a ${current.storeName}! Estamos listos para atenderte.`, true)
             } else {
-              speakIfSound('¡Volveremos pronto! Nuestra chef está descansando.', true)
+              speakIfSound(
+                `¡Volveremos pronto! Nuestra chef ${current.chefName} está descansando.`,
+                true,
+              )
             }
           } else {
             lastOpen.current = event.availability.open
@@ -102,7 +110,7 @@ export function useCustomerConnection(): void {
         case 'order-ack':
           current.applyOrder(event.order)
           playSuccess()
-          speakIfSound('Anto recibió tu pedido. ¡Gracias!', true)
+          speakIfSound(`${current.chefName} recibió tu pedido. ¡Gracias!`, true)
           break
         case 'order-update':
           current.applyOrder(event.order)

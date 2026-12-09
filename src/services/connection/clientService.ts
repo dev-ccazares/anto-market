@@ -32,6 +32,7 @@ export type ClientEvent =
   | {
       type: 'welcome'
       storeName: string
+      chefName?: string
       availability: StoreAvailability
       menu: Product[]
       orders: Order[]
@@ -397,6 +398,7 @@ class ClientService {
         this.emitter.emit({
           type: 'welcome',
           storeName: message.payload.storeName,
+          chefName: message.payload.chefName,
           availability: message.payload.availability,
           menu: message.payload.menu,
           orders: message.payload.orders,

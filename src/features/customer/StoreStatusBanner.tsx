@@ -2,6 +2,7 @@ import { RefreshCw, Store, Sun } from 'lucide-react'
 import type { ClientConnectionStatus, StoreAvailability } from '../../types/identity'
 import { Button } from '../../components/Button'
 import { ConnectionBadge } from '../../components/ConnectionBadge'
+import { useCustomerStore } from '../../stores/customerStore'
 
 interface StoreStatusBannerProps {
   availability: StoreAvailability
@@ -16,13 +17,15 @@ export function StoreStatusBanner({
 }: StoreStatusBannerProps) {
   const connecting = connectionStatus === 'connecting' || connectionStatus === 'reconnecting'
   const open = availability.open && connectionStatus === 'connected'
+  const storeName = useCustomerStore((state) => state.storeName)
+  const chefName = useCustomerStore((state) => state.chefName)
 
   if (open) {
     return (
       <section className="flex items-center justify-center gap-2 rounded-2xl border-2 border-white bg-gradient-to-r from-[#d9f4e7] to-[#bcebc9] px-3 py-2 text-center shadow-[0_4px_0_#86c99b] sm:px-4">
         <Sun size={18} className="shrink-0 text-[#236d48]" strokeWidth={2.6} />
         <p className="text-sm font-black leading-tight text-[#236d48] sm:text-base">
-          ¡Bienvenido a Anto Market!{' '}
+          ¡Bienvenido a {storeName}!{' '}
           <span className="font-extrabold text-[#4b7c62]">Estamos listos para atenderte.</span>
         </p>
       </section>
@@ -37,7 +40,7 @@ export function StoreStatusBanner({
         </span>
         <h2 className="text-base font-black text-[#5b3f8a] sm:text-lg">¡Volveremos pronto!</h2>
       </div>
-      <p className="mt-1 text-sm font-extrabold text-[#6d568c]">Nuestra chef está descansando.</p>
+      <p className="mt-1 text-sm font-extrabold text-[#6d568c]">Nuestra chef {chefName} está descansando.</p>
       <p className="mx-auto mt-1 max-w-md text-xs font-bold text-[#6d568c]/80">
         Puedes mirar el menú y guardar tu carrito. Intentaremos reconectar automáticamente.
       </p>

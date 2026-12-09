@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, Bell, Camera, Link2, QrCode } from 'lucide-react'
 import { BrandMark, BrandTitle } from '../../components/Brand'
 import { Button } from '../../components/Button'
+import { Signature } from '../../components/Signature'
 import { QrScanner } from './QrScanner'
 import { useAppStore } from '../../stores/appStore'
 import { useCustomerStore } from '../../stores/customerStore'
@@ -33,7 +34,7 @@ export function JoinStore() {
     }
     const trimmedName = name.trim()
     if (linkedCode && !trimmedName) {
-      setError('Escribe tu nombre para que la chef Anto sepa quién eres.')
+      setError('Escribe tu nombre para que la chef sepa quién eres.')
       nameRef.current?.focus()
       return
     }
@@ -53,6 +54,7 @@ export function JoinStore() {
 
   return (
     <div className="safe-top mx-auto flex w-full max-w-2xl flex-col items-center justify-center py-3 sm:min-h-[70svh] sm:py-6">
+      <Signature className="self-start" />
       <BrandMark size="md" className="max-sm:hidden" />
       <div className="mt-3">
         <BrandTitle compact />
@@ -67,8 +69,8 @@ export function JoinStore() {
         </h2>
         <p className="mt-1 text-center text-sm font-bold text-ink-soft">
           {linkedCode
-            ? 'Ya encontramos la tienda. Escribe tu nombre para que la chef Anto sepa quién eres.'
-            : 'Pídele a la chef Anto el código de 6 caracteres o escanea su QR.'}
+            ? 'Ya encontramos la tienda. Escribe tu nombre para que la chef sepa quién eres.'
+            : 'Pídele a la chef el código de 6 caracteres o escanea su QR.'}
         </p>
 
         <label htmlFor="join-code" className="mt-4 block text-sm font-black text-ink-soft">
