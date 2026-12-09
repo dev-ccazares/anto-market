@@ -1,6 +1,5 @@
 import { Bell, QrCode, Star, Users, Wallet } from 'lucide-react'
 import { Button } from '../../components/Button'
-import { ConnectionBadge } from '../../components/ConnectionBadge'
 import { useStoreStore } from '../../stores/storeStore'
 import { formatMoney } from '../../utils/format'
 
@@ -18,7 +17,6 @@ export function RemoteBar({
   onOpenProfile,
 }: RemoteBarProps) {
   const connected = useStoreStore((state) => state.connectedClients.length)
-  const hostStatus = useStoreStore((state) => state.hostStatus)
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-3xl border-2 border-white bg-white/70 p-2 shadow-[0_4px_0_var(--color-shade)] sm:justify-center sm:gap-4 sm:px-3 sm:py-2.5">
@@ -36,16 +34,6 @@ export function RemoteBar({
         <Wallet size={16} strokeWidth={3} aria-hidden="true" />
         {formatMoney(earned)}
       </span>
-      <ConnectionBadge
-        tone={hostStatus === 'online' ? 'online' : hostStatus === 'connecting' ? 'connecting' : 'offline'}
-        label={
-          hostStatus === 'online'
-            ? 'Lista para recibir pedidos'
-            : hostStatus === 'connecting'
-              ? 'Preparando conexión'
-              : 'Sin conexión de clientes'
-        }
-      />
       <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
         <Button
           variant="soft"

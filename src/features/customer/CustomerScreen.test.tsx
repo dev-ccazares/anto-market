@@ -95,6 +95,7 @@ describe('customer store wording', () => {
 
   it('uses the configured store name in the customer menu, keeping the app footer unchanged', () => {
     const html = renderToStaticMarkup(<CustomerScreen />)
+    expect(html).toContain('class="app-screen order-screen ')
     expect(html).toMatch(/<h2[^>]*>.*?Menú de Café de Leo<\/h2>/)
     expect(html).not.toContain('Menú de Anto Market')
     expect(html).toContain('Anto Market')
@@ -103,7 +104,7 @@ describe('customer store wording', () => {
 })
 
 describe('customer branding on mobile', () => {
-  it('keeps the logo and store name visible and gives the connection badge its own mobile row', () => {
+  it('keeps the logo and name visible with a compact connection indicator on the same row', () => {
     const html = renderToStaticMarkup(<CustomerScreen />)
     const header = html.match(/<header\b.*?<\/header>/)?.[0] ?? ''
     const brandClasses = header.match(/<div class="([^"]*)"><svg viewBox="0 0 80 80"/)?.[1].split(' ')
@@ -115,7 +116,10 @@ describe('customer branding on mobile', () => {
     expect(headingClasses).toContain('text-base')
     expect(headingClasses).toContain('wrap-anywhere')
     expect(headingClasses).not.toContain('truncate')
-    expect(header).toContain('order-last w-full justify-center sm:order-none sm:w-auto')
+    const badgeClasses = header.match(/<span role="status" title="[^"]*" class="([^"]*)"/)?.[1].split(' ')
+    expect(badgeClasses).toContain('shrink-0')
+    expect(badgeClasses).not.toContain('w-full')
+    expect(header).toContain('class="sr-only sm:not-sr-only"')
   })
 
   it('also keeps the logo visible before joining a store', () => {
@@ -126,5 +130,6 @@ describe('customer branding on mobile', () => {
     expect(brandClasses).toContain('size-14')
     expect(brandClasses?.some((name) => name.includes('hidden'))).toBe(false)
     expect(html).toContain('Anto Market')
+    expect(html).toContain('class="app-screen min-h-svh ')
   })
 })

@@ -7,7 +7,7 @@ export function AppFooter({ className }: { className?: string }) {
   return (
     <footer
       className={cn(
-        'flex w-full items-center justify-between gap-2 text-[0.7rem] sm:text-xs',
+        'app-footer flex w-full shrink-0 items-center justify-between gap-2 text-[0.7rem] sm:text-xs',
         className,
       )}
     >

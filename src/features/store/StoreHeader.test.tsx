@@ -16,4 +16,16 @@ describe('store header on mobile', () => {
     expect(headingClasses).not.toContain('truncate')
     expect(html).toContain(useStoreStore.getInitialState().identity.name)
   })
+
+  it('keeps both store and connection indicators visible on mobile with accessible labels', () => {
+    const html = renderToStaticMarkup(<StoreHeader onOpenProfile={() => undefined} />)
+    const badges = [...html.matchAll(/<span role="status" title="([^"]*)" class="([^"]*)"/g)]
+
+    expect(badges).toHaveLength(2)
+    expect(badges[0]?.[1]).toMatch(/^Tienda (abierta|cerrada)$/)
+    for (const badge of badges) {
+      expect(badge[2]?.split(' ').some((name) => name.includes('hidden'))).toBe(false)
+    }
+    expect(html.match(/class="sr-only sm:not-sr-only"/g)).toHaveLength(2)
+  })
 })

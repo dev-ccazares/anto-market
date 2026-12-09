@@ -1,4 +1,4 @@
-import { Settings, Wifi, WifiOff } from 'lucide-react'
+import { Settings } from 'lucide-react'
 import { BrandMark } from '../../components/Brand'
 import { Button } from '../../components/Button'
 import { ConnectionBadge } from '../../components/ConnectionBadge'
@@ -12,7 +12,7 @@ export function StoreHeader({ onOpenProfile }: { onOpenProfile: () => void }) {
 
   return (
     <header className="safe-top sticky top-0 z-20 bg-blush/90 px-3 py-2 backdrop-blur sm:px-5">
-      <div className="mx-auto flex max-w-7xl items-center gap-2 sm:gap-3">
+      <div className="mx-auto flex max-w-7xl items-center gap-1.5 sm:gap-3">
         <BrandMark size="sm" />
         <div className="min-w-0 flex-1">
           <h1 className="text-base font-black leading-tight wrap-anywhere text-berry sm:text-2xl">
@@ -23,9 +23,9 @@ export function StoreHeader({ onOpenProfile }: { onOpenProfile: () => void }) {
           </p>
         </div>
         <ConnectionBadge
+          kind="store"
           tone={open ? 'online' : 'closed'}
           label={open ? 'Tienda abierta' : 'Tienda cerrada'}
-          className="hidden xs:inline-flex sm:inline-flex"
         />
         <ConnectionBadge
           tone={
@@ -42,7 +42,6 @@ export function StoreHeader({ onOpenProfile }: { onOpenProfile: () => void }) {
                 ? 'Conectando'
                 : 'Sin señal'
           }
-          className="hidden lg:inline-flex"
         />
         <SoundButton compact />
         <Button
@@ -50,16 +49,11 @@ export function StoreHeader({ onOpenProfile }: { onOpenProfile: () => void }) {
           size="md"
           onClick={onOpenProfile}
           aria-label="Perfil de la tienda"
-          className="shrink-0"
-          icon={<Settings size={24} />}
+          className="shrink-0 max-sm:min-h-11 max-sm:rounded-xl max-sm:px-3 max-sm:py-2"
+          icon={<Settings size={20} className="sm:size-6" />}
         >
           <span className="hidden sm:inline">Perfil</span>
         </Button>
-        {hostStatus === 'online' ? (
-          <Wifi className="hidden size-5 text-[#236d48] sm:block" aria-hidden="true" />
-        ) : (
-          <WifiOff className="hidden size-5 text-ink-soft sm:block" aria-hidden="true" />
-        )}
       </div>
     </header>
   )

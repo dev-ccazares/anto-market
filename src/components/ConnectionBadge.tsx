@@ -1,3 +1,4 @@
+import { CircleAlert, DoorClosed, DoorOpen, RefreshCw, Wifi, WifiOff, type LucideIcon } from 'lucide-react'
 import { cn } from '../utils/cn'
 
 export type ConnectionTone = 'online' | 'offline' | 'connecting' | 'closed' | 'error'
@@ -10,31 +11,41 @@ const toneClasses: Record<ConnectionTone, string> = {
   error: 'bg-[#ffd7d7] text-[#8a2f2f]',
 }
 
-const dotClasses: Record<ConnectionTone, string> = {
-  online: 'bg-[#2e9d62]',
-  offline: 'bg-[#c94b4b]',
-  connecting: 'bg-[#d9a520] animate-pulse',
-  closed: 'bg-[#8c6ac7]',
-  error: 'bg-[#c94b4b]',
+const toneIcons: Record<ConnectionTone, LucideIcon> = {
+  online: Wifi,
+  offline: WifiOff,
+  connecting: RefreshCw,
+  closed: DoorClosed,
+  error: CircleAlert,
 }
 
 interface ConnectionBadgeProps {
   tone: ConnectionTone
   label: string
+  kind?: 'connection' | 'store'
   className?: string
 }
 
-export function ConnectionBadge({ tone, label, className }: ConnectionBadgeProps) {
+export function ConnectionBadge({ tone, label, kind = 'connection', className }: ConnectionBadgeProps) {
+  const Icon = kind === 'store' ? (tone === 'online' ? DoorOpen : DoorClosed) : toneIcons[tone]
+
   return (
     <span
+      role="status"
+      title={label}
       className={cn(
-        'inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-extrabold sm:text-sm',
+        'inline-flex shrink-0 items-center justify-center gap-2 rounded-full p-2 text-xs font-extrabold sm:px-3 sm:py-1.5 sm:text-sm',
         toneClasses[tone],
         className,
       )}
     >
-      <span className={cn('size-2.5 rounded-full', dotClasses[tone])} />
-      {label}
+      <Icon
+        size={16}
+        strokeWidth={2.6}
+        aria-hidden="true"
+        className={cn('shrink-0', tone === 'connecting' && 'motion-safe:animate-spin')}
+      />
+      <span className="sr-only sm:not-sr-only">{label}</span>
     </span>
   )
 }

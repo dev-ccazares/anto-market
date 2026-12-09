@@ -22,7 +22,7 @@ export function HomeScreen() {
   }
 
   return (
-    <main className="safe-top safe-bottom flex min-h-svh w-full flex-col items-center justify-center gap-3 px-3 sm:px-4">
+    <main className="app-screen safe-top safe-bottom flex min-h-svh w-full flex-col items-center justify-center gap-3 px-3 sm:px-4">
       <header className="flex shrink-0 flex-col items-center gap-1">
         <div className="animate-float">
           <BrandMark size="md" />
@@ -64,13 +64,13 @@ export function HomeScreen() {
         </button>
       </div>
 
-      <footer className="flex w-full shrink-0 flex-col items-center gap-1.5">
+      <div className="flex w-full shrink-0 flex-col items-center gap-1.5">
         <HomeTutorial />
         <div className="w-full">
           <InstallCard />
         </div>
         <AppFooter className="mt-2" />
-      </footer>
+      </div>
     </main>
   )
 }

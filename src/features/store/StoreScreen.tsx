@@ -292,7 +292,7 @@ export function StoreScreen() {
   const orderReadyToPay = currentOrder ? orderMatchesItems(currentOrder, cart) : false
 
   return (
-    <div className={currentOrder ? 'order-screen min-h-svh pb-6' : 'min-h-svh pb-6'}>
+    <div className={currentOrder ? 'app-screen order-screen min-h-svh pb-6' : 'app-screen min-h-svh pb-6'}>
       <StoreHeader onOpenProfile={() => openProfile('shop')} />
 
       <main className="mx-auto max-w-7xl px-3 pt-3 sm:px-5">

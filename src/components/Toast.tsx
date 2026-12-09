@@ -6,7 +6,7 @@ export function Toast() {
   const dismissToast = useToastStore((state) => state.dismissToast)
 
   return (
-    <div className="pointer-events-none fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[60] flex justify-center lg:bottom-[max(1rem,env(safe-area-inset-bottom))]">
+    <div className="pointer-events-none fixed inset-x-3 bottom-[calc(5rem+var(--app-footer-height))] z-[60] flex justify-center lg:bottom-[max(1rem,env(safe-area-inset-bottom))]">
       <div role="status" aria-live="polite" aria-atomic="true" className="w-full max-w-sm">
         {toast && (
           <div
