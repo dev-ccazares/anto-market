@@ -182,14 +182,6 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
             </div>
           </section>
 
-          <section className="rounded-3xl bg-cream p-4">
-            <h3 className="text-lg font-black text-berry">Colores de la app</h3>
-            <p className="mb-2 text-sm font-bold text-ink-soft">
-              Elige el estilo de niña o niño. Se guarda en este dispositivo.
-            </p>
-            <ThemeToggle value={theme} onChange={setTheme} />
-          </section>
-
           <section className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-3xl bg-[#e6f8ee] p-4">
               <h3 className="mb-2 text-lg font-black text-[#236d48]">Estado del local</h3>
@@ -263,20 +255,30 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
             </div>
           </section>
 
-          <section className="rounded-3xl bg-butter/70 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-lg font-black text-[#7a5a16]">Código permanente</h3>
-                <p className="text-sm font-bold text-[#7a5a16]/80">
-                  Tus clientes lo usan para conectarse.
-                </p>
+          <section className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-3xl bg-cream p-4">
+              <h3 className="text-lg font-black text-berry">Colores de la app</h3>
+              <p className="mb-3 text-sm font-bold text-ink-soft">
+                Elige el estilo de niña o niño. Se guarda en este dispositivo.
+              </p>
+              <ThemeToggle value={theme} onChange={setTheme} size="sm" />
+            </div>
+
+            <div className="rounded-3xl bg-butter/70 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-lg font-black text-[#7a5a16]">Código permanente</h3>
+                  <p className="text-sm font-bold text-[#7a5a16]/80">
+                    Tus clientes lo usan para conectarse.
+                  </p>
+                </div>
+                <span className="rounded-2xl bg-white px-4 py-2 text-3xl font-black tracking-[0.3em] text-berry">
+                  {identity.id}
+                </span>
+                <Button variant="soft" size="sm" onClick={() => void copyCode()} icon={<Copy size={16} />}>
+                  Copiar
+                </Button>
               </div>
-              <span className="rounded-2xl bg-white px-4 py-2 text-3xl font-black tracking-[0.3em] text-berry">
-                {identity.id}
-              </span>
-              <Button variant="soft" size="sm" onClick={() => void copyCode()} icon={<Copy size={16} />}>
-                Copiar
-              </Button>
             </div>
           </section>
 

@@ -10,6 +10,8 @@ export type ButtonVariant =
   | 'danger'
   | 'yellow'
   | 'lilac'
+  | 'pink'
+  | 'sky'
 
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl'
 
@@ -29,6 +31,8 @@ const variantClasses: Record<ButtonVariant, string> = {
   danger: 'bg-[#ffd7d7] text-[#8a2f2f] shadow-[0_5px_0_#e8a0a0] hover:bg-[#ffe2e2]',
   yellow: 'bg-butter text-ink shadow-[0_5px_0_#e7d49b] hover:bg-[#fff5cf]',
   lilac: 'bg-lilac text-ink shadow-[0_5px_0_var(--color-lilac-deep)] hover:bg-[#f0eaff]',
+  pink: 'bg-[#ffd0e5] text-[#a33270] shadow-[0_5px_0_#f3b6d1] hover:bg-white',
+  sky: 'bg-[#cfe8ff] text-[#1d618f] shadow-[0_5px_0_#a3cfef] hover:bg-white',
 }
 
 const sizeClasses: Record<ButtonSize, string> = {

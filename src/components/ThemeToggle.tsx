@@ -1,3 +1,4 @@
+import { Button, type ButtonSize } from './Button'
 import type { ThemeChoice } from '../stores/appStore'
 import { cn } from '../utils/cn'
 
@@ -53,59 +54,43 @@ function BoyFace({ className }: { className?: string }) {
   )
 }
 
-const baseButton =
-  'flex min-h-14 min-w-0 items-center justify-center gap-2 rounded-full px-3 py-2 text-base font-black transition-[background-color,box-shadow,transform] duration-150 active:translate-y-[2px] active:shadow-none'
-
 export function ThemeToggle({
   value,
   onChange,
   className,
+  size = 'md',
 }: {
   value: ThemeChoice | null
   onChange: (theme: ThemeChoice) => void
   className?: string
+  size?: ButtonSize
 }) {
   return (
-    <div
-      role="radiogroup"
-      aria-label="Colores de la app"
-      className={cn(
-        'grid grid-cols-2 gap-1 rounded-full border-2 border-white bg-white/70 p-1 shadow-[0_4px_0_var(--color-shade)]',
-        className,
-      )}
-    >
-      <button
-        type="button"
+    <div role="radiogroup" aria-label="Colores de la app" className={cn('flex gap-2', className)}>
+      <Button
         role="radio"
         aria-checked={value === 'girl'}
+        variant="pink"
+        size={size}
+        block
         onClick={() => onChange('girl')}
-        className={cn(
-          baseButton,
-          'bg-[#ffd0e5] text-[#a33270] hover:bg-white',
-          value === 'girl'
-            ? 'shadow-[0_4px_0_#f3b6d1] ring-[3px] ring-white'
-            : 'shadow-none',
-        )}
+        icon={<GirlFace />}
+        className={value === 'girl' ? 'ring-[3px] ring-ink/20' : undefined}
       >
-        <GirlFace />
         Niña
-      </button>
-      <button
-        type="button"
+      </Button>
+      <Button
         role="radio"
         aria-checked={value === 'boy'}
+        variant="sky"
+        size={size}
+        block
         onClick={() => onChange('boy')}
-        className={cn(
-          baseButton,
-          'bg-[#cfe8ff] text-[#1d618f] hover:bg-white',
-          value === 'boy'
-            ? 'shadow-[0_4px_0_#a3cfef] ring-[3px] ring-white'
-            : 'shadow-none',
-        )}
+        icon={<BoyFace />}
+        className={value === 'boy' ? 'ring-[3px] ring-ink/20' : undefined}
       >
-        <BoyFace />
         Niño
-      </button>
+      </Button>
     </div>
   )
 }
