@@ -54,7 +54,7 @@ export function JoinStore() {
 
   return (
     <div className="safe-top mx-auto flex w-full max-w-2xl flex-col items-center justify-center py-3 sm:min-h-[70svh] sm:py-6">
-      <BrandMark size="md" className="max-sm:hidden" />
+      <BrandMark size="md" />
       <div className="mt-3">
         <BrandTitle compact />
       </div>

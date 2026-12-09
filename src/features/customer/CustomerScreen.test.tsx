@@ -101,3 +101,30 @@ describe('customer store wording', () => {
     expect(html).toContain('Hecho con amor para Anto')
   })
 })
+
+describe('customer branding on mobile', () => {
+  it('keeps the logo and store name visible and gives the connection badge its own mobile row', () => {
+    const html = renderToStaticMarkup(<CustomerScreen />)
+    const header = html.match(/<header\b.*?<\/header>/)?.[0] ?? ''
+    const brandClasses = header.match(/<div class="([^"]*)"><svg viewBox="0 0 80 80"/)?.[1].split(' ')
+    const headingClasses = header.match(/<h1 class="([^"]*)"/)?.[1].split(' ')
+
+    expect(header).toContain('Café de Leo')
+    expect(brandClasses).toContain('size-10')
+    expect(brandClasses?.some((name) => name.includes('hidden'))).toBe(false)
+    expect(headingClasses).toContain('text-base')
+    expect(headingClasses).toContain('wrap-anywhere')
+    expect(headingClasses).not.toContain('truncate')
+    expect(header).toContain('order-last w-full justify-center sm:order-none sm:w-auto')
+  })
+
+  it('also keeps the logo visible before joining a store', () => {
+    useCustomerStore.setState({ binding: null })
+    const html = renderToStaticMarkup(<CustomerScreen />)
+    const brandClasses = html.match(/<div class="([^"]*)"><svg viewBox="0 0 80 80"/)?.[1].split(' ')
+
+    expect(brandClasses).toContain('size-14')
+    expect(brandClasses?.some((name) => name.includes('hidden'))).toBe(false)
+    expect(html).toContain('Anto Market')
+  })
+})

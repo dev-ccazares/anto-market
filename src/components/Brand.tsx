@@ -2,18 +2,22 @@ import { ProductArt } from './ProductArt'
 import { cn } from '../utils/cn'
 
 export function BrandMark({ size = 'md', className }: { size?: 'sm' | 'md' | 'lg'; className?: string }) {
-  const artSize = size === 'sm' ? 'sm' : size === 'lg' ? 'lg' : 'md'
+  const artSize = size === 'sm' ? 'xs' : size === 'lg' ? 'lg' : 'sm'
   return (
     <div
       className={cn(
-        'grid place-items-center rounded-full bg-white/80 shadow-[0_6px_0_var(--color-shade)]',
-        size === 'sm' && 'size-14',
-        size === 'md' && 'size-20',
+        'grid shrink-0 place-items-center rounded-full bg-white/80 shadow-[0_6px_0_var(--color-shade)]',
+        size === 'sm' && 'size-10 sm:size-14',
+        size === 'md' && 'size-14 sm:size-20',
         size === 'lg' && 'size-28',
         className,
       )}
     >
-      <ProductArt art={{ kind: 'icon', name: 'cupcake', color: '#f48eaa' }} size={artSize} />
+      <ProductArt
+        art={{ kind: 'icon', name: 'cupcake', color: '#f48eaa' }}
+        size={artSize}
+        className={cn(size === 'sm' && 'sm:size-10', size === 'md' && 'sm:size-16')}
+      />
     </div>
   )
 }

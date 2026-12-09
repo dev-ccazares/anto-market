@@ -25,7 +25,7 @@ export function HomeScreen() {
     <main className="safe-top safe-bottom flex min-h-svh w-full flex-col items-center justify-center gap-3 px-3 sm:px-4">
       <header className="flex shrink-0 flex-col items-center gap-1">
         <div className="animate-float">
-          <BrandMark size="md" className="size-14 sm:size-20" />
+          <BrandMark size="md" />
         </div>
         <BrandTitle />
       </header>
