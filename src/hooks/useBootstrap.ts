@@ -1,13 +1,38 @@
 import { useEffect, useRef, useState } from 'react'
 import { initializeDatabase } from '../services/storage/db'
 import { getClientBinding } from '../services/storage/identity'
+import { pruneHistory } from '../services/storage/repositories'
 import { useAppStore } from '../stores/appStore'
 import { useCatalogStore } from '../stores/catalogStore'
 import { useCustomerStore } from '../stores/customerStore'
+import { useOrdersStore } from '../stores/ordersStore'
 import { useStoreStore } from '../stores/storeStore'
 import { readStoreParam } from '../utils/ids'
 
 let bootstrapped = false
+let historyTimer: number | null = null
+
+/** How often an app that stays open discards sales and finished orders. */
+const HISTORY_PRUNE_INTERVAL_MS = 60 * 60 * 1000
+
+async function pruneHistoryAndRefresh(): Promise<void> {
+  try {
+    const { orders, sales } = await pruneHistory()
+    if (orders + sales === 0) return
+    // Keep the store screen in sync when the cleanup runs with the app open.
+    const storeId = useOrdersStore.getState().storeId
+    if (storeId) await useOrdersStore.getState().load(storeId)
+  } catch (error) {
+    console.error('[anto-market] history cleanup failed', error)
+  }
+}
+
+function startHistoryCleanup(): void {
+  if (historyTimer !== null) return
+  historyTimer = window.setInterval(() => {
+    void pruneHistoryAndRefresh()
+  }, HISTORY_PRUNE_INTERVAL_MS)
+}
 
 /**
  * Loads the database, seeds the menu and restores permanent identities before
@@ -25,11 +50,16 @@ export function useBootstrap(): boolean {
     void (async () => {
       try {
         await initializeDatabase()
+        // Drop yesterday's sales and finished orders before the first render.
+        await pruneHistory().catch((error: unknown) => {
+          console.error('[anto-market] history cleanup failed', error)
+        })
         await Promise.all([
           useCatalogStore.getState().load(),
           useStoreStore.getState().initialize(),
           useCustomerStore.getState().initialize(),
         ])
+        startHistoryCleanup()
 
         const code = readStoreParam()
         if (code) {

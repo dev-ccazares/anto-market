@@ -409,6 +409,9 @@ export function StoreProfile({ open, onClose, initialTab }: StoreProfileProps) {
 
       {tab === 'sales' && (
         <div className="space-y-3">
+          <p className="rounded-2xl bg-cream px-3 py-2 text-xs font-bold text-ink-soft">
+            Guardamos las ventas de las últimas 24 horas.
+          </p>
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-3xl bg-butter p-4 text-center">
               <p className="text-sm font-black text-[#7a5a16]">Ventas</p>

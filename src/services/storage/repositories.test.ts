@@ -8,9 +8,13 @@ import {
   getOrder,
   getOutboxCount,
   getSalesSummary,
+  HISTORY_RETENTION_MS,
   listOrdersByClient,
+  listOrdersForStore,
+  listSales,
   loadCart,
   markOutboxAttempt,
+  pruneHistory,
   recordSale,
   removeFromOutbox,
   saveCart,
@@ -19,7 +23,7 @@ import {
 } from './repositories'
 import { SEED_PRODUCTS } from '../../data/products'
 import { buildOrder } from '../orders/orderLogic'
-import type { Order } from '../../types/orders'
+import type { Order, Sale } from '../../types/orders'
 
 function makeOrder(overrides: Partial<Order> = {}): Order {
   const result = buildOrder({
@@ -32,10 +36,23 @@ function makeOrder(overrides: Partial<Order> = {}): Order {
     products: SEED_PRODUCTS,
     source: 'remote',
     status: 'received',
-    now: 1_700_000_000_000,
+    now: Date.now(),
   })
   if (!result.ok) throw new Error('test order could not be built')
   return { ...result.order, ...overrides }
+}
+
+function makeSale(order: Order, createdAt: number): Sale {
+  return {
+    id: `sale-${order.id}`,
+    storeId: order.storeId,
+    orderId: order.id,
+    total: order.total,
+    items: order.pricedItems,
+    source: order.source,
+    clientId: order.clientId,
+    createdAt,
+  }
 }
 
 beforeAll(async () => {
@@ -110,6 +127,58 @@ describe('order persistence and idempotency', () => {
 
     const summary = await getSalesSummary('A7K2M9')
     expect(summary).toEqual({ count: 2, total: 12 })
+  })
+})
+
+describe('one-day history retention', () => {
+  it('hides sales and finished orders older than a day but keeps open orders', async () => {
+    const now = Date.now()
+    const old = now - HISTORY_RETENTION_MS - 1_000
+    const oldDelivered = makeOrder({
+      id: 'old-delivered',
+      status: 'delivered',
+      createdAt: old,
+      updatedAt: old,
+    })
+    const oldOpen = makeOrder({ id: 'old-open', status: 'preparing', createdAt: old, updatedAt: old })
+    const recent = makeOrder({ id: 'recent', status: 'delivered' })
+
+    await Promise.all([saveOrder(oldDelivered), saveOrder(oldOpen), saveOrder(recent)])
+    await db.sales.bulkPut([makeSale(oldDelivered, old), makeSale(recent, now)])
+
+    expect((await listOrdersForStore('A7K2M9')).map((order) => order.id).sort()).toEqual([
+      'old-open',
+      'recent',
+    ])
+    expect((await listOrdersByClient('A7K2M9', 'client-1')).map((order) => order.id).sort()).toEqual([
+      'old-open',
+      'recent',
+    ])
+    expect((await listSales('A7K2M9')).map((sale) => sale.id)).toEqual(['sale-recent'])
+    expect(await getSalesSummary('A7K2M9')).toEqual({ count: 1, total: 6 })
+  })
+
+  it('prunes only old sales and finished orders, leaving open orders and config alone', async () => {
+    const now = Date.now()
+    const old = now - HISTORY_RETENTION_MS - 1_000
+    const oldDelivered = makeOrder({
+      id: 'old-delivered',
+      status: 'delivered',
+      createdAt: old,
+      updatedAt: old,
+    })
+    const oldOpen = makeOrder({ id: 'old-open', status: 'preparing', createdAt: old, updatedAt: old })
+    const recent = makeOrder({ id: 'recent', status: 'cancelled' })
+
+    await Promise.all([saveOrder(oldDelivered), saveOrder(oldOpen), saveOrder(recent)])
+    await db.sales.bulkPut([makeSale(oldDelivered, old), makeSale(recent, now)])
+
+    expect(await pruneHistory(now)).toEqual({ orders: 1, sales: 1 })
+    expect(await getOrder('old-delivered')).toBeUndefined()
+    expect(await getOrder('old-open')).toEqual(oldOpen)
+    expect(await getOrder('recent')).toEqual(recent)
+    expect(await db.sales.count()).toBe(1)
+    expect(await db.products.count()).toBeGreaterThan(0)
   })
 })
 

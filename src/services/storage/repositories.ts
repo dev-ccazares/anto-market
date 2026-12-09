@@ -61,6 +61,39 @@ export async function loadMenuCache(storeId: string): Promise<Product[] | null> 
 /* Orders and sales                                                           */
 /* -------------------------------------------------------------------------- */
 
+/** Sales and finished orders are removed after one day of local history. */
+export const HISTORY_RETENTION_MS = 24 * 60 * 60 * 1000
+
+export interface HistoryPruneResult {
+  orders: number
+  sales: number
+}
+
+function historyCutoff(now: number): number {
+  return now - HISTORY_RETENTION_MS
+}
+
+/**
+ * Open orders always stay: they still own a table and may be waiting for the
+ * store. Only finished orders age out, using the moment they were last touched.
+ */
+function isHistoricOrder(order: Order, cutoff: number): boolean {
+  return !isOpenOrder(order) && order.updatedAt < cutoff
+}
+
+/**
+ * Deletes sales and finished orders older than one day. Products, clients,
+ * sessions, carts and the rest of the configuration are never touched.
+ */
+export async function pruneHistory(now = Date.now()): Promise<HistoryPruneResult> {
+  const cutoff = historyCutoff(now)
+  return db.transaction('rw', db.orders, db.sales, async () => {
+    const sales = await db.sales.where('createdAt').below(cutoff).delete()
+    const orders = await db.orders.filter((order) => isHistoricOrder(order, cutoff)).delete()
+    return { orders, sales }
+  })
+}
+
 export async function saveOrder(order: Order): Promise<void> {
   await db.orders.put(order)
 }
@@ -91,15 +124,20 @@ export async function getOrder(orderId: string): Promise<Order | undefined> {
 }
 
 export async function listOrdersByClient(storeId: string, clientId: string): Promise<Order[]> {
+  const cutoff = historyCutoff(Date.now())
   const orders = await db.orders.where('clientId').equals(clientId).toArray()
   return orders
-    .filter((order) => order.storeId === storeId)
+    .filter((order) => order.storeId === storeId && !isHistoricOrder(order, cutoff))
     .sort((a, b) => b.createdAt - a.createdAt)
 }
 
 export async function listOrdersForStore(storeId: string, limit = 100): Promise<Order[]> {
+  const cutoff = historyCutoff(Date.now())
   const orders = await db.orders.where('storeId').equals(storeId).toArray()
-  return orders.sort((a, b) => b.createdAt - a.createdAt).slice(0, limit)
+  return orders
+    .filter((order) => !isHistoricOrder(order, cutoff))
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .slice(0, limit)
 }
 
 export async function listRemoteQueue(storeId: string): Promise<Order[]> {
@@ -156,16 +194,23 @@ export async function recordSale(order: Order): Promise<Sale> {
 }
 
 export async function listSales(storeId: string, limit = 100): Promise<Sale[]> {
+  const cutoff = historyCutoff(Date.now())
   const sales = await db.sales.where('storeId').equals(storeId).toArray()
-  return sales.sort((a, b) => b.createdAt - a.createdAt).slice(0, limit)
+  return sales
+    .filter((sale) => sale.createdAt >= cutoff)
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .slice(0, limit)
 }
 
 export async function getSalesSummary(storeId: string): Promise<{ count: number; total: number }> {
+  const cutoff = historyCutoff(Date.now())
   const sales = await db.sales.where('storeId').equals(storeId).toArray()
-  return sales.reduce(
-    (summary, sale) => ({ count: summary.count + 1, total: summary.total + sale.total }),
-    { count: 0, total: 0 },
-  )
+  return sales
+    .filter((sale) => sale.createdAt >= cutoff)
+    .reduce(
+      (summary, sale) => ({ count: summary.count + 1, total: summary.total + sale.total }),
+      { count: 0, total: 0 },
+    )
 }
 
 /* -------------------------------------------------------------------------- */
