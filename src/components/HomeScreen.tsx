@@ -20,7 +20,6 @@ export function HomeScreen() {
 
   return (
     <main className="safe-top safe-bottom flex min-h-svh w-full flex-col items-center justify-center gap-3 px-3 sm:px-4">
-      <Signature className="self-start" />
       <header className="flex shrink-0 flex-col items-center gap-1">
         <div className="animate-float">
           <BrandMark size="md" className="size-14 sm:size-20" />
@@ -67,6 +66,7 @@ export function HomeScreen() {
         <div className="w-full">
           <InstallCard />
         </div>
+        <Signature align="end" />
       </footer>
     </main>
   )

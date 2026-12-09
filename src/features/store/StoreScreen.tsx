@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import { Button } from '../../components/Button'
 import { Modal } from '../../components/Modal'
+import { Signature } from '../../components/Signature'
 import { CartItemRow } from '../../components/CartItemRow'
 import { MobileOrderNav } from '../../components/MobileOrderNav'
 import { ProductGrid } from '../catalog/ProductGrid'
@@ -452,6 +453,8 @@ export function StoreScreen() {
             </p>
           </section>
         </div>
+
+        <Signature className="mt-4" align="end" />
       </main>
 
       {currentOrder && <MobileOrderNav label="Preparación" total={cartTotal} />}

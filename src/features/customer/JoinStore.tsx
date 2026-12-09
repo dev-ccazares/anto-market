@@ -54,7 +54,6 @@ export function JoinStore() {
 
   return (
     <div className="safe-top mx-auto flex w-full max-w-2xl flex-col items-center justify-center py-3 sm:min-h-[70svh] sm:py-6">
-      <Signature className="self-start" />
       <BrandMark size="md" className="max-sm:hidden" />
       <div className="mt-3">
         <BrandTitle compact />
@@ -171,6 +170,8 @@ export function JoinStore() {
             : 'También puedes abrir el enlace de la tienda: el código se llena solo.'}
         </p>
       </form>
+
+      <Signature className="mt-4" align="end" />
 
       <QrScanner
         open={scannerOpen}
